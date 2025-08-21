@@ -1,0 +1,59 @@
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">-->
+<!--    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">&ndash;&gt;-->
+        <!-- Customize your theme here. -->
+
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorAccent">@color/colorAccent</item>
+    </style>
+
+
+
+    <style name="AppThemeMaterial" parent="Theme.MaterialComponents.Light">
+        <item name="colorPrimary">@color/daon_blue</item>
+        <item name="colorPrimaryDark">@color/daon_dark_blue</item>
+        <item name="colorAccent">@color/daon_dark_gray</item>
+
+
+        <item name="toolbarStyle">@style/CustomToolBar</item>
+        <item name="toolbarNavigationButtonStyle">@style/CustomToolBar</item>
+        <item name="elevation">0dp</item>
+        <item name="android:windowContentOverlay">@null</item>
+
+        <!-- 상태바 -->
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/tab_background</item>
+    </style>
+
+    <style name="CustomToolBar" parent="@style/Widget.AppCompat.Toolbar">
+        <item name="titleTextColor">@color/black</item>
+        <item name="android:background">@color/daon_light_gray</item>
+    </style>
+
+    <style name="AppThemeMaterialBlue" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">@color/daon_blue</item>
+        <item name="toolbarStyle">@style/CustomToolBarBlue</item>
+        <item name="toolbarNavigationButtonStyle">@style/CustomToolBarBlue</item>
+        <item name="elevation">0dp</item>
+        <item name="android:windowContentOverlay">@null</item>
+
+        <!-- 상태바 -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/colorPrimary</item>
+    </style>
+
+    <style name="CustomToolBarBlue" parent="@style/Widget.AppCompat.Toolbar">
+        <item name="titleTextColor">@color/white</item>
+        <item name="android:background">@color/colorPrimary</item>
+    </style>
+
+    <!-- AppBarOverlay and PopupOverlay styles for Toolbar -->
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
+
+    <style name="Theme.MaterialComponents.Light.NoActionBar" parent="android:Theme.Material.Light.NoActionBar" />
+
+</resources>
