@@ -3,22 +3,23 @@
 ## 업무 여건 확보
   - 태블릿 단말 , 스마트 폰 S23 (각단말 한수원에서 제공하는 USIM 발급받아 장착 예정) 
 ## 향후 진행 방향
-``
-dependencies {
-// PDF 뷰어 (웹의 PDF.js 대체)
-implementation 'com.rajat.pdfviewer:pdfviewer:1.0.0'
+```
+  dependencies {
+  // PDF 뷰어 (웹의 PDF.js 대체)
+  implementation 'com.rajat.pdfviewer:pdfviewer:1.0.0'
+  
+      // PDF 편집 (웹의 PDF-lib 대체)  
+      implementation 'com.tom_roush.pdfbox:pdfbox-android:2.0.27.0'
+      
+      // JSON 처리
+      implementation 'com.google.code.gson:gson:2.10.1'
+      
+      // UI 컴포넌트
+      implementation 'androidx.recyclerview:recyclerview:1.3.2'
+      implementation 'androidx.viewpager2:viewpager2:1.0.0'
+  }
 
-    // PDF 편집 (웹의 PDF-lib 대체)  
-    implementation 'com.tom_roush.pdfbox:pdfbox-android:2.0.27.0'
-    
-    // JSON 처리
-    implementation 'com.google.code.gson:gson:2.10.1'
-    
-    // UI 컴포넌트
-    implementation 'androidx.recyclerview:recyclerview:1.3.2'
-    implementation 'androidx.viewpager2:viewpager2:1.0.0'
-}
-``
+```
 
 ## 구현 우선 순위
    
