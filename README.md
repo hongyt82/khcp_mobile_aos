@@ -2,7 +2,7 @@
   - Android Studio Meerkat Feature Drop | 2024.3.2 Patch 1
 ## 업무 여건 확보
   - 태블릿 단말 , 스마트 폰 S23 (각단말 한수원에서 제공하는 USIM 발급받아 장착 예정) 
-## 향후 진행 방향
+## 웹 PDFViewer 기반과 안드로이드 PDFViewer 스펙 매핑 정리
 ```
   dependencies {
   // PDF 뷰어 (웹의 PDF.js 대체)
