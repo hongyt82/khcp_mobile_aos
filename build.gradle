@@ -68,7 +68,7 @@ subprojects { p ->
         // 기타
         p.dependencies.add("implementation", "com.journeyapps:zxing-android-embedded:4.2.0")
         p.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
-
+        p.dependencies.add("implementation", "com.google.code.gson:gson:2.10.1")
         // 테스트 공통
         p.dependencies.add("testImplementation", "junit:junit:4.+")
         p.dependencies.add("androidTestImplementation", "androidx.test.ext:junit:1.1.4")
