@@ -1,5 +1,8 @@
 ## 개발 여건
   - Android Studio Meerkat Feature Drop | 2024.3.2 Patch 1
+  - gradle-8.9
+  - PDFViewer 구성에 있어 필요한 라이브러리 설정 소스레벨로 탑재 설치 테스트 까지 완료
+  - AndroidPDFViewer , AndroidPDFBox 
 ## 업무 여건 확보
   - 태블릿 단말 , 스마트 폰 S23 (각단말 한수원에서 제공하는 USIM 발급받아 장착 예정) 
 ## 웹 PDFViewer 기반과 안드로이드 PDFViewer 스펙 매핑 정리
