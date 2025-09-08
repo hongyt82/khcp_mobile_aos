@@ -64,7 +64,7 @@ subprojects { p ->
         p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
         p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-livedata-core:2.7.0")
         p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
-
+        p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-process:2.7.0")
         // 기타
         p.dependencies.add("implementation", "com.journeyapps:zxing-android-embedded:4.2.0")
         p.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")

@@ -16,4 +16,9 @@
     <string name="invalid_username">Not a valid username</string>
     <string name="invalid_password">Password must be >5 characters</string>
     <string name="login_failed">"Login failed"</string>
+    <!--추가분-->
+    <string name="draw">그리기</string>
+    <string name="erase">지우기</string>
+    <string name="revert">90</string>
+    <string name="minimize">80</string>
 </resources>

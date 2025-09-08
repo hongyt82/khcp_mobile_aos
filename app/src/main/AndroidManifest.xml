@@ -25,6 +25,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
 
     <application
+        android:name=".AppX"
         android:allowBackup="true"
         android:configChanges="orientation|screenSize"
         android:icon="@mipmap/ic_launcher"
@@ -40,10 +41,10 @@
             android:windowSoftInputMode="adjustResize|stateHidden"
             android:exported="true"
             android:theme="@style/AppThemeMaterial">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.MAIN" />-->
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
+<!--            </intent-filter>-->
         </activity>
 
         <activity
@@ -60,10 +61,10 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize" >
-            <!--  <intent-filter>-->
-            <!--     <action android:name="android.intent.action.MAIN" />-->
-            <!--     <category android:name="android.intent.category.LAUNCHER" />-->
-            <!--  </intent-filter>-->
+              <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+              </intent-filter>
         </activity>
 
         <activity
