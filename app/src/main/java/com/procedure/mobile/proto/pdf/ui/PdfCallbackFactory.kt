@@ -2,7 +2,7 @@ package com.procedure.mobile.proto.pdf.ui
 
 import com.procedure.mobile.proto.pdf.model.PdfEvent
 import com.procedure.mobile.proto.pdf.viewmodel.PdfViewModel
-import com.rajat.pdfviewer.PdfRendererView
+import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 
 /**
  * PdfCallbackFactory 는

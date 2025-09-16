@@ -36,7 +36,7 @@ class TestPDFBoxActivity : AppCompatActivity() {
 
     var pageImage: Bitmap? = null
 
-    var localPath = "pdfs/"
+    var localPath = "pdfbox/"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

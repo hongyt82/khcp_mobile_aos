@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.procedure.mobile" >
+    package="com.procedure.mobile">
 
     <uses-feature android:name="android.hardware.camera" />
     <uses-feature android:name="android.hardware.camera.autofocus" />
@@ -34,17 +34,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
-        android:usesCleartextTraffic="true" >
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".LogInActivity"
             android:configChanges="orientation|screenSize"
-            android:windowSoftInputMode="adjustResize|stateHidden"
             android:exported="true"
-            android:theme="@style/AppThemeMaterial">
-<!--            <intent-filter>-->
-<!--                <action android:name="android.intent.action.MAIN" />-->
-<!--                <category android:name="android.intent.category.LAUNCHER" />-->
-<!--            </intent-filter>-->
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+            <!--            <intent-filter>-->
+            <!--                <action android:name="android.intent.action.MAIN" />-->
+            <!--                <category android:name="android.intent.category.LAUNCHER" />-->
+            <!--            </intent-filter>-->
         </activity>
 
         <activity
@@ -52,27 +52,52 @@
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" >
-        </activity>
+            android:windowSoftInputMode="adjustResize"></activity>
 
         <activity
-            android:name=".TestPDFViewerActivity"
+            android:name=".TestOnlyPDFViewerActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" >
-              <intent-filter>
-                 <action android:name="android.intent.action.MAIN" />
-                 <category android:name="android.intent.category.LAUNCHER" />
-              </intent-filter>
+            android:windowSoftInputMode="adjustResize">
+            <!--              <intent-filter>-->
+            <!--                 <action android:name="android.intent.action.MAIN" />-->
+            <!--                 <category android:name="android.intent.category.LAUNCHER" />-->
+            <!--              </intent-filter>-->
         </activity>
+
+        <activity
+            android:name=".TestPDFEntryActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".tobe.act.PdfHostActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".tobe.act.PdfHostDRActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".TestPDFBoxActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" >
+            android:windowSoftInputMode="adjustResize">
             <!--   <intent-filter>-->
             <!--      <action android:name="android.intent.action.MAIN" />-->
             <!--      <category android:name="android.intent.category.LAUNCHER" />-->
@@ -82,7 +107,7 @@
         <activity
             android:name="com.journeyapps.barcodescanner.CaptureActivity"
             android:screenOrientation="fullSensor"
-            tools:replace="screenOrientation"/>
+            tools:replace="screenOrientation" />
 
         <activity
             android:name=".webview.WebViewActivity"
@@ -106,7 +131,7 @@
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.procedure.mobile.fileprovider"
             android:exported="false"
-            android:grantUriPermissions="true" >
+            android:grantUriPermissions="true">
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/filepaths" />

@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "useBox": "CropBox",
+  "fitPolicy": "contain",
+  "pages": [
+    {
+      "index": 0,
+      "sizePt": {
+        "w": 595.0,
+        "h": 842.0
+      },
+      "rotation": 0,
+      "fields": [
+        {
+          "id": "p1_cell_1_1",
+          "type": "number",
+          "rectPt": [
+            120.0,
+            210.0,
+            60.0,
+            24.0
+          ]
+        },
+        {
+          "id": "p1_cell_1_2",
+          "type": "number",
+          "rectPt": [
+            200.0,
+            210.0,
+            60.0,
+            24.0
+          ]
+        },
+        {
+          "id": "p1_cell_1_3",
+          "type": "checkbox",
+          "readOnly": true,
+          "rectPt": [
+            280.0,
+            212.0,
+            18.0,
+            18.0
+          ],
+          "rules": [
+            {
+              "trigger": [
+                "p1_cell_1_1",
+                "p1_cell_1_2"
+              ],
+              "expr": {
+                "op": "and",
+                "args": [
+                  {
+                    "op": "between",
+                    "field": "p1_cell_1_1",
+                    "min": 1.125,
+                    "max": 3.25,
+                    "inclusive": true
+                  },
+                  {
+                    "op": "between",
+                    "field": "p1_cell_1_2",
+                    "min": 3.125,
+                    "max": 5.25,
+                    "inclusive": true
+                  }
+                ]
+              },
+              "then": [
+                {
+                  "action": "set",
+                  "field": "p1_cell_1_3",
+                  "value": true
+                }
+              ],
+              "else": [
+                {
+                  "action": "set",
+                  "field": "p1_cell_1_3",
+                  "value": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "sizePt": {
+        "w": 595.0,
+        "h": 842.0
+      },
+      "rotation": 0,
+      "fields": []
+    },
+    {
+      "index": 2,
+      "sizePt": {
+        "w": 595.0,
+        "h": 842.0
+      },
+      "rotation": 0,
+      "fields": []
+    }
+  ],
+  "meta": {
+    "createdAt": "2025-09-11T02:40:00Z"
+  }
+}

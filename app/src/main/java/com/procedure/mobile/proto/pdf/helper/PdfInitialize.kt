@@ -9,9 +9,9 @@ import android.util.Log
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.procedure.mobile.databinding.ActivityTestMainBinding
-import com.rajat.pdfviewer.HeaderData
-import com.rajat.pdfviewer.PdfRendererCore
-import com.rajat.pdfviewer.PdfRendererView
+import com.procedure.mobile.tobe.pdfviewer.HeaderData
+import com.procedure.mobile.tobe.pdfviewer.PdfRendererCore
+import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import java.io.File
 
 /**

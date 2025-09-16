@@ -95,9 +95,6 @@ subprojects { p ->
             if (p.rootProject.subprojects.find { it.path == ":pdfbox" } != null) {
                 p.dependencies.add("implementation", p.project(":pdfbox"))
             }
-            if (p.rootProject.subprojects.find { it.path == ":pdfViewer" } != null) {
-                p.dependencies.add("implementation", p.project(":pdfViewer"))
-            }
         }
     }
 }

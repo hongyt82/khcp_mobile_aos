@@ -1,14 +1,17 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'kotlin-parcelize'
 }
 
 android {
     compileSdk 34
     buildToolsVersion "30.0.3"
+    compileOptions.encoding = 'UTF-8'
 
     buildFeatures {
         viewBinding true
+        compose = true
     }
 
     defaultConfig {
@@ -30,10 +33,19 @@ android {
     }
 
     buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+
+    composeOptions {
+        // Kotlin 1.8.0과 호환되는 Compose Compiler
+        kotlinCompilerExtensionVersion = "1.4.1"
     }
 
     compileOptions {
