@@ -20,6 +20,16 @@ import java.io.File
 /**
  * PDFViewer (PdfRendererView) 해당 부분과
  * PDFBox 의 역할 기능 분리
+ * 역할 분리:
+ *  * - 렌더링: PdfRendererView (Pdf-Viewer)
+ *  * - 편집/추출: PDFBox-Android (PDDocument)
+ *  PDF-Viewer 와 PDFBox 에서 바라 보는 File 객체는
+ *  같은 File 객체를 바라 본다.
+ *  즉 현재의 PdfHostDRActivity 내에서의 전달받는
+ *  intent.getStringExtra("DATA") 의 사항은
+ *  TestPDFEntryActivity 에서 원격이든 내부 Asset 의 자원이든
+ *  PDF 자원이 모두 처리되어 저장된 저장경로를 전달 받아 File 객체를
+ *  만들어 현재의 Activity 에서 하나의 자원을 공유하여 사용한다.
  */
 class PdfHostDRActivity : AppCompatActivity() {
 
