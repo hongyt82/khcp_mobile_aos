@@ -13,6 +13,7 @@ import android.view.animation.LinearInterpolator
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.tobe.pdfviewer.util.CommonUtils
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
+import com.procedure.mobile.tobe.instance.TemplateManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
@@ -20,6 +21,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * PDFView Adapter
+ * 오버레이 전개 Adpater
+ * overlayContainer 의 객체 직접 접근 가능한 객체
+ */
 internal class PdfViewAdapter(
     private val context: Context,
     private val renderer: PdfRendererCore,
@@ -66,6 +72,17 @@ internal class PdfViewAdapter(
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
+            // 바로 참조
+            val current = TemplateManager.require()
+            // template.json 에서 선언한 pages 배열에 index 는 최대가 2 (0, 1, 2) 이다.
+            // 로드 하고자 하는 pdf 의 페이지는 현재의 index 범위를 넘어갈 수 있음으로 현재의 조건 필요
+            // index exception 발생함 참고
+            // 초기화는 PdfHostDRActivity onDestroy 에서 clear 합니다.
+            if (currentBoundPage == position && current.pages.lastIndex >= position) {
+                val elementRow = current.pages.getOrNull(position)
+                    ?: error("pageIndex=$position out of range 0..${current.pages.lastIndex} (size=${current.pages.size})")
+                Log.d("PdfViewAdapter", "$elementRow")
+            }
 
             scope.launch {
                 val cached = withContext(Dispatchers.IO) {
@@ -73,7 +90,10 @@ internal class PdfViewAdapter(
                 }
 
                 if (cached != null && currentBoundPage == position) {
-                    if (DEBUG_LOGS_ENABLED) Log.d("PdfViewAdapter", "✅ Loaded page $position from cache")
+                    if (DEBUG_LOGS_ENABLED) Log.d(
+                        "PdfViewAdapter",
+                        "✅ Loaded page $position from cache"
+                    )
                     itemBinding.pageView.setImageBitmap(cached)
                     hasRealBitmap = true
                     applyFadeInAnimation(itemBinding.pageView)
@@ -101,11 +121,15 @@ internal class PdfViewAdapter(
             renderer.renderPage(page, bitmap) { success, pageNo, rendered ->
                 scope.launch {
                     if (success && currentBoundPage == pageNo) {
-                        if (DEBUG_LOGS_ENABLED) Log.d("PdfViewAdapter", "✅ Render complete for page $pageNo")
+                        if (DEBUG_LOGS_ENABLED) Log.d(
+                            "PdfViewAdapter",
+                            "✅ Render complete for page $pageNo"
+                        )
                         itemBinding.pageView.setImageBitmap(rendered ?: bitmap)
                         hasRealBitmap = true
                         applyFadeInAnimation(itemBinding.pageView)
-                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
+                            View.GONE
 
                         val fallbackHeight = itemBinding.pageView.height.takeIf { it > 0 }
                             ?: context.resources.displayMetrics.heightPixels
@@ -117,7 +141,10 @@ internal class PdfViewAdapter(
                             direction = parentView.getScrollDirection()
                         )
                     } else {
-                        if (DEBUG_LOGS_ENABLED) Log.w("PdfViewAdapter", "🚫 Skipping render for page $pageNo — ViewHolder now bound to $currentBoundPage")
+                        if (DEBUG_LOGS_ENABLED) Log.w(
+                            "PdfViewAdapter",
+                            "🚫 Skipping render for page $pageNo — ViewHolder now bound to $currentBoundPage"
+                        )
                         CommonUtils.Companion.BitmapPool.recycleBitmap(bitmap)
                         retryRenderOnce(page, width, height)
                     }
@@ -130,11 +157,15 @@ internal class PdfViewAdapter(
             renderer.renderPage(page, retryBitmap) { success, retryPageNo, rendered ->
                 scope.launch {
                     if (success && retryPageNo == currentBoundPage && !hasRealBitmap) {
-                        if (DEBUG_LOGS_ENABLED) Log.d("PdfViewAdapter", "🔁 Retry success for page $retryPageNo")
+                        if (DEBUG_LOGS_ENABLED) Log.d(
+                            "PdfViewAdapter",
+                            "🔁 Retry success for page $retryPageNo"
+                        )
                         itemBinding.pageView.setImageBitmap(rendered ?: retryBitmap)
                         hasRealBitmap = true
                         applyFadeInAnimation(itemBinding.pageView)
-                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
+                            View.GONE
                     } else {
                         CommonUtils.Companion.BitmapPool.recycleBitmap(retryBitmap)
                     }
@@ -160,11 +191,15 @@ internal class PdfViewAdapter(
                         }
 
                         if (cached != null && currentBoundPage == page) {
-                            if (DEBUG_LOGS_ENABLED) Log.d("PdfViewAdapter", "🕒 Fallback applied for page $page on attempt $attempt")
+                            if (DEBUG_LOGS_ENABLED) Log.d(
+                                "PdfViewAdapter",
+                                "🕒 Fallback applied for page $page on attempt $attempt"
+                            )
                             itemBinding.pageView.setImageBitmap(cached)
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
-                            itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+                            itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
+                                View.GONE
                         } else {
                             attempt++
                             if (attempt < retries) {

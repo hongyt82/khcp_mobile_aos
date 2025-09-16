@@ -151,7 +151,16 @@ class TestOnlyPDFViewerActivity : BasePdfActivity<ActivityTestMainBinding>() {
         }
     }
 
-    private fun jumpToPageOnPDFViewer() {
-
+    /**
+     * Jump To Page Function
+     *
+     * 바로 특정 페이지로 이동하여 넘길 수 있는 함수
+     */
+    private fun jumpToPageOnPDFViewer(
+        pageNumber: Int,
+        smoothScroll: Boolean = true,
+        delayMillis: Long = 150L
+    ) {
+        binding.pdfview.jumpToPage(pageNumber, smoothScroll, delayMillis)
     }
 }

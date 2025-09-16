@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
+import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import com.procedure.mobile.tobe.proto.dummy.FitPolicy
 import com.procedure.mobile.tobe.proto.dummy.Template
@@ -87,7 +88,11 @@ class PdfHostDRActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        runCatching { pd?.close() }
+        runCatching {
+            pd?.close()
+            // 이전에 저장된 사항 초기화 후 다시 설정
+            TemplateManager.clear()
+        }
     }
 
     // onCreate 내부: 로드 + 검증 + 상세 로그
@@ -103,58 +108,85 @@ class PdfHostDRActivity : AppCompatActivity() {
 
         val json = assets.open(assetName).bufferedReader().use { it.readText() }
         Log.i(TAG, "Reading '$assetName' (${json.length} bytes)")
+        // 현재 객체는 확인용 으로만
         val tpl = Gson().fromJson(json, Template::class.java)
+        // 실제 싱글턴 매니져 설정
+        val template = TemplateManager.loadFromJson(json)
+        Log.i(TAG, "Template :  '$template")
 
         // 메타 검증
-        check(tpl.pages.size >= 3,
+        check(
+            tpl.pages.size >= 3,
             "pages >= 3 (${tpl.pages.size})",
-            "Template must have at least 3 pages (found ${tpl.pages.size}).")
+            "Template must have at least 3 pages (found ${tpl.pages.size})."
+        )
 
-        check(tpl.useBox == UseBox.CropBox,
+        check(
+            tpl.useBox == UseBox.CropBox,
             "useBox=${tpl.useBox}",
-            "useBox must be CropBox.")
+            "useBox must be CropBox."
+        )
 
-        check(tpl.fitPolicy == FitPolicy.contain,
+        check(
+            tpl.fitPolicy == FitPolicy.contain,
             "fitPolicy=${tpl.fitPolicy}",
-            "fitPolicy must be 'contain'.")
+            "fitPolicy must be 'contain'."
+        )
 
         // 페이지/필드 검증
         tpl.pages.forEach { p ->
-            Log.d(TAG, "Page ${p.index}: sizePt=(${p.sizePt.w},${p.sizePt.h}), rotation=${p.rotation}, fields=${p.fields.size}")
+            Log.d(
+                TAG,
+                "Page ${p.index}: sizePt=(${p.sizePt.w},${p.sizePt.h}), rotation=${p.rotation}, fields=${p.fields.size}"
+            )
 
-            check(p.sizePt.w > 0 && p.sizePt.h > 0,
+            check(
+                p.sizePt.w > 0 && p.sizePt.h > 0,
                 "page[${p.index}] size OK",
-                "Invalid page size at index=${p.index} : ${p.sizePt}")
+                "Invalid page size at index=${p.index} : ${p.sizePt}"
+            )
 
-            check(p.rotation in listOf(0, 90, 180, 270),
+            check(
+                p.rotation in listOf(0, 90, 180, 270),
                 "page[${p.index}] rotation OK",
-                "Invalid rotation ${p.rotation} at page=${p.index}")
+                "Invalid rotation ${p.rotation} at page=${p.index}"
+            )
 
             val wPt = p.sizePt.w
             val hPt = p.sizePt.h
             val eps = 0.01
 
             p.fields.forEach { f ->
-                check(f.rectPt.size == 4,
+                check(
+                    f.rectPt.size == 4,
                     "field[${f.id}] rect size OK",
-                    "rectPt must be [x,y,w,h] at field=${f.id}")
+                    "rectPt must be [x,y,w,h] at field=${f.id}"
+                )
 
                 val (x, y, w, h) = f.rectPt
-                check(w > 0 && h > 0,
+                check(
+                    w > 0 && h > 0,
                     "field[${f.id}] w/h > 0",
-                    "w/h must be > 0 at field=${f.id}")
+                    "w/h must be > 0 at field=${f.id}"
+                )
 
-                check(x >= 0 && y >= 0,
+                check(
+                    x >= 0 && y >= 0,
                     "field[${f.id}] x,y >= 0",
-                    "x/y must be >= 0 at field=${f.id}")
+                    "x/y must be >= 0 at field=${f.id}"
+                )
 
-                check(x + w <= wPt + eps && y + h <= hPt + eps,
+                check(
+                    x + w <= wPt + eps && y + h <= hPt + eps,
                     "field[${f.id}] within page bounds",
-                    "rectPt out of bounds at field=${f.id} page=${p.index} rect=${f.rectPt} page=($wPt,$hPt)")
+                    "rectPt out of bounds at field=${f.id} page=${p.index} rect=${f.rectPt} page=($wPt,$hPt)"
+                )
 
-                check(f.type in listOf("text", "number", "checkbox"),
+                check(
+                    f.type in listOf("text", "number", "checkbox"),
                     "field[${f.id}] type OK (${f.type})",
-                    "Unsupported type '${f.type}' at ${f.id}")
+                    "Unsupported type '${f.type}' at ${f.id}"
+                )
             }
         }
 
