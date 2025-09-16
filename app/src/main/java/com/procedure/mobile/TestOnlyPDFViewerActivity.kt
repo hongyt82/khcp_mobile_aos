@@ -5,14 +5,14 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.viewModels
 import com.procedure.mobile.databinding.ActivityTestMainBinding
-import com.procedure.mobile.proto.base.BasePdfActivity
-import com.procedure.mobile.proto.common.PdfFileProvider
-import com.procedure.mobile.proto.layout.main.PdfLayoutBindable
-import com.procedure.mobile.proto.layout.wrapper.MainLayoutBindingWrapper
-import com.procedure.mobile.proto.pdf.helper.PdfInitialize
-import com.procedure.mobile.proto.pdf.model.PdfUiState
-import com.procedure.mobile.proto.pdf.ui.createStatusCallback
-import com.procedure.mobile.proto.pdf.viewmodel.PdfViewModel
+import com.procedure.mobile.tobe.pdfviewonly.base.BasePdfActivity
+import com.procedure.mobile.tobe.pdfviewonly.common.PdfFileProvider
+import com.procedure.mobile.tobe.pdfviewonly.layout.main.PdfLayoutBindable
+import com.procedure.mobile.tobe.pdfviewonly.layout.wrapper.MainLayoutBindingWrapper
+import com.procedure.mobile.tobe.pdfviewonly.pdf.helper.PdfInitialize
+import com.procedure.mobile.tobe.pdfviewonly.pdf.model.PdfUiState
+import com.procedure.mobile.tobe.pdfviewonly.pdf.ui.createStatusCallback
+import com.procedure.mobile.tobe.pdfviewonly.pdf.viewmodel.PdfViewModel
 import java.io.File
 
 /**
@@ -151,29 +151,7 @@ class TestOnlyPDFViewerActivity : BasePdfActivity<ActivityTestMainBinding>() {
         }
     }
 
-//    private fun pdfViewChildAttribute(){
-//        val recyclerView = binding.pdfview.getChildAt(1) as? RecyclerView ?: return
-//
-//        for (i in 0 until recyclerView.childCount) {
-//            val pageItem = recyclerView.getChildAt(i) as? ViewGroup ?: continue
-//            val tag = "overlay_for_page_$i"
-//
-//            // 이미 붙은 경우 skip
-//            if (attachedOverlayTags.contains(tag)) continue
-//            if (pageItem.findViewWithTag<View>(tag) != null) continue
-//
-//            val overlay = FrameLayout(this).apply {
-//                layoutParams = ViewGroup.LayoutParams(
-//                    ViewGroup.LayoutParams.MATCH_PARENT,
-//                    ViewGroup.LayoutParams.MATCH_PARENT
-//                )
-//                setBackgroundColor(Color.argb(60, 0, 0, 255)) // 파란 반투명
-//                this.tag = tag
-//            }
-//
-//            pageItem.addView(overlay)
-//            overlay.bringToFront()
-//            attachedOverlayTags.add(tag)
-//        }
-//    }
+    private fun jumpToPageOnPDFViewer() {
+
+    }
 }

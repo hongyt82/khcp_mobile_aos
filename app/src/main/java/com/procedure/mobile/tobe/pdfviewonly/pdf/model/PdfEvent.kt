@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.pdf.model
+package com.procedure.mobile.tobe.pdfviewonly.pdf.model
 
 /**
  * PDF Event

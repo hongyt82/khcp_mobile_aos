@@ -57,7 +57,6 @@ class PdfHostDRActivity : AppCompatActivity() {
             finish() // 치명적이면 액티비티 종료(선택)
             return
         }
-
     }
 
     override fun onStart() {

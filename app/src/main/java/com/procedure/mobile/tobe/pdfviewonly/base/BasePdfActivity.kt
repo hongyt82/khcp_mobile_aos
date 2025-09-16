@@ -1,12 +1,12 @@
-package com.procedure.mobile.proto.base
+package com.procedure.mobile.tobe.pdfviewonly.base
 
 import android.os.Bundle
 import androidx.viewbinding.ViewBinding
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
-import com.procedure.mobile.proto.layout.main.PdfLayoutBindable
-import com.procedure.mobile.proto.pdf.helper.PdfLayoutAdjuster
-import com.procedure.mobile.proto.pdf.viewmodel.PdfLayoutViewModel
+import com.procedure.mobile.tobe.pdfviewonly.layout.main.PdfLayoutBindable
+import com.procedure.mobile.tobe.pdfviewonly.pdf.helper.PdfLayoutAdjuster
+import com.procedure.mobile.tobe.pdfviewonly.pdf.viewmodel.PdfLayoutViewModel
 
 abstract class BasePdfActivity <B :  ViewBinding> : AppCompatActivity()  {
 

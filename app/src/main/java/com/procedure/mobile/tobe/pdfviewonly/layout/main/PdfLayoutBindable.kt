@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.layout.main
+package com.procedure.mobile.tobe.pdfviewonly.layout.main
 
 import android.view.View
 

@@ -1,11 +1,11 @@
-package com.procedure.mobile.proto.pdf.helper
+package com.procedure.mobile.tobe.pdfviewonly.pdf.helper
 
 import android.view.View
 import com.procedure.mobile.databinding.ActivityTestMainBinding
-import com.procedure.mobile.proto.layout.main.PdfLayoutBindable
-import com.procedure.mobile.proto.util.DisplayUtil.getScreenHeightPx
 import android.content.res.Resources
 import android.util.Log
+import com.procedure.mobile.tobe.pdfviewonly.layout.main.PdfLayoutBindable
+import com.procedure.mobile.tobe.pdfviewonly.util.DisplayUtil.getScreenHeightPx
 
 object PdfLayoutAdjuster {
 

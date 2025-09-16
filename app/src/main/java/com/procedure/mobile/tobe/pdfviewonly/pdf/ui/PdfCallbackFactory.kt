@@ -1,8 +1,8 @@
-package com.procedure.mobile.proto.pdf.ui
+package com.procedure.mobile.tobe.pdfviewonly.pdf.ui
 
-import com.procedure.mobile.proto.pdf.model.PdfEvent
-import com.procedure.mobile.proto.pdf.viewmodel.PdfViewModel
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
+import com.procedure.mobile.tobe.pdfviewonly.pdf.model.PdfEvent
+import com.procedure.mobile.tobe.pdfviewonly.pdf.viewmodel.PdfViewModel
 
 /**
  * PdfCallbackFactory 는

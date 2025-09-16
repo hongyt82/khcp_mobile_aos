@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.pdf.viewmodel
+package com.procedure.mobile.tobe.pdfviewonly.pdf.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData

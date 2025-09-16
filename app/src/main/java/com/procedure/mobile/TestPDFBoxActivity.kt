@@ -25,6 +25,14 @@ import java.io.IOException
 
 /**
  * AndroidPDFBox 기능 전면 테스트 구간
+ * PDFBox 는 렌더링 용으로는 사용하지 않고
+ * 편집의 기능과 PDFDocument 내의 정보획득
+ * AcroForm 객체를 이용하여 특정 노드 추출
+ * 특정 노드 삽입
+ * PDF 파일 내에 문단 내용 추출
+ *
+ * 각 CheckBox 와 RadioBox 일반 적인 속성 가져와 Action 설정
+ *
  */
 class TestPDFBoxActivity : AppCompatActivity() {
 
@@ -71,39 +79,39 @@ class TestPDFBoxActivity : AppCompatActivity() {
         }
     }
 
-    /**
-     * Asset 에 미리 만들어 놓은 PDF 샘플을 로드 한다.
-     */
-    private fun pdfLoadFromAsset() {
-        // 1) File
-        val docFromFile = PDDocument.load(File(filesDir, "${localPath}test_35_page.pdf"))
+//    /**
+//     * Asset 에 미리 만들어 놓은 PDF 샘플을 로드 한다. (렌더 부분)
+//     */
+//    private fun pdfLoadFromAsset() {
+//        // 1) File
+//        val docFromFile = PDDocument.load(File(filesDir, "${localPath}test_35_page.pdf"))
+//
+//        // 2) ByteArray
+////        val bytes: ByteArray = /* ... */
+////        val docFromBytes = PDDocument.load(bytes)
+//    }
 
-        // 2) ByteArray
-//        val bytes: ByteArray = /* ... */
-//        val docFromBytes = PDDocument.load(bytes)
-    }
+//    /**
+//     * Server 로 부터 PDF 를 다운 로드 받아 출력 한다. (렌더 부분)
+//     */
+//    private fun pdfLoadFromServer(uri: Uri) {
+//        // 3) Content Uri
+//        contentResolver.openInputStream(uri)?.use { ins ->
+//            val docFromUri = PDDocument.load(ins)
+//            // ...
+//        }
+//    }
 
-    /**
-     * Server 로 부터 PDF 를 다운 로드 받아 출력한다.
-     */
-    private fun pdfLoadFromServer(uri: Uri) {
-        // 3) Content Uri
-        contentResolver.openInputStream(uri)?.use { ins ->
-            val docFromUri = PDDocument.load(ins)
-            // ...
-        }
-    }
-
-    /**
-     * 암호화 PDF 열기
-     * 예상으로는 현재의 암호화된 PDF 를 열기 위해서는
-     * 암호화된 상태 여부 , 암호화 풀기 위한 비번 정보
-     */
-    private fun openEncryptDocument(){
-        val password = "1234"
-        val encrypted = PDDocument.load(File(filesDir, "locked.pdf"), password)
-        encrypted.close()
-    }
+//    /**
+//     * 암호화 PDF 열기 => 렌더 부분
+//     * 예상으로는 현재의 암호화된 PDF 를 열기 위해서는
+//     * 암호화된 상태 여부 , 암호화 풀기 위한 비번 정보
+//     */
+//    private fun openEncryptDocument(){
+//        val password = "1234"
+//        val encrypted = PDDocument.load(File(filesDir, "locked.pdf"), password)
+//        encrypted.close()
+//    }
 
     private fun textExtractor(){
         val doc = PDDocument.load(assetManager!!.open("${localPath}test_35_page.pdf"))
@@ -156,9 +164,9 @@ class TestPDFBoxActivity : AppCompatActivity() {
 
             // Fill the text field
             val field = acroForm.getField("TextField") as PDTextField
-            field!!.value = "Filled Text Field"
+            field.value = "Filled Text Field"
             // Optional: don't allow this field to be edited
-            field!!.isReadOnly = true
+            field.isReadOnly = true
 
             val checkbox = acroForm.getField("Checkbox")
             (checkbox as PDCheckBox).check()

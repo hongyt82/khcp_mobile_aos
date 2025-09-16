@@ -16,7 +16,6 @@ import com.procedure.mobile.databinding.ActivityPdfHostBinding
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import com.procedure.mobile.tobe.proto.extract.CustomRegionStripper
 import com.procedure.mobile.tobe.proto.interop.PdfInterOp
-import com.procedure.mobile.tobe.proto.overlay.OverlayAdapter
 import com.procedure.mobile.tobe.proto.util.findInnerRecycler
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
@@ -27,6 +26,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
+ * 현재의 Activity 는 일단 참고용 으로만 존재 하며
+ * 추가적인 사항은 일단 홀드
+ *
  * 역할 분리:
  * - 렌더링: PdfRendererView (Pdf-Viewer)
  * - 편집/추출: PDFBox-Android (PDDocument)
@@ -47,7 +49,7 @@ class PdfHostActivity : AppCompatActivity() {
     // Viewer & Overlay
     private lateinit var pdfView: PdfRendererView
     private lateinit var overlayList: RecyclerView
-    private var overlayAdapter: OverlayAdapter? = null
+//    private var overlayAdapter: OverlayAdapter? = null
 
     // 현재 세션
     private var pd: PDDocument? = null
@@ -163,31 +165,31 @@ class PdfHostActivity : AppCompatActivity() {
         val pageCount = io.pageCount()
         val initialHeights = MutableList(pageCount) { 1200 } // 임시 값, 이후 실측으로 갱신
 
-        // 2) 어댑터 생성 시 pageHeights 전달
-        overlayAdapter = OverlayAdapter(
-            pageHeights = initialHeights,
-            interOp = io
-        ) { pageIndex, xPx, yPx ->
-            val pt = io.viewToPdf(pageIndex, xPx, yPx)
-            // (예시) 터치 근처 텍스트
-            lifecycleScope.launch(Dispatchers.IO) {
-                val page = io.getPage(pageIndex)
-                val txt = localTextAt(pageIndex, page, pt.x, pt.y)
-                withContext(Dispatchers.Main) {
-                    if (txt.isNotBlank()) toast("텍스트: ${txt.take(50)}")
-                }
-            }
-            overlayPoints.getOrPut(pageIndex) { mutableListOf() }.add(pt.x to pt.y)
-        }
+//        // 2) 어댑터 생성 시 pageHeights 전달
+//        overlayAdapter = OverlayAdapter(
+//            pageHeights = initialHeights,
+//            interOp = io
+//        ) { pageIndex, xPx, yPx ->
+//            val pt = io.viewToPdf(pageIndex, xPx, yPx)
+//            // (예시) 터치 근처 텍스트
+//            lifecycleScope.launch(Dispatchers.IO) {
+//                val page = io.getPage(pageIndex)
+//                val txt = localTextAt(pageIndex, page, pt.x, pt.y)
+//                withContext(Dispatchers.Main) {
+//                    if (txt.isNotBlank()) toast("텍스트: ${txt.take(50)}")
+//                }
+//            }
+//            overlayPoints.getOrPut(pageIndex) { mutableListOf() }.add(pt.x to pt.y)
+//        }
 
-        overlayList.apply {
-            layoutManager = LinearLayoutManager(this@PdfHostActivity).apply {
-                orientation = RecyclerView.VERTICAL
-            }
-            itemAnimator = null
-            adapter = overlayAdapter
-            visibility = View.VISIBLE
-        }
+//        overlayList.apply {
+//            layoutManager = LinearLayoutManager(this@PdfHostActivity).apply {
+//                orientation = RecyclerView.VERTICAL
+//            }
+//            itemAnimator = null
+//            adapter = overlayAdapter
+//            visibility = View.VISIBLE
+//        }
 
         // 3) PdfRendererView 내부 RecyclerView를 찾아 실측 높이 스냅샷 → 어댑터 갱신
         val pdfRV = (pdfView as? ViewGroup)?.findInnerRecycler() // util 함수 사용
@@ -216,16 +218,16 @@ class PdfHostActivity : AppCompatActivity() {
 
             // 최초 1회 갱신
             overlayList.post {
-                overlayAdapter?.updateHeights(snapshotHeights())
+//                overlayAdapter?.updateHeights(snapshotHeights())
             }
             // 스크롤/레이아웃 변화 때 갱신(정밀도↑)
             pdfRV.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    overlayAdapter?.updateHeights(snapshotHeights())
+//                    overlayAdapter?.updateHeights(snapshotHeights())
                 }
             })
             pdfRV.viewTreeObserver.addOnGlobalLayoutListener {
-                overlayAdapter?.updateHeights(snapshotHeights())
+//                overlayAdapter?.updateHeights(snapshotHeights())
             }
         }
     }

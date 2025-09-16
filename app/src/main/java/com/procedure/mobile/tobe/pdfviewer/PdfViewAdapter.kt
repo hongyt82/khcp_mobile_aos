@@ -64,7 +64,6 @@ internal class PdfViewAdapter(
                 ?: context.resources.displayMetrics.widthPixels
 
             itemBinding.pageView.setImageBitmap(null)
-
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
 

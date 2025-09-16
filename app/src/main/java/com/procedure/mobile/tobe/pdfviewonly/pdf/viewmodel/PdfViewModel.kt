@@ -1,10 +1,10 @@
-package com.procedure.mobile.proto.pdf.viewmodel
+package com.procedure.mobile.tobe.pdfviewonly.pdf.viewmodel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.procedure.mobile.proto.pdf.model.PdfEvent
-import com.procedure.mobile.proto.pdf.model.PdfUiState
+import com.procedure.mobile.tobe.pdfviewonly.pdf.model.PdfEvent
+import com.procedure.mobile.tobe.pdfviewonly.pdf.model.PdfUiState
 
 /**
  * View Model

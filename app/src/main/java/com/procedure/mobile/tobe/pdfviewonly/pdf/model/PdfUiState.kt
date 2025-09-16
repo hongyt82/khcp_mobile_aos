@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.pdf.model
+package com.procedure.mobile.tobe.pdfviewonly.pdf.model
 
 /**
  * 뷰 전용 상태 표현

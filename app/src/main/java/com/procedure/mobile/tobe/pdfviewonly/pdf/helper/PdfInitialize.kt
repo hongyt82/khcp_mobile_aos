@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.pdf.helper
+package com.procedure.mobile.tobe.pdfviewonly.pdf.helper
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -10,7 +10,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import com.procedure.mobile.databinding.ActivityTestMainBinding
 import com.procedure.mobile.tobe.pdfviewer.HeaderData
-import com.procedure.mobile.tobe.pdfviewer.PdfRendererCore
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import java.io.File
 

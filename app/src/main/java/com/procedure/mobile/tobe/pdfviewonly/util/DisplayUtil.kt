@@ -1,4 +1,4 @@
-package com.procedure.mobile.proto.util
+package com.procedure.mobile.tobe.pdfviewonly.util
 
 import android.content.Context
 import android.content.res.Resources
