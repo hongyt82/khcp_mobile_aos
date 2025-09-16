@@ -72,7 +72,7 @@ internal class PdfViewAdapter(
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
-            // 바로 참조
+            // 바로 참조 (어디 서든)
             val current = TemplateManager.require()
             // template.json 에서 선언한 pages 배열에 index 는 최대가 2 (0, 1, 2) 이다.
             // 로드 하고자 하는 pdf 의 페이지는 현재의 index 범위를 넘어갈 수 있음으로 현재의 조건 필요
