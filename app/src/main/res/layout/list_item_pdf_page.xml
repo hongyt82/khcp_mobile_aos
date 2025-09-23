@@ -19,7 +19,7 @@
         android:id="@+id/overlayContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#C3000000" />
+        android:background="#00000000" />
 
     <include
         android:id="@+id/pageLoadingLayout"

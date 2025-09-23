@@ -24,6 +24,7 @@ import okhttp3.internal.notify
 object PdfPageControllerManager {
     private var ppcManager = ArrayList<PdfPageController>()
     val ppcEvent = MutableLiveData<Pair<String, String>>()
+    var sizeContainer:Size = Size(0,0)
 
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int){
         overlayContainer.removeAllViews()
@@ -44,6 +45,10 @@ object PdfPageControllerManager {
         val listCtrl = pageTpl.components
         val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
+        if((sizeContainer.width == 0 || sizeContainer.height == 0) && overlayContainer.width < overlayContainer.height) {
+            sizeContainer = Size(overlayContainer.width, overlayContainer.height)
+        }
+
         for (ctrlInfo in listCtrl) {
             when(ctrlInfo.type){
                 "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize,overlayContainer)
@@ -59,10 +64,10 @@ object PdfPageControllerManager {
     private fun addCheckboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = CheckBox(context).apply {
 
-            val xpos = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.height)
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -86,10 +91,10 @@ object PdfPageControllerManager {
 
     private fun addTextboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.height)
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -112,10 +117,10 @@ object PdfPageControllerManager {
 
     private fun addCircleSlashOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.height)
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -138,10 +143,10 @@ object PdfPageControllerManager {
 
     private fun addCalendarOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.height)
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -164,10 +169,10 @@ object PdfPageControllerManager {
 
     private fun addSignatureboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, overlayContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, overlayContainer.height.toDouble(), ctrlInfo.height)
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
