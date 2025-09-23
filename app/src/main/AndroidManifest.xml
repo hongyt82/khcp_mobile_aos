@@ -68,7 +68,7 @@
 
         <activity
             android:name=".TestPDFEntryActivity"
-            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize">
@@ -87,7 +87,7 @@
 
         <activity
             android:name=".tobe.act.PdfHostDRActivity"
-            android:configChanges="orientation|screenSize"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize" />

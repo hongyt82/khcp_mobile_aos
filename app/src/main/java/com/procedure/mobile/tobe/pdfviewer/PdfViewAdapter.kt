@@ -1,6 +1,7 @@
 package com.procedure.mobile.tobe.pdfviewer
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -10,10 +11,16 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.tobe.pdfviewer.util.CommonUtils
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.PdfPageInfo
+import com.procedure.mobile.tobe.instance.model.Template
+import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
@@ -98,11 +105,16 @@ internal class PdfViewAdapter(
                     hasRealBitmap = true
                     applyFadeInAnimation(itemBinding.pageView)
                     itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+
+                    loadControlleresOnPage(itemBinding.overlayContainer, currentBoundPage)
+
                     return@launch
                 }
 
                 renderer.getPageDimensionsAsync(position) { size ->
                     if (currentBoundPage != position) return@getPageDimensionsAsync
+
+                    TemplateManager.setPageInfo(PdfPageInfo(position, size))
 
                     val aspectRatio = size.width.toFloat() / size.height.toFloat()
                     val height = (displayWidth / aspectRatio).toInt()
@@ -123,7 +135,7 @@ internal class PdfViewAdapter(
                     if (success && currentBoundPage == pageNo) {
                         if (DEBUG_LOGS_ENABLED) Log.d(
                             "PdfViewAdapter",
-                            "✅ Render complete for page $pageNo"
+                            "✅ Render complete for page=$pageNo, width=$width, height=$height"
                         )
                         itemBinding.pageView.setImageBitmap(rendered ?: bitmap)
                         hasRealBitmap = true
@@ -140,6 +152,8 @@ internal class PdfViewAdapter(
                             height = fallbackHeight,
                             direction = parentView.getScrollDirection()
                         )
+
+                        loadControlleresOnPage(itemBinding.overlayContainer, currentBoundPage)
                     } else {
                         if (DEBUG_LOGS_ENABLED) Log.w(
                             "PdfViewAdapter",
@@ -166,11 +180,17 @@ internal class PdfViewAdapter(
                         applyFadeInAnimation(itemBinding.pageView)
                         itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                             View.GONE
+
+                        loadControlleresOnPage(itemBinding.overlayContainer, currentBoundPage)
                     } else {
                         CommonUtils.Companion.BitmapPool.recycleBitmap(retryBitmap)
                     }
                 }
             }
+        }
+
+        private fun loadControlleresOnPage(overlayContainer:FrameLayout, pageNo:Int){
+            PdfPageControllerManager.loadControlleresOnPage(context, overlayContainer, pageNo)
         }
 
         private fun startPersistentFallbackRender(
@@ -200,6 +220,8 @@ internal class PdfViewAdapter(
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                                 View.GONE
+
+                            loadControlleresOnPage(itemBinding.overlayContainer, currentBoundPage)
                         } else {
                             attempt++
                             if (attempt < retries) {

@@ -42,7 +42,9 @@ import com.procedure.mobile.tobe.pdfviewer.util.ViewerStyle
 import com.procedure.mobile.tobe.pdfviewer.util.saveTo
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.ActivityPdfViewerBinding
+import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.TestOnly
@@ -167,6 +169,8 @@ class PdfViewerActivity : AppCompatActivity() {
 
         // Initialize the PDF viewer
         init()
+
+        initTvDisplayInfo()
     }
 
     private fun configureToolbar() {
@@ -314,6 +318,21 @@ class PdfViewerActivity : AppCompatActivity() {
 
     }
 
+    private fun initTvDisplayInfo(){
+        PdfPageControllerManager.ppcEvent.observe(this) { pair ->
+            showAlert("EventId = ${pair.first} value = ${pair.second}")
+        }
+    }
+
+    private fun showAlert(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle("알림")
+            .setMessage(message)
+            .setPositiveButton("확인") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
 
     private fun isRetryable(error: Throwable): Boolean {
         return error is UnknownHostException || error is SocketTimeoutException || error.message?.contains(

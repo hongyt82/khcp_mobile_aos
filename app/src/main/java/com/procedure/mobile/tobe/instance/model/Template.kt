@@ -1,16 +1,25 @@
 package com.procedure.mobile.tobe.instance.model
 
 import com.google.gson.annotations.SerializedName
+import java.util.Date
 
 /**
  * assets/template.json 의 사항을 기반으로 모델 형성함
  */
+//data class Template(
+//    val version: String,
+//    val useBox: UseBox,                // CropBox 권장
+//    val fitPolicy: FitPolicy,          // contain 권장
+//    val pages: List<PageTpl>,          // 최소 3장 이상
+//    val meta: Map<String, Any>? = null // 선택
+//)
+
 data class Template(
-    val version: String,
-    val useBox: UseBox,                // CropBox 권장
-    val fitPolicy: FitPolicy,          // contain 권장
+    val creationDate: String,
+    val user : String,
+    val department: String,
+    val pdfInfo:PdfInfo,
     val pages: List<PageTpl>,          // 최소 3장 이상
-    val meta: Map<String, Any>? = null // 선택
 )
 
 enum class UseBox {
@@ -27,25 +36,31 @@ enum class FitPolicy {
 }
 
 data class PageTpl(
-    val index: Int,                    // 0-based
-    val sizePt: SizePt,                // 페이지 pt 크기
-    val rotation: Int,                 // 0|90|180|270 (저장은 0 기준 권장)
-    val fields: List<Field>
+    val page:Int,
+    val width: Double,
+    val height: Double,
+    val isChange: String,
+    val components: List<Field>
 )
-
-data class SizePt(val w: Double, val h: Double)
 
 /**
  * rectPt: [x, y, w, h] (pt, 좌하원점, 회전0 기준)
  * type: "text" | "number" | "checkbox"
  * 각 오버레이 컴포넌트를 그리는 좌표 체계
  */
+
 data class Field(
     val id: String,
     val type: String,
-    val rectPt: List<Double>,          // [x,y,w,h]
-    val readOnly: Boolean? = null,
-    val rules: List<Rule>? = null
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+    val xPct: Double,
+    val yPct: Double,
+    val wPct: Double,
+    val hPct: Double,
+    val value: String
 )
 
 /** 간단 액션: set(field, value) */
@@ -89,3 +104,8 @@ data class Term(
     val const: Double? = null
 )
 
+data class PdfInfo(
+    val totalPages: Int,
+    val canvasWidth: Double,
+    val canvasHeight: Double
+)

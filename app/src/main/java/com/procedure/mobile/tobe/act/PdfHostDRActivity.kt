@@ -8,15 +8,25 @@ import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.Template
+import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
-import com.procedure.mobile.tobe.proto.dummy.FitPolicy
-import com.procedure.mobile.tobe.proto.dummy.Template
-import com.procedure.mobile.tobe.proto.dummy.UseBox
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDFontFactory
+import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
+import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm
+import com.tom_roush.pdfbox.pdmodel.interactive.form.PDPushButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+
 
 /**
  * PDFViewer (PdfRendererView) 해당 부분과
@@ -59,7 +69,8 @@ class PdfHostDRActivity : AppCompatActivity() {
         initViewerBySource(mode, data)
         // 바로 호출해서 결과 확인
         template = try {
-            loadAndValidateTemplate("template.json").also {
+            //loadAndValidateTemplate("template.json").also {
+            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
                 Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
             }
@@ -67,6 +78,14 @@ class PdfHostDRActivity : AppCompatActivity() {
             Toast.makeText(this, "Template error: ${e.message}", Toast.LENGTH_LONG).show()
             finish() // 치명적이면 액티비티 종료(선택)
             return
+        }
+
+        initTvDisplayInfo()
+    }
+
+    private fun initTvDisplayInfo(){
+        PdfPageControllerManager.ppcEvent.observe(this) { id ->
+            Toast.makeText(this, "EventId = $id", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -121,69 +140,56 @@ class PdfHostDRActivity : AppCompatActivity() {
             "Template must have at least 3 pages (found ${tpl.pages.size})."
         )
 
-        check(
-            tpl.useBox == UseBox.CropBox,
-            "useBox=${tpl.useBox}",
-            "useBox must be CropBox."
-        )
+//        check(
+//            tpl.useBox == UseBox.CropBox,
+//            "useBox=${tpl.useBox}",
+//            "useBox must be CropBox."
+//        )
 
-        check(
-            tpl.fitPolicy == FitPolicy.contain,
-            "fitPolicy=${tpl.fitPolicy}",
-            "fitPolicy must be 'contain'."
-        )
+//        check(
+//            tpl.fitPolicy == FitPolicy.contain,
+//            "fitPolicy=${tpl.fitPolicy}",
+//            "fitPolicy must be 'contain'."
+//        )
 
         // 페이지/필드 검증
         tpl.pages.forEach { p ->
             Log.d(
                 TAG,
-                "Page ${p.index}: sizePt=(${p.sizePt.w},${p.sizePt.h}), rotation=${p.rotation}, fields=${p.fields.size}"
+                "Page ${p.page}: sizePt=(${p.width},${p.height}), isChange=${p.isChange}"
             )
 
             check(
-                p.sizePt.w > 0 && p.sizePt.h > 0,
-                "page[${p.index}] size OK",
-                "Invalid page size at index=${p.index} : ${p.sizePt}"
+                p.width > 0 && p.height > 0,
+                "page[${p.page}] size OK",
+                "Invalid page size at index=${p.page} : ${p.width}, ${p.height}"
             )
 
-            check(
-                p.rotation in listOf(0, 90, 180, 270),
-                "page[${p.index}] rotation OK",
-                "Invalid rotation ${p.rotation} at page=${p.index}"
-            )
-
-            val wPt = p.sizePt.w
-            val hPt = p.sizePt.h
+            val wPt = p.width
+            val hPt = p.height
             val eps = 0.01
 
-            p.fields.forEach { f ->
+            p.components.forEach { f ->
                 check(
-                    f.rectPt.size == 4,
-                    "field[${f.id}] rect size OK",
-                    "rectPt must be [x,y,w,h] at field=${f.id}"
-                )
-
-                val (x, y, w, h) = f.rectPt
-                check(
-                    w > 0 && h > 0,
+                    f.width > 0 && f.height > 0,
                     "field[${f.id}] w/h > 0",
                     "w/h must be > 0 at field=${f.id}"
                 )
 
                 check(
-                    x >= 0 && y >= 0,
+                    f.x >= 0 && f.y >= 0,
                     "field[${f.id}] x,y >= 0",
                     "x/y must be >= 0 at field=${f.id}"
                 )
 
                 check(
-                    x + w <= wPt + eps && y + h <= hPt + eps,
+                    f.x + f.width <= wPt + eps && f.y + f.height <= hPt + eps,
                     "field[${f.id}] within page bounds",
-                    "rectPt out of bounds at field=${f.id} page=${p.index} rect=${f.rectPt} page=($wPt,$hPt)"
+                    "rectPt out of bounds at field=${f.id} page=${p.page} rect=${f.x},${f.y},${f.width},${f.height} page=($wPt,$hPt)"
                 )
 
                 check(
-                    f.type in listOf("text", "number", "checkbox"),
+                    f.type in listOf("textbox", "circleSlash", "checkbox", "calendar", "signaturebox"),
                     "field[${f.id}] type OK (${f.type})",
                     "Unsupported type '${f.type}' at ${f.id}"
                 )
@@ -208,7 +214,24 @@ class PdfHostDRActivity : AppCompatActivity() {
                     finish()
                     return
                 }
-                currentWorkingFile = file
+
+//                val temefile_path01 = "/data/user/0/com.procedure.mobile/cache/temp_asset01.pdf"
+//                val temefile_path02 = "/data/user/0/com.procedure.mobile/cache/temp_asset02.pdf"
+//                var tempfile = File(temefile_path01)
+//                val tempfile2 = File(temefile_path02)
+//                if(tempfile.exists()){
+//                    tempfile.delete()
+//                    tempfile = tempfile2
+//                }else if(tempfile2.exists()){
+//                    tempfile2.delete()
+//                }
+
+                //파일 카피
+                //copyFile(file.path, tempfile.path)
+
+                //currentWorkingFile = tempfile
+                //exampleEditAndSave()
+
                 initViewerWithLocalFile(file)
                 openPdfBoxWithFile(file)
             }
@@ -216,7 +239,7 @@ class PdfHostDRActivity : AppCompatActivity() {
             else -> {
                 // 권장 플로우가 아닌 경우: 파일 경로를 그대로 처리
                 val file = File(data)
-                currentWorkingFile = file
+
                 initViewerWithLocalFile(file)
                 openPdfBoxWithFile(file)
             }
@@ -254,6 +277,15 @@ class PdfHostDRActivity : AppCompatActivity() {
         }
     }
 
+    fun copyFile(src: String, dest: String) {
+        FileInputStream(File(src)).use { input ->
+            FileOutputStream(File(dest)).use { output ->
+                input.copyTo(output)
+            }
+        }
+    }
+
+
     /** Viewer: 로컬 파일 초기화 (내부 캐시를 새로 만들지 않음) */
     /** TestPDFViewerActivity 에서 이미 생성한 위치의 경로에 File 객체 자체를 받는다.**/
     private fun initViewerWithLocalFile(file: File) {
@@ -271,13 +303,77 @@ class PdfHostDRActivity : AppCompatActivity() {
         val file = currentWorkingFile ?: return
         lifecycleScope.launch {
             withContext(Dispatchers.IO) {
-                PDDocument.load(file).use { doc ->
+                PDDocument.load(file).use { document ->
                     // TODO: 편집 로직 (본문 텍스트/이미지/주석 추가 등)
-                    doc.save(file)
+                    val page = document.getPage(0)
+
+                    var acroForm = document.documentCatalog.acroForm
+                    if (acroForm == null) {
+                        acroForm = PDAcroForm(document)
+                        document.documentCatalog.acroForm = acroForm
+                    }
+
+                    // 버튼 생성
+                    val button = PDPushButton(acroForm).apply {
+                        partialName = "myButton" // 버튼 이름
+                        alternateFieldName = "Click Me!" // 버튼 라벨
+                    }
+
+                    // 버튼을 페이지에 추가
+                    val widget = PDAnnotationWidget()
+                    widget.page = page
+                    widget.rectangle = PDRectangle(100f, 1000f, 200f, 100f) // (x, y, width, height)
+                    button.widgets.add(widget)
+                    page.annotations.add(widget)
+
+                    // AcroForm에 버튼 등록
+                    acroForm.fields.add(button)
+
+                    PDPageContentStream(document, page, PDPageContentStream.AppendMode.APPEND, true, true).use { contentStream ->
+                        // 사각형 좌표(x, y, width, height)
+                        val x = 100f
+                        val y = 600f
+                        val width = 200f
+                        val height = 100f
+
+                        // 사각형 외곽선
+                        contentStream.addRect(x, y, width, height)
+                        contentStream.setLineWidth(2f)
+                        contentStream.setStrokingColor(255, 0, 255) // 파란색 테두리
+                        contentStream.stroke()
+
+                        // 사각형 내부 채우기
+                        contentStream.addRect(x, y+height, width, height)
+                        contentStream.setNonStrokingColor(200, 255, 255) // 연한 파란색 배경
+                        contentStream.fill()
+
+
+                        contentStream.moveTo(400f, 800f)
+                        contentStream.lineTo(300f, 800f)
+                        //contentStream.setLineWidth(2f)
+                        //contentStream.setStrokingColor(255, 0, 255) // 파란색 테두리
+                        contentStream.stroke()
+
+
+                        // 안에 텍스트 넣기
+//                        contentStream.beginText()
+//                        contentStream.newLineAtOffset(x + 10, y + height - 30)
+////                        val fontStream = applicationContext.assets.open("fonts/NotoSansKR-Regular.ttf")
+////                        val fonts = PDType0Font.load(document, fontStream, true)
+////                        contentStream.setFont(fonts, 14f)
+//                        contentStream.setFont(PDType1Font.HELVETICA_BOLD, 14f)
+//                        contentStream.showText("test")
+//                        contentStream.endText()
+
+
+                        contentStream.close()
+                    }
+                    document.save(file)
+                    document.close()
                 }
             }
             // 갱신: Viewer 재초기화 (또는 partial reload)
-            initViewerWithLocalFile(file)
+           // initViewerWithLocalFile(file)
         }
     }
 
