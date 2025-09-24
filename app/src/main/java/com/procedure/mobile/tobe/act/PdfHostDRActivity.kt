@@ -5,6 +5,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.PagerSnapHelper
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
 import com.procedure.mobile.tobe.instance.TemplateManager
@@ -85,7 +86,11 @@ class PdfHostDRActivity : AppCompatActivity() {
 
     private fun initTvDisplayInfo(){
         PdfPageControllerManager.ppcEvent.observe(this) { id ->
-            Toast.makeText(this, "EventId = $id", Toast.LENGTH_SHORT).show()
+            binding.tvEvent.text = "event id : $id"
+        }
+
+        PdfPageControllerManager.pointEvent.observe(this) { point ->
+            binding.tvPointer.text = "X: ${point.first.toInt()}, Y: ${point.second.toInt()}"
         }
     }
 

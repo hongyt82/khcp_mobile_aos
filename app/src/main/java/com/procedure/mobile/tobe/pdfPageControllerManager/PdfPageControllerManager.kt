@@ -2,6 +2,7 @@ package com.procedure.mobile.tobe.pdfPageControllerManager
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.DisplayMetrics
@@ -12,6 +13,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.Field
@@ -25,6 +27,7 @@ object PdfPageControllerManager {
     private var ppcManager = ArrayList<PdfPageController>()
     val ppcEvent = MutableLiveData<Pair<String, String>>()
     var sizeContainer:Size = Size(0,0)
+    val pointEvent = MutableLiveData<Pair<Float, Float>>()
 
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int){
         overlayContainer.removeAllViews()
@@ -61,6 +64,26 @@ object PdfPageControllerManager {
 
     }
 
+    fun updateControls(overlayContainer: FrameLayout, matrix: Matrix) {
+        for (control in overlayContainer.children) {
+            val info = control.tag as ControlInfo
+            val src = floatArrayOf(
+                info.x, info.y,
+                info.x + info.width, info.y + info.height
+            )
+            matrix.mapPoints(src)
+
+            val lp = control.layoutParams as FrameLayout.LayoutParams
+            lp.leftMargin = src[0].toInt()
+            lp.topMargin = src[1].toInt()
+            lp.width = (src[2] - src[0]).toInt()
+            lp.height = (src[3] - src[1]).toInt()
+            control.layoutParams = lp
+        }
+        //requestLayout()
+        overlayContainer.invalidate()
+    }
+
     private fun addCheckboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = CheckBox(context).apply {
 
@@ -78,12 +101,14 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
+            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
             setBackgroundColor(Color.GREEN)
         }
         overlayContainer.addView(ctrl)
         add(pageNo, ctrlInfo.id, ControllerType.checkbox, ctrl)
         ctrl.setOnClickListener {
-            ppcEvent.postValue(Pair(ctrl.tag as String, ""))
+            val ctrlInfo = ctrl.tag as ControlInfo
+            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
         }
     }
 
@@ -106,12 +131,15 @@ object PdfPageControllerManager {
 
             layoutParams = params
 
+            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
+
             setBackgroundColor(Color.YELLOW)
         }
         overlayContainer.addView(ctrl)
         add(pageNo, ctrlInfo.id, ControllerType.textbox, ctrl)
         ctrl.setOnClickListener {
-            ppcEvent.postValue(Pair(ctrl.tag as String, ""))
+            val ctrlInfo = ctrl.tag as ControlInfo
+            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
         }
     }
 
@@ -131,13 +159,14 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
-
+            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
             setBackgroundColor(Color.RED)
         }
         overlayContainer.addView(ctrl)
         add(pageNo, ctrlInfo.id, ControllerType.circleSlash, ctrl)
         ctrl.setOnClickListener {
-            ppcEvent.postValue(Pair(ctrl.tag as String, ""))
+            val ctrlInfo = ctrl.tag as ControlInfo
+            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
         }
     }
 
@@ -157,13 +186,14 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
-
+            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
             setBackgroundColor(Color.BLUE)
         }
         overlayContainer.addView(ctrl)
         add(pageNo, ctrlInfo.id, ControllerType.calendar, ctrl)
         ctrl.setOnClickListener {
-            ppcEvent.postValue(Pair(ctrl.tag as String, ""))
+            val ctrlInfo = ctrl.tag as ControlInfo
+            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
         }
     }
 
@@ -183,13 +213,14 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
-
+            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
             setBackgroundColor(Color.DKGRAY)
         }
         overlayContainer.addView(ctrl)
         add(pageNo, ctrlInfo.id, ControllerType.signaturebox, ctrl)
         ctrl.setOnClickListener {
-            ppcEvent.postValue(Pair(ctrl.tag as String, ""))
+            val ctrlInfo = ctrl.tag as ControlInfo
+            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
         }
     }
 
@@ -217,7 +248,6 @@ object PdfPageControllerManager {
                     type: ControllerType,
                     controller: View):PdfPageController {
         val ppc = PdfPageController(pageNo, id, type, controller);
-        controller.tag = id
         ppcManager.add(ppc)
         return ppc
     }
@@ -237,4 +267,6 @@ object PdfPageControllerManager {
             }
         }
     }
+
+    data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float)
 }

@@ -3,14 +3,18 @@ package com.procedure.mobile.tobe.pdfviewer
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Matrix
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import kotlin.math.roundToInt
 
 class PinchZoomRecyclerView @JvmOverloads constructor(
@@ -70,6 +74,8 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
         gestureDetector.onTouchEvent(ev)
         scaleDetector.onTouchEvent(ev)
 
+        PdfPageControllerManager.pointEvent.postValue(Pair(ev.x, ev.y))
+
         if (isZoomingInProgress) {
             return true // Block RecyclerView scroll during zoom
         }
@@ -99,6 +105,7 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
                         lastTouchY = y
                     }
                 }
+                notifyOverlay()
             }
 
             MotionEvent.ACTION_POINTER_UP -> {
@@ -110,6 +117,7 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
                     lastTouchY = ev.getY(newPointerIndex)
                     activePointerId = ev.getPointerId(newPointerIndex)
                 }
+                notifyOverlay()
             }
 
             MotionEvent.ACTION_CANCEL -> {
@@ -180,6 +188,19 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
         val averageHeight = visibleHeights.average().takeIf { it > 0 } ?: height.toDouble()
         return (averageHeight * itemCount * scaleFactor).toInt()
     }
+
+//    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+//        if (scaleFactor != 1f) {
+//            val newEvent = MotionEvent.obtain(ev)
+//            val matrix = Matrix()
+//            matrix.setScale(1 / scaleFactor, 1 / scaleFactor, pivotX, pivotY)
+//            newEvent.transform(matrix)
+//            val handled = super.dispatchTouchEvent(newEvent)
+//            newEvent.recycle()
+//            return handled
+//        }
+//        return super.dispatchTouchEvent(ev)
+//    }
 
     /**
      * Handles pinch-to-zoom scaling with focal-point centering.
@@ -284,6 +305,16 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
         // ▼ add vertical clamp ▼
         val contentHeight = height * scaleFactor
         posY = posY.coerceIn(-(contentHeight - height).coerceAtLeast(0f), 0f)
+    }
+
+    private fun notifyOverlay(){
+        for (i in 0 until childCount) {
+            val frame = getChildAt(i) as? FrameLayout ?: continue
+            val imageView = frame.getChildAt(0) as? ImageView ?: continue
+            val overlay = frame.getChildAt(1) as? FrameLayout ?: continue
+
+            PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
+        }
     }
 
 

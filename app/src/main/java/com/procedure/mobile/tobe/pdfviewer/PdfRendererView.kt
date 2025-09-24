@@ -50,7 +50,7 @@ class PdfRendererView @JvmOverloads constructor(
     // endregion
 
     // region UI
-    lateinit var recyclerView: PinchZoomRecyclerView
+    lateinit var recyclerView: PinchZoomRecyclerView2
     private lateinit var pageNo: TextView
     private var divider: Drawable? = null
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
