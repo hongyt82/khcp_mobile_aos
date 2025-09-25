@@ -142,7 +142,8 @@ object PdfPageControllerManager {
 
     private fun addTextboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            setBackgroundColor(Color.GREEN)
+            //setBackgroundColor(Color.GREEN)
+            setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
         }
         add(field, pageNo, pageSize, ControllerType.textbox, ctrl, overlayContainer)
@@ -178,8 +179,10 @@ object PdfPageControllerManager {
 
     private fun addCalendarOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
+            setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.YELLOW)
+            hint = "0000.00.00 00:00"
+            //setBackgroundColor(Color.YELLOW)
         }
         add(field, pageNo, pageSize, ControllerType.calendar, ctrl, overlayContainer)
         ctrl.setOnClickListener {
