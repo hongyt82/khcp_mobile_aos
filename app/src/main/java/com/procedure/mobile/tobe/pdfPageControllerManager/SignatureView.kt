@@ -22,6 +22,7 @@ class SignatureView(context: Context, attrs: AttributeSet? = null) : View(contex
     private val path = Path()
     private var bitmap: Bitmap? = null
     private var canvasBitmap: Canvas? = null
+    private var isClear = true
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -42,6 +43,7 @@ class SignatureView(context: Context, attrs: AttributeSet? = null) : View(contex
             MotionEvent.ACTION_DOWN -> path.moveTo(x, y)
             MotionEvent.ACTION_MOVE -> path.lineTo(x, y)
             MotionEvent.ACTION_UP -> {
+                isClear = false
                 canvasBitmap?.drawPath(path, paint)
                 path.reset()
             }
@@ -50,12 +52,14 @@ class SignatureView(context: Context, attrs: AttributeSet? = null) : View(contex
         return true
     }
 
-    fun getSignatureBitmap(): Bitmap {
+    fun getSignatureBitmap(): Bitmap? {
+        if (isClear) return null
         return bitmap!!.copy(Bitmap.Config.ARGB_8888, true)
     }
 
     fun clear() {
         bitmap?.eraseColor(Color.TRANSPARENT)
         invalidate()
+        isClear = true
     }
 }

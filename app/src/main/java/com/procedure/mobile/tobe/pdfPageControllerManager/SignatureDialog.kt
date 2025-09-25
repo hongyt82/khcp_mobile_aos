@@ -10,7 +10,7 @@ import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
 
 class SignatureDialog(
-    private val onSaved: (Bitmap) -> Unit
+    private val onSaved: (Bitmap?) -> Unit
 ) : DialogFragment() {
 
     private lateinit var signatureView: SignatureView
@@ -25,6 +25,10 @@ class SignatureDialog(
         view.findViewById<Button>(R.id.btn_ok).setOnClickListener {
             val bitmap = signatureView.getSignatureBitmap()
             onSaved(bitmap)
+            dismiss()
+        }
+
+        view.findViewById<Button>(R.id.btn_cancel).setOnClickListener {
             dismiss()
         }
 

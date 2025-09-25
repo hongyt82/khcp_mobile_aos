@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.DisplayMetrics
 import android.util.Size
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -155,6 +156,15 @@ object PdfPageControllerManager {
                 ppcEvent.postValue(Pair(ctrlInfo.id, enteredText))
             }
         }
+
+        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+            val height = ctrl.height
+            if (height > 0) {
+                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+                val textSize = height * 0.4f
+                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+            }
+        }
     }
 
     private fun addCircleSlashOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
@@ -204,6 +214,15 @@ object PdfPageControllerManager {
                     ppcEvent.postValue(Pair(ctrlInfo.id, value))
                 }
             ).show()
+        }
+
+        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+            val height = ctrl.height
+            if (height > 0) {
+                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+                val textSize = height * 0.4f
+                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+            }
         }
     }
 

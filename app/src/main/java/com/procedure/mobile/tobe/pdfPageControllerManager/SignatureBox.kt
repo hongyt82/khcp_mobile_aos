@@ -3,6 +3,7 @@ package com.procedure.mobile.tobe.pdfPageControllerManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -27,6 +28,15 @@ class SignatureBox @JvmOverloads constructor(
         imageView = findViewById(R.id.signature_image)
         tvHint = findViewById(R.id.tvHint)
         this.setOnClickListener { openSignatureDialog() }
+
+        tvHint.viewTreeObserver.addOnGlobalLayoutListener {
+            val height = tvHint.height
+            if (height > 0) {
+                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+                val textSize = height * 0.4f
+                tvHint.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+            }
+        }
     }
 
     fun setImage(url: String?) {
@@ -37,7 +47,7 @@ class SignatureBox @JvmOverloads constructor(
             tvHint.visibility = GONE
         } else {
             tvHint.visibility = VISIBLE
-            imageView.setImageResource(R.drawable.ic_placeholder) // 기본 빈 박스 이미지
+            imageView.setImageBitmap(null) // 기본 빈 박스 이미지
         }
     }
 
@@ -45,7 +55,7 @@ class SignatureBox @JvmOverloads constructor(
         val dialog = SignatureDialog { bitmap ->
             if (bitmap == null) {
                 tvHint.visibility = VISIBLE
-                imageView.setImageResource(R.drawable.ic_placeholder)
+                imageView.setImageBitmap(null)
                 return@SignatureDialog
             }
             tvHint.visibility = GONE
