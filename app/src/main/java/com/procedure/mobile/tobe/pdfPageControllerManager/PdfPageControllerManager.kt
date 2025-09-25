@@ -1,5 +1,6 @@
 package com.procedure.mobile.tobe.pdfPageControllerManager
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Matrix
@@ -7,14 +8,22 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.DisplayMetrics
 import android.util.Size
+import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
+import com.procedure.mobile.R
+import com.procedure.mobile.tobe.controller.DO_Checkbox
+import com.procedure.mobile.tobe.controller.DO_CircleSlash
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.Field
 import com.procedure.mobile.tobe.instance.model.PageTpl
@@ -22,6 +31,7 @@ import com.procedure.mobile.tobe.pdfPageControllerManager.model.ControllerType
 import com.procedure.mobile.tobe.pdfPageControllerManager.model.PdfPageController
 import com.procedure.mobile.tobe.proto.dummy.SizePt
 import okhttp3.internal.notify
+import java.util.Calendar
 
 object PdfPageControllerManager {
     private var ppcManager = ArrayList<PdfPageController>()
@@ -59,6 +69,7 @@ object PdfPageControllerManager {
                 "circleSlash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
                 "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
                 "signaturebox" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
+                else -> continue
             }
         }
 
@@ -84,13 +95,17 @@ object PdfPageControllerManager {
         overlayContainer.invalidate()
     }
 
-    private fun addCheckboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
-        val ctrl = CheckBox(context).apply {
-
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
+    private fun add(field: Field,
+                    pageNo: Int,
+                    pageSize:SizePt,
+                    type: ControllerType,
+                    controller: View,
+                    overlayContainer: FrameLayout):PdfPageController {
+        controller.apply {
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -101,126 +116,104 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
-            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
-            setBackgroundColor(Color.GREEN)
+            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
         }
-        overlayContainer.addView(ctrl)
-        add(pageNo, ctrlInfo.id, ControllerType.checkbox, ctrl)
+        overlayContainer.addView(controller)
+        val ppc = PdfPageController(pageNo, field.id, type, controller);
+        ppcManager.add(ppc)
+        return ppc
+    }
+
+    private fun addCheckboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+        val ctrl = DO_Checkbox(context).apply {
+            //setBackgroundColor(Color.YELLOW)
+            setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+            setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+        }
+        add(field, pageNo, pageSize, ControllerType.checkbox, ctrl, overlayContainer)
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
+            val value = if(ctrl.isChecked) "y" else "n"
+            ppcEvent.postValue(Pair(ctrlInfo.id, value))
         }
     }
 
 
 
-    private fun addTextboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addTextboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
         val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
+            setBackgroundColor(Color.GREEN)
+            gravity = Gravity.CENTER
+        }
+        add(field, pageNo, pageSize, ControllerType.textbox, ctrl, overlayContainer)
+        ctrl.setOnClickListener {
+            showInputDialog(context, ctrl.text.toString()) { enteredText ->
+                ctrl.text = enteredText
 
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
+                val ctrlInfo = ctrl.tag as ControlInfo
+                ppcEvent.postValue(Pair(ctrlInfo.id, enteredText))
+            }
+        }
+    }
 
-            params.marginStart = xpos
-            params.topMargin = ypos
+    private fun addCircleSlashOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+        val ctrl = DO_CircleSlash(context).apply {
 
-            layoutParams = params
+        }
+        add(field, pageNo, pageSize, ControllerType.circleSlash, ctrl, overlayContainer)
+        ctrl.stateChangeListener = { state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = "none"
 
-            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
+            when(state) {
+                DO_CircleSlash.State.Cirecle -> value = "C"
+                DO_CircleSlash.State.CircleSliash -> value = "CS"
+                DO_CircleSlash.State.NA -> value = "NA"
+                else -> value = "none"
+            }
 
+            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+        }
+    }
+
+    private fun addCalendarOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+        val ctrl = TextView(context).apply {
+            gravity = Gravity.CENTER
             setBackgroundColor(Color.YELLOW)
         }
-        overlayContainer.addView(ctrl)
-        add(pageNo, ctrlInfo.id, ControllerType.textbox, ctrl)
+        add(field, pageNo, pageSize, ControllerType.calendar, ctrl, overlayContainer)
         ctrl.setOnClickListener {
-            val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
+
+            DateTimePickerDialog(
+                context,
+                mode = DateTimePickerDialog.Mode.DATE_TIME,
+                listener = { calendar: Calendar ->
+                    val year = calendar.get(Calendar.YEAR)
+                    val month = calendar.get(Calendar.MONTH) + 1
+                    val day = calendar.get(Calendar.DAY_OF_MONTH)
+                    val hour = calendar.get(Calendar.HOUR_OF_DAY)
+                    val minute = calendar.get(Calendar.MINUTE)
+
+                    val value = "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${"%02d".format(minute)}"
+                    ctrl.text = value
+
+                    val ctrlInfo = ctrl.tag as ControlInfo
+                    ppcEvent.postValue(Pair(ctrlInfo.id, value))
+                }
+            ).show()
         }
     }
 
-    private fun addCircleSlashOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
-        val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
-
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
-            setBackgroundColor(Color.RED)
+    private fun addSignatureboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+        val ctrl = SignatureBox(context).apply {
+            //setBackgroundColor(Color.CYAN)
         }
-        overlayContainer.addView(ctrl)
-        add(pageNo, ctrlInfo.id, ControllerType.circleSlash, ctrl)
-        ctrl.setOnClickListener {
+        add(field, pageNo, pageSize, ControllerType.signaturebox, ctrl, overlayContainer)
+        ctrl.onSignatureSaved = { bitmap ->
+
+            val value = "signature"
             val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
-        }
-    }
-
-    private fun addCalendarOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
-        val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
-
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
-            setBackgroundColor(Color.BLUE)
-        }
-        overlayContainer.addView(ctrl)
-        add(pageNo, ctrlInfo.id, ControllerType.calendar, ctrl)
-        ctrl.setOnClickListener {
-            val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
-        }
-    }
-
-    private fun addSignatureboxOnOverlay(context: Context, ctrlInfo: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
-        val ctrl = TextView(context).apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), ctrlInfo.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), ctrlInfo.height)
-
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo(ctrlInfo.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
-            setBackgroundColor(Color.DKGRAY)
-        }
-        overlayContainer.addView(ctrl)
-        add(pageNo, ctrlInfo.id, ControllerType.signaturebox, ctrl)
-        ctrl.setOnClickListener {
-            val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, ""))
+            ppcEvent.postValue(Pair(ctrlInfo.id, value))
         }
     }
 
@@ -243,14 +236,7 @@ object PdfPageControllerManager {
         return Pair(metrics.widthPixels, metrics.heightPixels)
     }
 
-    private fun add(pageNo:Int,
-                    id:String,
-                    type: ControllerType,
-                    controller: View):PdfPageController {
-        val ppc = PdfPageController(pageNo, id, type, controller);
-        ppcManager.add(ppc)
-        return ppc
-    }
+
 
     private fun isExist(pageNo:Int):Boolean{
         for (ppc in ppcManager){
@@ -266,6 +252,43 @@ object PdfPageControllerManager {
                 return
             }
         }
+    }
+
+    fun showInputDialog(context: Context, initialText: String = "", onTextEntered: (String) -> Unit) {
+        val editText = EditText(context).apply {
+            setText(initialText)
+            //hint = "입력하세요"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            setSelection(initialText.length)
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("텍스트 입력")
+            .setView(editText)
+            .setPositiveButton("확인") { _, _ ->
+                onTextEntered(editText.text.toString())
+            }
+            .setNegativeButton("취소", null)
+            .create()
+
+        // 키보드 완료 버튼 누르면 확인 버튼 클릭
+        editText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        dialog.setOnShowListener {
+            editText.requestFocus()
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        }
+
+        dialog.show()
     }
 
     data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float)

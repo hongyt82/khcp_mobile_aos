@@ -50,4 +50,10 @@
         </attr>
     </declare-styleable>
 
+    <declare-styleable name="DO_Checkbox">
+        <attr name="checkedDrawable" format="reference" />
+        <attr name="uncheckedDrawable" format="reference" />
+        <attr name="imageSize" format="dimension" />
+        <attr name="imagePadding" format="dimension" />
+    </declare-styleable>
 </resources>
