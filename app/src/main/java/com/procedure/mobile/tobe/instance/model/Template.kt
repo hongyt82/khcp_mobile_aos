@@ -60,7 +60,8 @@ data class Field(
     val yPct: Double,
     val wPct: Double,
     val hPct: Double,
-    val value: String
+    val value: String,
+    val option: String? = null
 )
 
 /** 간단 액션: set(field, value) */

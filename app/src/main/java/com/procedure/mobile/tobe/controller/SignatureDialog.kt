@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.pdfPageControllerManager
+package com.procedure.mobile.tobe.controller
 
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -24,8 +24,8 @@ class SignatureDialog(
 
         view.findViewById<Button>(R.id.btn_ok).setOnClickListener {
             val bitmap = signatureView.getSignatureBitmap()
-            onSaved(bitmap)
             dismiss()
+            onSaved(bitmap)
         }
 
         view.findViewById<Button>(R.id.btn_cancel).setOnClickListener {

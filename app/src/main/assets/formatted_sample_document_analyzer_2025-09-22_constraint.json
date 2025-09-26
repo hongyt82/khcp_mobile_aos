@@ -1,0 +1,42 @@
+{
+  "pages": [
+    {
+      "pageNo": 2,
+      "components": [
+        {
+          "id": "00010203",
+          "constraints": [
+            {
+              "type": "<",
+              "value": "1000"
+            },
+            {
+              "type": ">",
+              "value": "100"
+            }
+          ],
+          "results" : [
+            {
+              "result": "true",
+              "sendId": "00010204"
+            },
+            {
+              "result": "false",
+              "sendId": "00010204"
+            },
+            {
+              "result": "true",
+              "sendId": "00010201",
+              "sendPairId" : "00010202"
+            },
+            {
+              "result": "false",
+              "sendId": "00010202",
+              "sendPairId" : "00010201"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

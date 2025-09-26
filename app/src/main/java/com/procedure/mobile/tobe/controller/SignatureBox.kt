@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.pdfPageControllerManager
+package com.procedure.mobile.tobe.controller
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.procedure.mobile.R
+import java.util.concurrent.Executors
 
 class SignatureBox @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
@@ -60,6 +61,7 @@ class SignatureBox @JvmOverloads constructor(
             }
             tvHint.visibility = GONE
             imageView.setImageBitmap(bitmap)
+
             onSignatureSaved?.invoke(bitmap)
         }
         dialog.show((context as AppCompatActivity).supportFragmentManager, "signatureDialog")

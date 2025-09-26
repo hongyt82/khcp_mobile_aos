@@ -96,8 +96,9 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                         val x = ev.getX(pointerIndex)
                         val y = ev.getY(pointerIndex)
                         val dx = x - lastTouchX
+                        val dy = y - lastTouchY
                         posX += dx
-//                        posY += dy
+                        posY += dy
                         clampPosition()
                         invalidate()
 

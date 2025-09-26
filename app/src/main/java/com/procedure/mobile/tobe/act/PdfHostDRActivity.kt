@@ -8,7 +8,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.PagerSnapHelper
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
+import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
 import com.procedure.mobile.tobe.instance.model.Template
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
@@ -53,6 +55,7 @@ class PdfHostDRActivity : AppCompatActivity() {
 
     // Dummy Template 모델 기준 으로
     private lateinit var template: Template
+    private lateinit var constraints: ConstraintsForTemplate
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,16 +84,35 @@ class PdfHostDRActivity : AppCompatActivity() {
             return
         }
 
+        constraints = try {
+            loadAndValidateConstraints("formatted_sample_document_analyzer_2025-09-22_constraint.json").also {
+                Toast.makeText(this, "Constraints OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
+                    .show()
+            }
+        } catch (e: Exception) {
+            Toast.makeText(this, "Constraints error: ${e.message}", Toast.LENGTH_LONG).show()
+            finish() // 치명적이면 액티비티 종료(선택)
+            return
+        }
+
         initTvDisplayInfo()
     }
 
     private fun initTvDisplayInfo(){
         PdfPageControllerManager.ppcEvent.observe(this) { id ->
             binding.tvEvent.text = "event id : $id"
+            Log.d(TAG, "event id : $id")
         }
 
         PdfPageControllerManager.pointEvent.observe(this) { point ->
             binding.tvPointer.text = "X: ${point.first.toInt()}, Y: ${point.second.toInt()}"
+        }
+
+        PdfPageControllerManager.ctrlChangeStateEvent.observe(this) { pair ->
+            runOnUiThread{
+                PdfPageControllerManager.sendResultTargetCtrl(pair.first, pair.second)
+            }
+
         }
     }
 
@@ -193,15 +215,35 @@ class PdfHostDRActivity : AppCompatActivity() {
                     "rectPt out of bounds at field=${f.id} page=${p.page} rect=${f.x},${f.y},${f.width},${f.height} page=($wPt,$hPt)"
                 )
 
-                check(
-                    f.type in listOf("textbox", "circleSlash", "checkbox", "calendar", "signaturebox"),
-                    "field[${f.id}] type OK (${f.type})",
-                    "Unsupported type '${f.type}' at ${f.id}"
-                )
+//                check(
+//                    f.type in listOf("textbox", "circleSlash", "checkbox", "calendar", "signaturebox"),
+//                    "field[${f.id}] type OK (${f.type})",
+//                    "Unsupported type '${f.type}' at ${f.id}"
+//                )
             }
         }
 
         Log.i(TAG, "Template OK: ${tpl.pages.size} pages")
+        return tpl
+    }
+
+    fun loadAndValidateConstraints(assetName: String): ConstraintsForTemplate {
+        fun check(cond: Boolean, okMsg: String, errMsg: String) {
+            if (cond) {
+                Log.d(TAG, "OK  | $okMsg")
+            } else {
+                Log.e(TAG, "FAIL| $errMsg")
+                throw IllegalArgumentException(errMsg)
+            }
+        }
+
+        val json = assets.open(assetName).bufferedReader().use { it.readText() }
+        Log.i(TAG, "Reading '$assetName' (${json.length} bytes)")
+        // 현재 객체는 확인용 으로만
+        val tpl = Gson().fromJson(json, ConstraintsForTemplate::class.java)
+        // 실제 싱글턴 매니져 설정
+        val constraintsForTemplate = ConstraintsManager.loadFromJson(json)
+        Log.i(TAG, "constraints :  '$constraintsForTemplate")
         return tpl
     }
 

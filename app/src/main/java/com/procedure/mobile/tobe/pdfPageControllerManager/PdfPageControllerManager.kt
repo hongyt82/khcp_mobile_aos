@@ -2,10 +2,10 @@ package com.procedure.mobile.tobe.pdfPageControllerManager
 
 import android.app.AlertDialog
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Matrix
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.DisplayMetrics
 import android.util.Size
 import android.util.TypedValue
@@ -14,8 +14,6 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.Button
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -25,13 +23,18 @@ import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import com.procedure.mobile.tobe.controller.DO_Checkbox
 import com.procedure.mobile.tobe.controller.DO_CircleSlash
+import com.procedure.mobile.tobe.controller.SatisfactionBox
+import com.procedure.mobile.tobe.controller.SignatureBox
+import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.ConstraintInfo
+import com.procedure.mobile.tobe.instance.model.ConstraintsInComponent
 import com.procedure.mobile.tobe.instance.model.Field
 import com.procedure.mobile.tobe.instance.model.PageTpl
+import com.procedure.mobile.tobe.instance.model.ResultInfo
 import com.procedure.mobile.tobe.pdfPageControllerManager.model.ControllerType
 import com.procedure.mobile.tobe.pdfPageControllerManager.model.PdfPageController
 import com.procedure.mobile.tobe.proto.dummy.SizePt
-import okhttp3.internal.notify
 import java.util.Calendar
 
 object PdfPageControllerManager {
@@ -39,6 +42,7 @@ object PdfPageControllerManager {
     val ppcEvent = MutableLiveData<Pair<String, String>>()
     var sizeContainer:Size = Size(0,0)
     val pointEvent = MutableLiveData<Pair<Float, Float>>()
+    val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
 
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int){
         overlayContainer.removeAllViews()
@@ -54,6 +58,8 @@ object PdfPageControllerManager {
             }
         }
 
+        val constraintsCtrlInPage = ConstraintsManager.getPageInfo(pageNo+1)
+
         if (pageTpl == null) return
 
         val listCtrl = pageTpl.components
@@ -63,13 +69,21 @@ object PdfPageControllerManager {
             sizeContainer = Size(overlayContainer.width, overlayContainer.height)
         }
 
+
+
         for (ctrlInfo in listCtrl) {
+            var constraints : ConstraintsInComponent?=null
+            if(constraintsCtrlInPage != null) {
+                constraints = constraintsCtrlInPage.components.find { it.id == ctrlInfo.id }
+            }
+
             when(ctrlInfo.type){
-                "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize,overlayContainer)
-                "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
-                "circleSlash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
-                "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
-                "signaturebox" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer)
+                "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize,overlayContainer, constraints)
+                "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
+                "circleSlash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
+                "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer,constraints)
+                "signaturebox" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
+                "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
                 else -> continue
             }
         }
@@ -96,36 +110,14 @@ object PdfPageControllerManager {
         overlayContainer.invalidate()
     }
 
-    private fun add(field: Field,
-                    pageNo: Int,
-                    pageSize:SizePt,
-                    type: ControllerType,
-                    controller: View,
-                    overlayContainer: FrameLayout):PdfPageController {
-        controller.apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.height)
 
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
 
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
-        }
-        overlayContainer.addView(controller)
-        val ppc = PdfPageController(pageNo, field.id, type, controller);
-        ppcManager.add(ppc)
-        return ppc
-    }
-
-    private fun addCheckboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addCheckboxOnOverlay(context: Context,
+                                     field: Field,
+                                     pageNo: Int,
+                                     pageSize:SizePt,
+                                     overlayContainer: FrameLayout,
+                                     constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_Checkbox(context).apply {
             //setBackgroundColor(Color.YELLOW)
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
@@ -141,19 +133,43 @@ object PdfPageControllerManager {
 
 
 
-    private fun addTextboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addTextboxOnOverlay(context: Context,
+                                    field: Field,
+                                    pageNo: Int,
+                                    pageSize:SizePt,
+                                    overlayContainer: FrameLayout,
+                                    constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = TextView(context).apply {
             //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
         }
         add(field, pageNo, pageSize, ControllerType.textbox, ctrl, overlayContainer)
+
         ctrl.setOnClickListener {
-            showInputDialog(context, ctrl.text.toString()) { enteredText ->
+            showInputDialog(context, ctrl.text.toString(), field.option) { enteredText ->
                 ctrl.text = enteredText
 
                 val ctrlInfo = ctrl.tag as ControlInfo
                 ppcEvent.postValue(Pair(ctrlInfo.id, enteredText))
+
+                var resultCheck:Boolean? = null
+                if (constraintsInfo != null) {
+                    resultCheck = checkConstraints(enteredText, constraintsInfo.constraints)
+                    if(resultCheck != null) {
+                        when(resultCheck){
+                            true -> {
+                                ctrl.setBackgroundResource(R.drawable.border_textview)
+                            }
+                            false -> {
+                                ctrl.setBackgroundResource(R.drawable.border_textview_red)
+                            }
+                        }
+
+                        //sendResultTargetCtrl(resultCheck, constraintsInfo.results)
+                        ctrlChangeStateEvent.postValue(Pair(resultCheck, constraintsInfo.results))
+                    }
+                }
             }
         }
 
@@ -167,7 +183,12 @@ object PdfPageControllerManager {
         }
     }
 
-    private fun addCircleSlashOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addCircleSlashOnOverlay(context: Context,
+                                        field: Field,
+                                        pageNo: Int,
+                                        pageSize:SizePt,
+                                        overlayContainer: FrameLayout,
+                                        constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_CircleSlash(context).apply {
 
         }
@@ -187,7 +208,12 @@ object PdfPageControllerManager {
         }
     }
 
-    private fun addCalendarOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addCalendarOnOverlay(context: Context,
+                                     field: Field,
+                                     pageNo: Int,
+                                     pageSize:SizePt,
+                                     overlayContainer: FrameLayout,
+                                     constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = TextView(context).apply {
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
@@ -226,7 +252,12 @@ object PdfPageControllerManager {
         }
     }
 
-    private fun addSignatureboxOnOverlay(context: Context, field: Field, pageNo: Int, pageSize:SizePt, overlayContainer: FrameLayout){
+    private fun addSignatureboxOnOverlay(context: Context,
+                                         field: Field,
+                                         pageNo: Int,
+                                         pageSize:SizePt,
+                                         overlayContainer: FrameLayout,
+                                         constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SignatureBox(context).apply {
             //setBackgroundColor(Color.CYAN)
         }
@@ -237,6 +268,121 @@ object PdfPageControllerManager {
             val ctrlInfo = ctrl.tag as ControlInfo
             ppcEvent.postValue(Pair(ctrlInfo.id, value))
         }
+    }
+
+    private fun addSatisfactionBoxOnOverlay(context: Context,
+                                            field: Field,
+                                            pageNo: Int,
+                                            pageSize:SizePt,
+                                            overlayContainer: FrameLayout,
+                                            constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = SatisfactionBox(context).apply {
+            //setBackgroundColor(Color.CYAN)
+        }
+        add(field, pageNo, pageSize, ControllerType.satisfactionbox, ctrl, overlayContainer)
+        ctrl.stateChangeListener = { state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = ""
+
+            when(state) {
+                SatisfactionBox.State.SATISFIED -> value = "만족"
+                SatisfactionBox.State.DISSATISFIED -> value = "불만"
+                else -> value = ""
+            }
+
+            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+        }
+    }
+
+    private fun add(field: Field,
+                    pageNo: Int,
+                    pageSize:SizePt,
+                    type: ControllerType,
+                    controller: View,
+                    overlayContainer: FrameLayout):PdfPageController {
+        controller.apply {
+            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.x)
+            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.y)
+            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.width)
+            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.height)
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
+        }
+        overlayContainer.addView(controller)
+        val ppc = PdfPageController(pageNo, field.id, type, controller);
+        ppcManager.add(ppc)
+        return ppc
+    }
+
+    private fun checkConstraints(value:String, constraints:List<ConstraintInfo>):Boolean?{
+        if (constraints.isEmpty()) return null
+
+        for(constraint in constraints) {
+            when(constraint.type) {
+                ">" -> if(value.toDouble() <= constraint.value.toDouble()) return false
+                ">=" -> if(value.toDouble() < constraint.value.toDouble()) return false
+                "<" -> if(value.toDouble() >= constraint.value.toDouble()) return false
+                "<=" -> if(value.toDouble() > constraint.value.toDouble()) return false
+                "==" -> if(value != constraint.value) return false
+                "true" -> return true
+                "false" -> return false
+                else -> return null
+            }
+        }
+
+        return true
+    }
+
+    fun sendResultTargetCtrl(result:Boolean, resultInfos:List<ResultInfo>) {
+        for (resultInfo in resultInfos) {
+            val tempctrl = findController(resultInfo.sendId)
+            if(tempctrl == null) continue
+            when(tempctrl.type) {
+                ControllerType.satisfactionbox -> {
+                    val ctrl:SatisfactionBox = tempctrl.controller as SatisfactionBox
+                        if (result && resultInfo.result == "true") {
+                            ctrl.state = SatisfactionBox.State.SATISFIED
+                        } else if (!result && resultInfo.result == "false") {
+                            ctrl.state = SatisfactionBox.State.DISSATISFIED
+                        }
+                }
+                ControllerType.textbox -> {
+                }
+                ControllerType.checkbox -> {
+                    val ctrl:DO_Checkbox = tempctrl.controller as DO_Checkbox
+                    var ctrl2:DO_Checkbox? = null
+                    if (resultInfo.sendPairId != null)
+                        ctrl2 = findController(resultInfo.sendPairId)?.controller as DO_Checkbox
+
+                        if (result && resultInfo.result == "true") {
+                            ctrl.isChecked = true
+                            if (ctrl2 != null){ ctrl2.isChecked = false }
+                        } else if (!result && resultInfo.result == "false") {
+                            ctrl.isChecked = true
+                            if (ctrl2 != null){ ctrl2.isChecked = false }
+                        }
+                }
+                ControllerType.circleSlash -> {}
+                ControllerType.calendar -> {}
+                ControllerType.signaturebox -> {}
+            }
+        }
+    }
+
+    private fun findController(id:String):PdfPageController?{
+        for (ppc in ppcManager){
+            if(ppc.id == id) return ppc
+        }
+        return null
     }
 
     private fun comSizeScreen(pageSize:Double, screenSize:Double, ctrlSize:Double):Int{
@@ -276,12 +422,21 @@ object PdfPageControllerManager {
         }
     }
 
-    fun showInputDialog(context: Context, initialText: String = "", onTextEntered: (String) -> Unit) {
+    fun showInputDialog(context: Context, initialText: String = "", option:String? = null, onTextEntered: (String) -> Unit) {
         val editText = EditText(context).apply {
             setText(initialText)
             //hint = "입력하세요"
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_DONE
+
+            if(option != null) {
+                when (option) {
+                    "number" -> {
+                        inputType = android.text.InputType.TYPE_CLASS_NUMBER
+                    }
+                }
+            }
+
             setSelection(initialText.length)
         }
 

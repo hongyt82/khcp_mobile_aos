@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import com.procedure.mobile.R
+import java.util.concurrent.Executors
 
 class DO_Checkbox @JvmOverloads constructor(
     context: Context,
@@ -28,7 +29,7 @@ class DO_Checkbox @JvmOverloads constructor(
             checkedDrawable = a.getDrawable(R.styleable.DO_Checkbox_checkedDrawable)
             uncheckedDrawable = a.getDrawable(R.styleable.DO_Checkbox_uncheckedDrawable)
             imageSize = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imageSize, 0)
-            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 0)
+            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 3)
         } finally {
             a.recycle()
         }
@@ -53,7 +54,7 @@ class DO_Checkbox @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        updateImage(animated = false) // 크기 변경 시 다시 맞춤
+        //updateImage(animated = false) // 크기 변경 시 다시 맞춤
     }
 
     private fun updateImage(animated: Boolean) {

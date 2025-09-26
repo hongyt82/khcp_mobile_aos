@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
 import com.procedure.mobile.R
+import java.util.concurrent.Executors
 
 class DO_CircleSlash @JvmOverloads constructor(
     context: Context,
@@ -19,6 +20,7 @@ class DO_CircleSlash @JvmOverloads constructor(
     var state = State.None
         private set(value) {
             field = value
+
             updateImage()
             stateChangeListener?.invoke(value)
         }
