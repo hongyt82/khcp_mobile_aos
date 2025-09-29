@@ -7,6 +7,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.DisplayMetrics
+import android.util.Log
 import android.util.Size
 import android.util.TypedValue
 import android.view.Gravity
@@ -20,6 +21,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.procedure.mobile.R
 import com.procedure.mobile.tobe.controller.DO_Checkbox
 import com.procedure.mobile.tobe.controller.DO_CircleSlash
@@ -122,6 +124,13 @@ object PdfPageControllerManager {
             //setBackgroundColor(Color.YELLOW)
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
             setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+
+            val lifecycleOwner = overlayContainer.findViewTreeLifecycleOwner()
+            lifecycleOwner?.let { owner ->
+                checkedLiveData.observe(owner) { newChecked ->
+                    isChecked = newChecked
+                }
+            }
         }
         add(field, pageNo, pageSize, ControllerType.checkbox, ctrl, overlayContainer)
         ctrl.setOnClickListener {
@@ -277,9 +286,16 @@ object PdfPageControllerManager {
                                             overlayContainer: FrameLayout,
                                             constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SatisfactionBox(context).apply {
-            //setBackgroundColor(Color.CYAN)
+            val lifecycleOwner = overlayContainer.findViewTreeLifecycleOwner()
+            lifecycleOwner?.let { owner ->
+                stateLiveData.observe(owner) { newState ->
+                    state = newState
+                }
+            }
         }
+
         add(field, pageNo, pageSize, ControllerType.satisfactionbox, ctrl, overlayContainer)
+
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
             var value = ""
@@ -289,7 +305,6 @@ object PdfPageControllerManager {
                 SatisfactionBox.State.DISSATISFIED -> value = "불만"
                 else -> value = ""
             }
-
             ppcEvent.postValue(Pair(ctrlInfo.id, value))
         }
     }
@@ -350,9 +365,9 @@ object PdfPageControllerManager {
                 ControllerType.satisfactionbox -> {
                     val ctrl:SatisfactionBox = tempctrl.controller as SatisfactionBox
                         if (result && resultInfo.result == "true") {
-                            ctrl.state = SatisfactionBox.State.SATISFIED
+                            ctrl.stateLiveData.postValue(SatisfactionBox.State.SATISFIED)
                         } else if (!result && resultInfo.result == "false") {
-                            ctrl.state = SatisfactionBox.State.DISSATISFIED
+                            ctrl.stateLiveData.postValue(SatisfactionBox.State.DISSATISFIED)
                         }
                 }
                 ControllerType.textbox -> {
@@ -364,11 +379,15 @@ object PdfPageControllerManager {
                         ctrl2 = findController(resultInfo.sendPairId)?.controller as DO_Checkbox
 
                         if (result && resultInfo.result == "true") {
-                            ctrl.isChecked = true
-                            if (ctrl2 != null){ ctrl2.isChecked = false }
+                            ctrl.checkedLiveData.postValue(true)
+                            if (ctrl2 != null){ ctrl2.checkedLiveData.postValue(false) }
+
+                            Log.d("TAG", "ctrl1id:${ctrl.tag} ctrl2id:${ctrl2?.tag} value: ${resultInfo.result}")
                         } else if (!result && resultInfo.result == "false") {
-                            ctrl.isChecked = true
-                            if (ctrl2 != null){ ctrl2.isChecked = false }
+                            ctrl.checkedLiveData.postValue(true)
+                            if (ctrl2 != null){ ctrl2.checkedLiveData.postValue(false) }
+
+                            Log.d("TAG", "ctrl1id:${ctrl.tag} ctrl2id:${ctrl2?.tag} value: ${resultInfo.result}")
                         }
                 }
                 ControllerType.circleSlash -> {}
@@ -414,10 +433,19 @@ object PdfPageControllerManager {
     }
 
     private fun remove(pageNo:Int){
+        val removelist = ArrayList<PdfPageController>()
         for (ppc in ppcManager){
             if(ppc.pageNo == pageNo) {
-                ppcManager.remove(ppc)
-                return
+                removelist.add(ppc)
+            }
+        }
+
+        for (delppc in removelist){
+            for(ppc in ppcManager){
+                if(ppc.id == delppc.id) {
+                    ppcManager.remove(ppc)
+                    break
+                }
             }
         }
     }
@@ -466,6 +494,54 @@ object PdfPageControllerManager {
         }
 
         dialog.show()
+    }
+
+    fun showLogSubControllersStateInCurrentPage(){
+        Log.d("TAG","============================== controller list stats =================================================")
+        for(ppc in ppcManager){
+            Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
+            when(ppc.type) {
+                ControllerType.checkbox -> {
+                    val ctrl:DO_Checkbox = ppc.controller as DO_Checkbox
+                    Log.d("TAG", "CheckBox -> checked:${ctrl.isChecked}")
+                }
+                ControllerType.textbox -> {
+                    val ctrl:TextView = ppc.controller as TextView
+                    Log.d("TAG", "TextBox -> text:${ctrl.text}")
+                }
+
+                ControllerType.circleSlash -> {
+                    val ctrl:DO_CircleSlash = ppc.controller as DO_CircleSlash
+                    var result = "none"
+                    when(ctrl.state) {
+                        DO_CircleSlash.State.Cirecle -> result = "C"
+                        DO_CircleSlash.State.CircleSliash -> result = "CS"
+                        DO_CircleSlash.State.NA -> result = "NA"
+                        DO_CircleSlash.State.None -> result = "none"
+                    }
+
+                    Log.d("TAG", "CircleSlash -> state:${result}")
+                }
+                ControllerType.calendar -> {
+                    val ctrl:TextView = ppc.controller as TextView
+                    Log.d("TAG", "Calendar -> text:${ctrl.text}")
+                }
+                ControllerType.signaturebox -> {
+
+                }
+                ControllerType.satisfactionbox -> {
+                    val ctrl:SatisfactionBox = ppc.controller as SatisfactionBox
+                    var result = "none"
+                    when(ctrl.state) {
+                        SatisfactionBox.State.SATISFIED -> result = "만족"
+                        SatisfactionBox.State.DISSATISFIED -> result = "불만"
+                        SatisfactionBox.State.NONE -> result = "none"
+                    }
+                    Log.d("TAG", "SatisfactionBox -> state:${result}")
+                }
+            }
+        }
+        Log.d("TAG","======================================================================================================")
     }
 
     data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float)

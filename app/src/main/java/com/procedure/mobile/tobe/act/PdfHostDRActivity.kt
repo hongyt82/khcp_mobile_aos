@@ -114,6 +114,10 @@ class PdfHostDRActivity : AppCompatActivity() {
             }
 
         }
+
+        binding.btnSubCtrlState.setOnClickListener {
+            PdfPageControllerManager.showLogSubControllersStateInCurrentPage()
+        }
     }
 
     override fun onStart() {

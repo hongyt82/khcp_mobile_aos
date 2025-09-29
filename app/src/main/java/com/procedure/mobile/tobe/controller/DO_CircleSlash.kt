@@ -3,6 +3,7 @@ package com.procedure.mobile.tobe.controller
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import java.util.concurrent.Executors
 
@@ -26,6 +27,7 @@ class DO_CircleSlash @JvmOverloads constructor(
         }
 
     var stateChangeListener: ((State) -> Unit)? = null
+    val stateLiveData = MutableLiveData<State>()
 
     init {
         setOnClickListener {

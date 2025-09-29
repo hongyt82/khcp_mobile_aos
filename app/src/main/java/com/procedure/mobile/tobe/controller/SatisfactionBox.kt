@@ -4,11 +4,13 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import com.procedure.mobile.tobe.controller.DO_CircleSlash.State
 import java.util.concurrent.Executors
@@ -44,12 +46,14 @@ class SatisfactionBox @JvmOverloads constructor(
     }
 
     var stateChangeListener: ((State) -> Unit)? = null
+    val stateLiveData = MutableLiveData<State>()
 
     var state: State = State.NONE
         set(value) {
             field = value
             stateChangeListener?.invoke(value)
             updateUI(value)
+            Log.d("TAG", "SatisfactionBox setState() id:$tag, state: $value")
         }
 
     init {
@@ -72,14 +76,17 @@ class SatisfactionBox @JvmOverloads constructor(
             State.NONE -> {
                 textView.text = ""
                 textView.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
+                invalidate()
             }
             State.SATISFIED -> {
                 textView.text = "만족"
                 textView.setTextColor(ContextCompat.getColor(context, android.R.color.black))
+                invalidate()
             }
             State.DISSATISFIED -> {
                 textView.text = "불만족"
                 textView.setTextColor(ContextCompat.getColor(context, android.R.color.holo_red_light))
+                invalidate()
             }
         }
     }

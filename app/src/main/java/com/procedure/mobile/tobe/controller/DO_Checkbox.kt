@@ -4,12 +4,15 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.util.Log
 import android.widget.CheckBox
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
+import com.procedure.mobile.tobe.controller.SatisfactionBox.State
 import java.util.concurrent.Executors
 
 class DO_Checkbox @JvmOverloads constructor(
@@ -22,6 +25,7 @@ class DO_Checkbox @JvmOverloads constructor(
     private var uncheckedDrawable: Drawable? = null
     private var imageSize = 200
     private var imagePadding = 0
+    val checkedLiveData = MutableLiveData<Boolean>()
 
     init {
         val a = context.obtainStyledAttributes(attrs, R.styleable.DO_Checkbox)
@@ -49,6 +53,7 @@ class DO_Checkbox @JvmOverloads constructor(
 
     override fun setChecked(checked: Boolean) {
         super.setChecked(checked)
+        Log.d("TAG", "DO_Checkbox setChecked() id:$tag, checked: $checked")
         // setOnCheckedChangeListener가 호출되어 updateImage가 실행되므로 보통 여기선 추가 작업 불필요
     }
 
