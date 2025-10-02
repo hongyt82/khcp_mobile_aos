@@ -23,6 +23,9 @@ import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.procedure.mobile.R
+import com.procedure.mobile.tobe.api.CtrlInfo
+import com.procedure.mobile.tobe.api.CtrlLog
+import com.procedure.mobile.tobe.api.DocInfo
 import com.procedure.mobile.tobe.controller.DO_Checkbox
 import com.procedure.mobile.tobe.controller.DO_CircleSlash
 import com.procedure.mobile.tobe.controller.SatisfactionBox
@@ -41,10 +44,11 @@ import java.util.Calendar
 
 object PdfPageControllerManager {
     private var ppcManager = ArrayList<PdfPageController>()
-    val ppcEvent = MutableLiveData<Pair<String, String>>()
+    val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer:Size = Size(0,0)
     val pointEvent = MutableLiveData<Pair<Float, Float>>()
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
+    var docId:String = "5455n"
 
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int){
         overlayContainer.removeAllViews()
@@ -136,7 +140,20 @@ object PdfPageControllerManager {
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
             val value = if(ctrl.isChecked) "y" else "n"
-            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    docId,
+                    "20250930",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "checkbox"
+                ),
+                "dide",
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
         }
     }
 
@@ -160,7 +177,20 @@ object PdfPageControllerManager {
                 ctrl.text = enteredText
 
                 val ctrlInfo = ctrl.tag as ControlInfo
-                ppcEvent.postValue(Pair(ctrlInfo.id, enteredText))
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        docId,
+                        "20250930",
+                        ctrlInfo.pageNo
+                    ),
+                    CtrlInfo(
+                        ctrlInfo.id,
+                        "textbox"
+                    ),
+                    "dide",
+                    enteredText
+                )
+                ppcEvent.postValue(ctrlLog)
 
                 var resultCheck:Boolean? = null
                 if (constraintsInfo != null) {
@@ -213,7 +243,21 @@ object PdfPageControllerManager {
                 else -> value = "none"
             }
 
-            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    docId,
+                    "20250930",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "circleSlash"
+                ),
+                "dide",
+                value
+            )
+
+            ppcEvent.postValue(ctrlLog)
         }
     }
 
@@ -246,7 +290,22 @@ object PdfPageControllerManager {
                     ctrl.text = value
 
                     val ctrlInfo = ctrl.tag as ControlInfo
-                    ppcEvent.postValue(Pair(ctrlInfo.id, value))
+
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            docId,
+                            "20250930",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            ctrlInfo.id,
+                            "calenda"
+                        ),
+                        "dide",
+                        value
+                    )
+
+                    ppcEvent.postValue(ctrlLog)
                 }
             ).show()
         }
@@ -275,7 +334,20 @@ object PdfPageControllerManager {
 
             val value = "signature"
             val ctrlInfo = ctrl.tag as ControlInfo
-            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    docId,
+                    "20250930",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "signaturebox"
+                ),
+                "dide",
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
         }
     }
 
@@ -305,7 +377,21 @@ object PdfPageControllerManager {
                 SatisfactionBox.State.DISSATISFIED -> value = "불만"
                 else -> value = ""
             }
-            ppcEvent.postValue(Pair(ctrlInfo.id, value))
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    docId,
+                    "20250930",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "satisfactionbox"
+                ),
+                "dide",
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
         }
     }
 
@@ -330,7 +416,7 @@ object PdfPageControllerManager {
             params.topMargin = ypos
 
             layoutParams = params
-            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat())
+            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
         }
         overlayContainer.addView(controller)
         val ppc = PdfPageController(pageNo, field.id, type, controller);
@@ -544,5 +630,5 @@ object PdfPageControllerManager {
         Log.d("TAG","======================================================================================================")
     }
 
-    data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float)
+    data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float, val pageNo: Int)
 }

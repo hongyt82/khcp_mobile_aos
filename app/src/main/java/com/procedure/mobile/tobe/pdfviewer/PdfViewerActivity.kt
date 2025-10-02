@@ -42,12 +42,15 @@ import com.procedure.mobile.tobe.pdfviewer.util.ViewerStyle
 import com.procedure.mobile.tobe.pdfviewer.util.saveTo
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.ActivityPdfViewerBinding
+import com.procedure.mobile.tobe.api.ApiClient
+import com.procedure.mobile.tobe.api.CtrlLog
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.TestOnly
+import retrofit2.Call
 import java.io.File
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -319,8 +322,8 @@ class PdfViewerActivity : AppCompatActivity() {
     }
 
     private fun initTvDisplayInfo(){
-        PdfPageControllerManager.ppcEvent.observe(this) { pair ->
-            showAlert("EventId = ${pair.first} value = ${pair.second}")
+        PdfPageControllerManager.ppcEvent.observe(this) { ctrlLog ->
+            showAlert("EventId = ${ctrlLog.ctrl.id} value = ${ctrlLog.value}")
         }
     }
 

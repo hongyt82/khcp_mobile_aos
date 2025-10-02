@@ -8,6 +8,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.PagerSnapHelper
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
+import com.procedure.mobile.tobe.api.ApiClient
+import com.procedure.mobile.tobe.api.CtrlLog
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
@@ -26,6 +28,7 @@ import com.tom_roush.pdfbox.pdmodel.interactive.form.PDPushButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.Call
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -99,9 +102,24 @@ class PdfHostDRActivity : AppCompatActivity() {
     }
 
     private fun initTvDisplayInfo(){
-        PdfPageControllerManager.ppcEvent.observe(this) { id ->
-            binding.tvEvent.text = "event id : $id"
-            Log.d(TAG, "event id : $id")
+        PdfPageControllerManager.ppcEvent.observe(this) { ctrlLog ->
+            binding.tvEvent.text = "ctrl id=${ctrlLog.ctrl.id}, value=${ctrlLog.value}"
+            Log.d(TAG, "event lg : $ctrlLog")
+
+            ApiClient.instance.sendLog(ctrlLog).enqueue(object : retrofit2.Callback<CtrlLog> {
+                override fun onResponse(call: Call<CtrlLog>, response: retrofit2.Response<CtrlLog>) {
+                    if (response.isSuccessful) {
+                        val result = response.body()
+                        println("✅ 로그 전송 성공: $result")
+                    } else {
+                        println("❌ 서버 에러: ${response.code()}")
+                    }
+                }
+
+                override fun onFailure(call: Call<CtrlLog>, t: Throwable) {
+                    println("❌ 전송 실패: ${t.message}")
+                }
+            })
         }
 
         PdfPageControllerManager.pointEvent.observe(this) { point ->
