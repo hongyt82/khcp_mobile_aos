@@ -42,7 +42,7 @@
         },
         {
           "id" : "00010103",
-          "type": "circleSlash",
+          "type": "circleslash",
           "x": 44,
           "y": 582,
           "width": 46,
@@ -68,7 +68,7 @@
         },
         {
           "id" : "00010105",
-          "type": "signaturebox",
+          "type": "signature",
           "x": 249,
           "y": 500,
           "width": 185,
@@ -342,7 +342,7 @@
         },
         {
           "id" : "00012304",
-          "type": "circleSlash",
+          "type": "circleslash",
           "x": 230,
           "y": 776,
           "width": 37,

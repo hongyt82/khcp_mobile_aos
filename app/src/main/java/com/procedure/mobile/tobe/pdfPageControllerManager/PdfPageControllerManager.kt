@@ -86,9 +86,9 @@ object PdfPageControllerManager {
             when(ctrlInfo.type){
                 "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize,overlayContainer, constraints)
                 "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
-                "circleSlash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
+                "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
                 "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer,constraints)
-                "signaturebox" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
+                "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
                 "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, pageNo, pagesize, overlayContainer, constraints)
                 else -> continue
             }
@@ -251,7 +251,7 @@ object PdfPageControllerManager {
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "circleSlash"
+                    "circleslash"
                 ),
                 "dide",
                 value
@@ -342,7 +342,7 @@ object PdfPageControllerManager {
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "signaturebox"
+                    "signature"
                 ),
                 "dide",
                 value

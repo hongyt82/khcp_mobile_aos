@@ -77,7 +77,8 @@ class PdfHostDRActivity : AppCompatActivity() {
         // 바로 호출해서 결과 확인
         template = try {
             //loadAndValidateTemplate("template.json").also {
-            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
+            //loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
+            loadAndValidateTemplate("template_2025-10-02.json").also {
                 Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
             }
@@ -87,15 +88,22 @@ class PdfHostDRActivity : AppCompatActivity() {
             return
         }
 
-        constraints = try {
-            loadAndValidateConstraints("formatted_sample_document_analyzer_2025-09-22_constraint.json").also {
-                Toast.makeText(this, "Constraints OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
-                    .show()
+        val constraintsDocName = ""
+        if (constraintsDocName != null && constraintsDocName.isNotBlank()) {
+            constraints = try {
+                loadAndValidateConstraints(constraintsDocName).also {
+                    Toast.makeText(
+                        this,
+                        "Constraints OK (${it.pages.size} pages)",
+                        Toast.LENGTH_SHORT
+                    )
+                        .show()
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this, "Constraints error: ${e.message}", Toast.LENGTH_LONG).show()
+                finish() // 치명적이면 액티비티 종료(선택)
+                return
             }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Constraints error: ${e.message}", Toast.LENGTH_LONG).show()
-            finish() // 치명적이면 액티비티 종료(선택)
-            return
         }
 
         initTvDisplayInfo()
@@ -238,7 +246,7 @@ class PdfHostDRActivity : AppCompatActivity() {
                 )
 
 //                check(
-//                    f.type in listOf("textbox", "circleSlash", "checkbox", "calendar", "signaturebox"),
+//                    f.type in listOf("textbox", "circleslash", "checkbox", "calendar", "signature"),
 //                    "field[${f.id}] type OK (${f.type})",
 //                    "Unsupported type '${f.type}' at ${f.id}"
 //                )

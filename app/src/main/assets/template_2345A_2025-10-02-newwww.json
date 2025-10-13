@@ -1,0 +1,365 @@
+{
+  "creationDate": "2025-10-02 14:18:04",
+  "user": "admin",
+  "department": "경영팀",
+  "pdfInfo": {
+    "totalPages": 37,
+    "canvasWidth": 720,
+    "canvasHeight": 1020
+  },
+  "pages": [
+    {
+      "page": 1,
+      "width": 720,
+      "height": 1020,
+      "isChange": "Y",
+      "components": [
+        {
+          "id": "2345A0011001",
+          "type": "circleslash",
+          "x": 35,
+          "y": 321,
+          "width": 43,
+          "height": 61,
+          "xPct": 0.04815032162717965,
+          "yPct": 0.3147137500962566,
+          "wPct": 0.06,
+          "hPct": 0.06,
+          "value": ""
+        },
+        {
+          "id": "2345A0012001",
+          "type": "textbox",
+          "x": 31,
+          "y": 174,
+          "width": 279,
+          "height": 83,
+          "xPct": 0.04254107443407569,
+          "yPct": 0.17075732639004482,
+          "wPct": 0.3875,
+          "hPct": 0.08146113750329903,
+          "value": ""
+        },
+        {
+          "id": "2345A0013001",
+          "type": "checkbox",
+          "x": 28,
+          "y": 454,
+          "width": 43,
+          "height": 61,
+          "xPct": 0.03880501746548298,
+          "yPct": 0.445462744880024,
+          "wPct": 0.06,
+          "hPct": 0.06,
+          "value": "n"
+        }
+      ]
+    },
+    {
+      "page": 2,
+      "width": 720,
+      "height": 1020,
+      "isChange": "Y",
+      "components": [
+        {
+          "id": "2345A0024001",
+          "type": "calendar",
+          "x": 485,
+          "y": 259,
+          "width": 187,
+          "height": 92,
+          "xPct": 0.6742508434518105,
+          "yPct": 0.2539575797259945,
+          "wPct": 0.26,
+          "hPct": 0.09,
+          "value": ""
+        },
+        {
+          "id": "2345A0024002",
+          "type": "calendar",
+          "x": 167,
+          "y": 379,
+          "width": 187,
+          "height": 92,
+          "xPct": 0.231309454420431,
+          "yPct": 0.3715040245957114,
+          "wPct": 0.26,
+          "hPct": 0.09,
+          "value": ""
+        },
+        {
+          "id": "2345A0025001",
+          "type": "signature",
+          "x": 90,
+          "y": 153,
+          "width": 130,
+          "height": 102,
+          "xPct": 0.12477868700972265,
+          "yPct": 0.1496267673920154,
+          "wPct": 0.18,
+          "hPct": 0.1,
+          "value": ""
+        }
+      ]
+    },
+    {
+      "page": 3,
+      "width": 720,
+      "height": 1020,
+      "isChange": "Y",
+      "components": [
+        {
+          "id": "2345A0031002",
+          "type": "circleslash",
+          "x": 613,
+          "y": 317,
+          "width": 37,
+          "height": 53,
+          "xPct": 0.8517942150922759,
+          "yPct": 0.31075294759763494,
+          "wPct": 0.05201735286355239,
+          "hPct": 0.05201735286355239,
+          "value": ""
+        }
+      ]
+    },
+    {
+      "page": 4,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 5,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 6,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 7,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 8,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 9,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 10,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 11,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 12,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 13,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 14,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 15,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 16,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 17,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 18,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 19,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 20,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 21,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 22,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 23,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 24,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 25,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 26,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 27,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 28,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 29,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 30,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 31,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 32,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 33,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 34,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 35,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 36,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    },
+    {
+      "page": 37,
+      "width": 720,
+      "height": 1020,
+      "isChange": "N",
+      "components": []
+    }
+  ]
+}
