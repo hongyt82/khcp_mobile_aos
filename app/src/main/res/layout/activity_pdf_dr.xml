@@ -40,6 +40,22 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:layout_margin="10dp"
+        android:visibility="gone"
         android:text="내부컨트롤상태" />
+
+    <Button
+        android:id="@+id/btndrawing"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_margin="10dp"
+        android:text="드로잉" />
+
+    <com.procedure.mobile.tobe.controller.DrawingToolbar
+        android:id="@+id/drawingToolbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="right"
+        android:visibility="gone" />
 
 </FrameLayout>

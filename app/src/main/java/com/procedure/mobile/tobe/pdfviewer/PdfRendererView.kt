@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.TypedArray
 import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -493,5 +494,41 @@ class PdfRendererView @JvmOverloads constructor(
 
     interface ZoomListener {
         fun onZoomChanged(isZoomedIn: Boolean, scale: Float)
+    }
+
+    fun setEnableDrawing(isEnabled: Boolean) {
+        pdfViewAdapter.enableDrawing = isEnabled
+        //recyclerView.snapToNearestPage()
+        recyclerView.setScrollEnabled(!isEnabled)
+    }
+
+    fun setDrawingColor(color: Int) {
+        pdfViewAdapter.drawingColor = color
+    }
+
+    fun setDrawingThickness(thickness: Float) {
+        pdfViewAdapter.drawingThickness = thickness
+    }
+
+    fun usePen(){
+        pdfViewAdapter.usingPen = true
+        pdfViewAdapter.usingEraser = false
+    }
+
+    fun useEraser(){
+        pdfViewAdapter.usingPen = false
+        pdfViewAdapter.usingEraser = true
+    }
+
+    fun clearDrawing(){
+        pdfViewAdapter.clearDrawing()
+    }
+
+    fun redoDrawing(){
+        pdfViewAdapter.redoDrawing()
+    }
+
+    fun undoDrawing(){
+        pdfViewAdapter.undoDrawing()
     }
 }

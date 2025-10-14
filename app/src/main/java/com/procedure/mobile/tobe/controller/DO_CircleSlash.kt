@@ -19,11 +19,9 @@ class DO_CircleSlash @JvmOverloads constructor(
     }
 
     var state = State.None
-        private set(value) {
+         set(value) {
             field = value
-
             updateImage()
-            stateChangeListener?.invoke(value)
         }
 
     var stateChangeListener: ((State) -> Unit)? = null
@@ -43,6 +41,7 @@ class DO_CircleSlash @JvmOverloads constructor(
             State.CircleSliash -> State.NA
             State.NA -> State.None
         }
+        stateChangeListener?.invoke(state)
     }
 
     private fun updateImage() {

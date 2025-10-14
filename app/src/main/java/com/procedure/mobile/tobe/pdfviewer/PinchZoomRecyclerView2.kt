@@ -48,9 +48,15 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     private var anchorContentY = 0f
     private var anchorItemHeight = 0
 
+    private var scrollEnabled = true
+
     init {
         setWillNotDraw(false)
         layoutManager = ZoomableLinearLayoutManager(context) { getZoomScale() }
+    }
+
+    fun setScrollEnabled(enabled: Boolean) {
+        scrollEnabled = enabled
     }
 
     fun setZoomEnabled(enabled: Boolean) {
@@ -69,7 +75,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      * Handles touch interactions — zoom, pan, and scroll.
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
-        if (!isZoomEnabled) return super.onTouchEvent(ev)
+        if (!isZoomEnabled) return scrollEnabled && super.onTouchEvent(ev)
 
         gestureDetector.onTouchEvent(ev)
         scaleDetector.onTouchEvent(ev)
@@ -126,14 +132,14 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
             }
         }
 
-        return superHandled || scaleFactor > 1f
+        return scrollEnabled && (superHandled || scaleFactor > 1f)
     }
 
     /**
      * Intercepts vertical scroll only during pinch-to-zoom.
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        return if (isZoomingInProgress) true else super.onInterceptTouchEvent(ev)
+        return scrollEnabled && if (isZoomingInProgress) true else super.onInterceptTouchEvent(ev)
     }
 
     /**
@@ -370,6 +376,36 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     }
 
     fun getCurrentScale(): Float = scaleFactor
+
+    fun snapToNearestPage(animated: Boolean = true) {
+        val lm = layoutManager as? LinearLayoutManager ?: return
+        val first = lm.findFirstVisibleItemPosition()
+        val last = lm.findLastVisibleItemPosition()
+
+        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return
+
+        val firstView = lm.findViewByPosition(first) ?: return
+        val lastView = lm.findViewByPosition(last) ?: return
+
+        // RecyclerView 화면 중앙
+        val recyclerCenter = height / 2
+
+        // 각 아이템의 중앙 위치
+        val firstCenter = (firstView.top + firstView.bottom) / 2
+        val lastCenter = (lastView.top + lastView.bottom) / 2
+
+        // 어느 쪽이 화면 중앙에 더 가까운지 계산
+        val snapTo =
+            if (kotlin.math.abs(firstCenter - recyclerCenter) <
+                kotlin.math.abs(lastCenter - recyclerCenter)
+            ) first else last
+
+        // 정렬 실행
+        if (animated)
+            smoothScrollToPosition(snapTo)
+        else
+            lm.scrollToPositionWithOffset(snapTo, 0)
+    }
 
     companion object {
         private const val INVALID_POINTER_ID = -1

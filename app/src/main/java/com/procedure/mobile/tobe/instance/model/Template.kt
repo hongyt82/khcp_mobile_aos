@@ -1,5 +1,6 @@
 package com.procedure.mobile.tobe.instance.model
 
+import android.graphics.PointF
 import com.google.gson.annotations.SerializedName
 import java.util.Date
 
@@ -40,7 +41,9 @@ data class PageTpl(
     val width: Double,
     val height: Double,
     val isChange: String,
-    val components: List<Field>
+    val components: List<Field>,
+    var paths: MutableList<PathData>? = null,
+    var redoPaths: MutableList<PathData>? = null
 )
 
 /**
@@ -60,8 +63,8 @@ data class Field(
     val yPct: Double,
     val wPct: Double,
     val hPct: Double,
-    val value: String,
-    val option: String? = null
+    var value: String,
+    var option: String? = null
 )
 
 /** 간단 액션: set(field, value) */
@@ -109,4 +112,11 @@ data class PdfInfo(
     val totalPages: Int,
     val canvasWidth: Double,
     val canvasHeight: Double
+)
+
+data class PathData(
+    val points: List<PointF>, // Path를 구성하는 점 목록
+    val color: Int,
+    val strokeWidth: Float,
+    val isEraser: Boolean
 )

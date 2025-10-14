@@ -40,6 +40,53 @@ internal class PdfViewAdapter(
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
+    var enableDrawing = false
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    var drawingColor = Color.BLACK
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+    var drawingThickness = 5f
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    var usingPen = true
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    var usingEraser = false
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    private var doClearDraw = false
+    private var doUndoDraw = false
+    private var doRedoDraw = false
+
+    fun clearDrawing(){
+        doClearDraw = true
+        notifyDataSetChanged()
+    }
+
+    fun undoDrawing(){
+        doUndoDraw = true
+        notifyDataSetChanged()
+    }
+
+    fun redoDrawing(){
+        doRedoDraw = true
+        notifyDataSetChanged()
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -125,6 +172,26 @@ internal class PdfViewAdapter(
             }
 
             startPersistentFallbackRender(position)
+
+            initDrawingController()
+        }
+
+        private fun initDrawingController() {
+            itemBinding.drawControllerView.isEnabled = enableDrawing
+            itemBinding.drawControllerView.setColor(drawingColor)
+            itemBinding.drawControllerView.setThickness(drawingThickness)
+
+            if (doClearDraw) {
+                doClearDraw=false
+                itemBinding.drawControllerView.clearCanvas()
+            } else if (doUndoDraw) {
+                doUndoDraw = false
+                itemBinding.drawControllerView.undo()
+            } else if (doRedoDraw) {
+                doRedoDraw = false
+                itemBinding.drawControllerView.redo()
+            } else if (usingPen) itemBinding.drawControllerView.usePen()
+            else if(usingEraser) itemBinding.drawControllerView.useEraser()
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {
@@ -254,5 +321,7 @@ internal class PdfViewAdapter(
                 duration = 300
             })
         }
+
+
     }
 }

@@ -21,6 +21,11 @@
         android:layout_height="match_parent"
         android:background="#00000000" />
 
+    <com.procedure.mobile.tobe.controller.DrawingControllerView
+        android:id="@+id/drawControllerView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <include
         android:id="@+id/pageLoadingLayout"
         layout="@layout/pdf_view_page_loading_layout" />

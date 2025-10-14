@@ -129,6 +129,8 @@ object PdfPageControllerManager {
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
             setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
+            isChecked = (field.value == "y")
+
             val lifecycleOwner = overlayContainer.findViewTreeLifecycleOwner()
             lifecycleOwner?.let { owner ->
                 checkedLiveData.observe(owner) { newChecked ->
@@ -169,6 +171,7 @@ object PdfPageControllerManager {
             //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
+            text = field.value
         }
         add(field, pageNo, pageSize, ControllerType.textbox, ctrl, overlayContainer)
 
@@ -229,7 +232,12 @@ object PdfPageControllerManager {
                                         overlayContainer: FrameLayout,
                                         constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_CircleSlash(context).apply {
-
+            when(field.value) {
+                "c" -> state = DO_CircleSlash.State.Cirecle
+                "cs" -> state = DO_CircleSlash.State.CircleSliash
+                "na" -> state = DO_CircleSlash.State.NA
+                else -> state = DO_CircleSlash.State.None
+            }
         }
         add(field, pageNo, pageSize, ControllerType.circleSlash, ctrl, overlayContainer)
         ctrl.stateChangeListener = { state ->
@@ -237,9 +245,9 @@ object PdfPageControllerManager {
             var value = "none"
 
             when(state) {
-                DO_CircleSlash.State.Cirecle -> value = "C"
-                DO_CircleSlash.State.CircleSliash -> value = "CS"
-                DO_CircleSlash.State.NA -> value = "NA"
+                DO_CircleSlash.State.Cirecle -> value = "c"
+                DO_CircleSlash.State.CircleSliash -> value = "cs"
+                DO_CircleSlash.State.NA -> value = "na"
                 else -> value = "none"
             }
 
@@ -271,6 +279,7 @@ object PdfPageControllerManager {
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             hint = "0000.00.00 00:00"
+            text = field.value
             //setBackgroundColor(Color.YELLOW)
         }
         add(field, pageNo, pageSize, ControllerType.calendar, ctrl, overlayContainer)
@@ -331,7 +340,6 @@ object PdfPageControllerManager {
         }
         add(field, pageNo, pageSize, ControllerType.signaturebox, ctrl, overlayContainer)
         ctrl.onSignatureSaved = { bitmap ->
-
             val value = "signature"
             val ctrlInfo = ctrl.tag as ControlInfo
             val ctrlLog = CtrlLog(
@@ -358,6 +366,12 @@ object PdfPageControllerManager {
                                             overlayContainer: FrameLayout,
                                             constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SatisfactionBox(context).apply {
+            when(field.value){
+                "good" -> state = SatisfactionBox.State.SATISFIED
+                "bad" -> state = SatisfactionBox.State.DISSATISFIED
+                else -> state = SatisfactionBox.State.NONE
+            }
+
             val lifecycleOwner = overlayContainer.findViewTreeLifecycleOwner()
             lifecycleOwner?.let { owner ->
                 stateLiveData.observe(owner) { newState ->
@@ -373,8 +387,8 @@ object PdfPageControllerManager {
             var value = ""
 
             when(state) {
-                SatisfactionBox.State.SATISFIED -> value = "만족"
-                SatisfactionBox.State.DISSATISFIED -> value = "불만"
+                SatisfactionBox.State.SATISFIED -> value = "good"
+                SatisfactionBox.State.DISSATISFIED -> value = "bad"
                 else -> value = ""
             }
 
@@ -600,9 +614,9 @@ object PdfPageControllerManager {
                     val ctrl:DO_CircleSlash = ppc.controller as DO_CircleSlash
                     var result = "none"
                     when(ctrl.state) {
-                        DO_CircleSlash.State.Cirecle -> result = "C"
-                        DO_CircleSlash.State.CircleSliash -> result = "CS"
-                        DO_CircleSlash.State.NA -> result = "NA"
+                        DO_CircleSlash.State.Cirecle -> result = "c"
+                        DO_CircleSlash.State.CircleSliash -> result = "cs"
+                        DO_CircleSlash.State.NA -> result = "na"
                         DO_CircleSlash.State.None -> result = "none"
                     }
 

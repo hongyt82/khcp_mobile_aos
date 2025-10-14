@@ -1,8 +1,16 @@
 package com.procedure.mobile.tobe.instance
 
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
+import android.graphics.PointF
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.util.Log
 import com.procedure.mobile.tobe.instance.model.Template
 import com.google.gson.Gson
+import com.procedure.mobile.tobe.instance.model.PageTpl
+import com.procedure.mobile.tobe.instance.model.PathData
 import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 
 /**
@@ -79,6 +87,113 @@ object TemplateManager {
     fun getPageInfo(no:Int):PdfPageInfo? {
         for(pi in pdfPageInfos) {
             if(no == pi.pageNo) return pi
+        }
+        return null
+    }
+
+    fun getPageTpl(no:Int):PageTpl? {
+        if (cached != null) {
+            for (pt in cached!!.pages) {
+                if (no == pt.page) return pt
+            }
+        }
+        return null
+    }
+
+    private fun Pair<Path, Paint>.toPathData(): PathData {
+        val path = this.first
+        val paint = this.second
+
+        val points = mutableListOf<PointF>()
+        val pm = PathMeasure(path, false)
+
+        val coords = FloatArray(2)
+        val step = 5f // 점 간격 조절 (작을수록 정밀)
+
+        var distance = 0f
+        while (distance < pm.length) {
+            pm.getPosTan(distance, coords, null)
+            points.add(PointF(coords[0], coords[1]))
+            distance += step
+        }
+
+        val isEraser = paint.xfermode != null
+
+        return PathData(
+            points = points,
+            color = paint.color,
+            strokeWidth = paint.strokeWidth,
+            isEraser = isEraser
+        )
+    }
+
+    private fun List<Pair<Path, Paint>>.toPathDataList(): List<PathData> =
+        this.map { it.toPathData() }
+
+    private fun PathData.toPair(): Pair<Path, Paint> {
+        val path = Path().apply {
+            if (points.isNotEmpty()) {
+                moveTo(points[0].x, points[0].y)
+                for (i in 1 until points.size) {
+                    lineTo(points[i].x, points[i].y)
+                }
+            }
+        }
+
+        val paint = Paint().apply {
+            color = this@toPair.color
+            strokeWidth = this@toPair.strokeWidth
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+            isAntiAlias = true
+            if (this@toPair.isEraser) {
+                xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+            }
+        }
+
+        return Pair(path, paint)
+    }
+
+   private fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
+        this.map { it.toPair() }
+
+    fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>) {
+        val pageTpl = getPageTpl(no)
+        if (pageTpl != null) {
+            if (pageTpl.paths == null){
+                pageTpl.paths = mutableListOf()
+            }
+
+            pageTpl.paths!!.clear()
+            pageTpl.paths!!.addAll(paths.toPathDataList())
+        }
+    }
+
+    fun setRedoPagePath(no:Int, paths:List<Pair<Path, Paint>>) {
+        val pageTpl = getPageTpl(no)
+        if (pageTpl != null) {
+            if (pageTpl.redoPaths == null){
+                pageTpl.redoPaths = mutableListOf()
+            }
+
+            pageTpl.redoPaths!!.clear()
+            pageTpl.redoPaths!!.addAll(paths.toPathDataList())
+        }
+    }
+
+    fun getPaths(no:Int):List<Pair<Path, Paint>>? {
+        val pageTpl = getPageTpl(no)
+        if (pageTpl != null) {
+            return pageTpl.paths?.toPathPaintList()
+        }
+        return null
+    }
+
+    fun getRedoPaths(no: Int):List<Pair<Path, Paint>>? {
+        val pageTpl = getPageTpl(no)
+        if (pageTpl != null) {
+            return pageTpl.redoPaths?.toPathPaintList()
         }
         return null
     }

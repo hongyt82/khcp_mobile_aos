@@ -51,7 +51,6 @@ class SatisfactionBox @JvmOverloads constructor(
     var state: State = State.NONE
         set(value) {
             field = value
-            stateChangeListener?.invoke(value)
             updateUI(value)
             Log.d("TAG", "SatisfactionBox setState() id:$tag, state: $value")
         }
@@ -68,6 +67,7 @@ class SatisfactionBox @JvmOverloads constructor(
                 State.SATISFIED -> State.DISSATISFIED
                 State.DISSATISFIED -> State.NONE
             }
+            stateChangeListener?.invoke(state)
         }
     }
 

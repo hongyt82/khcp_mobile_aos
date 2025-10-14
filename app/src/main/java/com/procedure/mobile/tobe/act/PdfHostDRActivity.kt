@@ -1,27 +1,29 @@
 package com.procedure.mobile.tobe.act
 
+import android.app.AlertDialog
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.PagerSnapHelper
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
 import com.procedure.mobile.tobe.api.ApiClient
 import com.procedure.mobile.tobe.api.CtrlLog
+import com.procedure.mobile.tobe.controller.DrawingToolbar
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
+import com.procedure.mobile.tobe.instance.model.Field
+import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.Template
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
-import com.tom_roush.pdfbox.pdmodel.font.PDFontFactory
-import com.tom_roush.pdfbox.pdmodel.font.PDType0Font
-import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.interactive.annotation.PDAnnotationWidget
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDAcroForm
 import com.tom_roush.pdfbox.pdmodel.interactive.form.PDPushButton
@@ -106,13 +108,87 @@ class PdfHostDRActivity : AppCompatActivity() {
             }
         }
 
+        initDrawingTools()
         initTvDisplayInfo()
+    }
+
+    private fun initDrawingTools(){
+        binding.btndrawing.setOnClickListener {
+            binding.drawingToolbar.visibility = View.VISIBLE
+            binding.btndrawing.visibility = View.GONE
+            pdfView.setEnableDrawing(true)
+        }
+
+        binding.drawingToolbar.onThicknessChanged = { thickness ->
+            var outthinkness = 5f
+            when(thickness){
+                DrawingToolbar.THICKNESS.T1 -> outthinkness = 5f
+                DrawingToolbar.THICKNESS.T2 -> outthinkness = 10f
+                DrawingToolbar.THICKNESS.T3 -> outthinkness = 20f
+                DrawingToolbar.THICKNESS.T4 -> outthinkness = 40f
+                DrawingToolbar.THICKNESS.T5 -> outthinkness = 80f
+            }
+
+            pdfView.setDrawingThickness(outthinkness)
+        }
+
+        binding.drawingToolbar.onColorChanged = { color ->
+            var icolor = Color.BLACK
+            when(color){
+                DrawingToolbar.COLOR.BLACK -> icolor = Color.BLACK
+                DrawingToolbar.COLOR.GRAY -> icolor = Color.GRAY
+                DrawingToolbar.COLOR.BLUE -> icolor = Color.BLUE
+                DrawingToolbar.COLOR.RED -> icolor = Color.RED
+                DrawingToolbar.COLOR.GREEN -> icolor = Color.GREEN
+                DrawingToolbar.COLOR.YELLOW -> icolor = Color.YELLOW
+            }
+
+            pdfView.setDrawingColor(icolor)
+        }
+
+        binding.drawingToolbar.onPenSelected = {
+            pdfView.usePen()
+        }
+
+        binding.drawingToolbar.onEraserSelected = {
+            pdfView.useEraser()
+        }
+
+        binding.drawingToolbar.onClearClicked = {
+            runOnUiThread {
+                val dialog = AlertDialog.Builder(this)
+                    .setTitle("알림")
+                    .setMessage("현재 페이지의 전체 드로잉을 지우겠습니까?")
+                    .setPositiveButton("확인") { _, _ ->
+                        pdfView.clearDrawing()
+                    }
+                    .setNegativeButton("취소", null)
+                    .create()
+                    .show()
+            }
+        }
+
+        binding.drawingToolbar.onRedoClicked = {
+            pdfView.redoDrawing()
+        }
+
+        binding.drawingToolbar.onUndoClicked = {
+            pdfView.undoDrawing()
+        }
+
+        binding.drawingToolbar.onCloseClicked = {
+            binding.drawingToolbar.visibility = View.GONE
+            binding.btndrawing.visibility = View.VISIBLE
+            pdfView.setEnableDrawing(false)
+        }
     }
 
     private fun initTvDisplayInfo(){
         PdfPageControllerManager.ppcEvent.observe(this) { ctrlLog ->
             binding.tvEvent.text = "ctrl id=${ctrlLog.ctrl.id}, value=${ctrlLog.value}"
             Log.d(TAG, "event lg : $ctrlLog")
+
+            changeTemplateFromControllerEvent(ctrlLog)
 
             ApiClient.instance.sendLog(ctrlLog).enqueue(object : retrofit2.Callback<CtrlLog> {
                 override fun onResponse(call: Call<CtrlLog>, response: retrofit2.Response<CtrlLog>) {
@@ -478,4 +554,29 @@ class PdfHostDRActivity : AppCompatActivity() {
 //            lifecycle = lifecycle
 //        )
 //    }
+
+    private fun changeTemplateFromControllerEvent(ctrlLog: CtrlLog){
+        val template = TemplateManager.require()
+        var pageTpl: PageTpl? = null
+
+        for(tpt in template.pages) {
+            if (tpt.page == ctrlLog.doc.pageNo+1) {
+                pageTpl = tpt
+                break
+            }
+        }
+
+        if (pageTpl == null) return
+
+        var field:Field? = null
+
+        for(fi in pageTpl.components){
+            if(fi.id == ctrlLog.ctrl.id){
+                field = fi
+                break
+            }
+        }
+        if (field == null) return
+        field.value = ctrlLog.value
+    }
 }
