@@ -127,6 +127,11 @@
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity
+            android:name=".tobe.act.PdfPageDrawingActivity"
+            android:theme="@style/AppThemeMaterial"
+            android:screenOrientation="portrait"/>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.procedure.mobile.fileprovider"

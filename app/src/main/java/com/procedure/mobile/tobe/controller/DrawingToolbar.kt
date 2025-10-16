@@ -9,6 +9,7 @@ import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Switch
 import com.procedure.mobile.R
 
 class DrawingToolbar  @JvmOverloads constructor(
@@ -28,6 +29,7 @@ class DrawingToolbar  @JvmOverloads constructor(
     private val btnClear: Button
     private val btnUndo: Button
     private val btnRedo: Button
+    private val swithDrawing: Switch
 
     private var selTool = SEL_TOOL.PEN
         set(value) {
@@ -52,6 +54,7 @@ class DrawingToolbar  @JvmOverloads constructor(
     var onClearClicked: (() -> Unit)? = null
     var onRedoClicked: (() -> Unit)? = null
     var onUndoClicked: (() -> Unit)? = null
+    var onChangeMode: ((Boolean) -> Unit)? = null
 
     init {
         LayoutInflater.from(context).inflate(R.layout.view_drawing_toolbar, this, true)
@@ -64,6 +67,8 @@ class DrawingToolbar  @JvmOverloads constructor(
         btnClear = findViewById(R.id.btnClear)
         btnUndo = findViewById(R.id.btnUndo)
         btnRedo = findViewById(R.id.btnRedo)
+        swithDrawing = findViewById(R.id.switchDrawing)
+        swithDrawing.isChecked = true
 
         setupColorSpinner()
         setupThicknessSpinner()
@@ -86,7 +91,30 @@ class DrawingToolbar  @JvmOverloads constructor(
             onUndoClicked?.invoke()
         }
 
-        btnClose.setOnClickListener { onCloseClicked?.invoke() }
+        btnClose.setOnClickListener {
+            onCloseClicked?.invoke()
+        }
+
+        swithDrawing.setOnCheckedChangeListener { compoundButton, isChecked ->
+            if (!isChecked) {
+                spinnerColor.visibility = GONE
+                spinnerThickness.visibility = GONE
+                btnPen.visibility = GONE
+                btnEraser.visibility = GONE
+                btnClear.visibility = GONE
+                btnUndo.visibility = GONE
+                btnRedo.visibility = GONE
+            } else {
+                spinnerColor.visibility = VISIBLE
+                spinnerThickness.visibility = VISIBLE
+                btnPen.visibility = VISIBLE
+                btnEraser.visibility = VISIBLE
+                btnClear.visibility = VISIBLE
+                btnUndo.visibility = VISIBLE
+                btnRedo.visibility = VISIBLE
+            }
+            onChangeMode?.invoke(isChecked)
+        }
     }
 
     private fun setupColorSpinner() {

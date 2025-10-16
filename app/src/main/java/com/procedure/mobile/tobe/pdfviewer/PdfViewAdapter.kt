@@ -2,6 +2,7 @@ package com.procedure.mobile.tobe.pdfviewer
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Path
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -85,6 +86,10 @@ internal class PdfViewAdapter(
 
     fun redoDrawing(){
         doRedoDraw = true
+        notifyDataSetChanged()
+    }
+
+    fun reDrawing(){
         notifyDataSetChanged()
     }
 
@@ -192,6 +197,15 @@ internal class PdfViewAdapter(
                 itemBinding.drawControllerView.redo()
             } else if (usingPen) itemBinding.drawControllerView.usePen()
             else if(usingEraser) itemBinding.drawControllerView.useEraser()
+
+            setDrawingControllerWithPageNo(currentBoundPage+1)
+        }
+
+        private fun setDrawingControllerWithPageNo(pageNo: Int){
+            val paths = TemplateManager.getPaths(pageNo)
+            val redoPaths = TemplateManager.getRedoPaths(pageNo)
+
+            itemBinding.drawControllerView.setPathsAndRedoPaths(paths, redoPaths)
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {

@@ -301,4 +301,8 @@ class PdfRendererCore private constructor(
 
         isRendererOpen = false
     }
+
+    fun getIsRenderOpen():Boolean {
+        return isRendererOpen
+    }
 }

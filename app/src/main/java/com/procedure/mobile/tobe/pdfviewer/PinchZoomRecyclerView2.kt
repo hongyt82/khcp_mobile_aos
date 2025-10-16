@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -405,6 +406,34 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
             smoothScrollToPosition(snapTo)
         else
             lm.scrollToPositionWithOffset(snapTo, 0)
+    }
+
+    fun getCurrentPageIndex(): Int {
+        val layoutManager = layoutManager as? LinearLayoutManager ?: return NO_POSITION
+
+        var maxVisibleHeight = 0
+        var mostVisiblePosition = NO_POSITION
+
+        val firstPos = layoutManager.findFirstVisibleItemPosition()
+        val lastPos = layoutManager.findLastVisibleItemPosition()
+
+        if (firstPos == NO_POSITION || lastPos == NO_POSITION) return NO_POSITION
+
+        for (pos in firstPos..lastPos) {
+            val view = layoutManager.findViewByPosition(pos) ?: continue
+
+            val rect = Rect()
+            val isVisible = view.getGlobalVisibleRect(rect)
+            if (!isVisible) continue
+
+            val visibleHeight = rect.height()
+            if (visibleHeight > maxVisibleHeight) {
+                maxVisibleHeight = visibleHeight
+                mostVisiblePosition = pos
+            }
+        }
+
+        return mostVisiblePosition
     }
 
     companion object {

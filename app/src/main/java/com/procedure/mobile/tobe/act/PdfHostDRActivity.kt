@@ -1,6 +1,8 @@
 package com.procedure.mobile.tobe.act
 
 import android.app.AlertDialog
+import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -114,9 +116,29 @@ class PdfHostDRActivity : AppCompatActivity() {
 
     private fun initDrawingTools(){
         binding.btndrawing.setOnClickListener {
-            binding.drawingToolbar.visibility = View.VISIBLE
-            binding.btndrawing.visibility = View.GONE
-            pdfView.setEnableDrawing(true)
+            //binding.drawingToolbar.visibility = View.VISIBLE
+            //binding.btndrawing.visibility = View.GONE
+            //pdfView.setEnableDrawing(true)
+
+            lifecycleScope.launch {
+                val currentPage = pdfView.recyclerView.getCurrentPageIndex()
+                val bitmap = pdfView.getBitmapFromPdfPage(currentPage)
+                bitmap?.let {
+                    val file = File(cacheDir, "page_${currentPage}.png")
+                    FileOutputStream(file).use {
+                        bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                    val intent = Intent(this@PdfHostDRActivity, PdfPageDrawingActivity::class.java)
+                    intent.putExtra("page_no", currentPage)
+                    intent.putExtra("image_path", file.absolutePath)
+                    startActivity(intent)
+                } ?: run{
+                    AlertDialog.Builder(this@PdfHostDRActivity)
+                        .setTitle("알림")
+                        .setMessage("요청하신 페이지를 찾을 수 없습니다")
+                        .show()
+                }
+            }
         }
 
         binding.drawingToolbar.onThicknessChanged = { thickness ->
@@ -180,6 +202,10 @@ class PdfHostDRActivity : AppCompatActivity() {
             binding.drawingToolbar.visibility = View.GONE
             binding.btndrawing.visibility = View.VISIBLE
             pdfView.setEnableDrawing(false)
+        }
+
+        TemplateManager.templateChangedEvent.observe(this) {
+            pdfView.reDrawing()
         }
     }
 

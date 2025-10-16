@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
+import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.pdfviewer.util.CacheManager
 import com.procedure.mobile.tobe.pdfviewer.util.CacheStrategy
 import kotlinx.coroutines.CoroutineScope
@@ -530,5 +531,14 @@ class PdfRendererView @JvmOverloads constructor(
 
     fun undoDrawing(){
         pdfViewAdapter.undoDrawing()
+    }
+
+    fun reDrawing(){
+        pdfViewAdapter.redoDrawing()
+    }
+
+    suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
+        if(!pdfRendererCore.getIsRenderOpen()) return null
+        return pdfRendererCore.getBitmapFromCache(pageNo)
     }
 }

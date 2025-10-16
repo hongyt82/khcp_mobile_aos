@@ -7,6 +7,7 @@ import android.graphics.PointF
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.tobe.instance.model.Template
 import com.google.gson.Gson
 import com.procedure.mobile.tobe.instance.model.PageTpl
@@ -32,6 +33,8 @@ object TemplateManager {
 
     @Volatile
     private var pdfPageInfos = ArrayList<PdfPageInfo>()
+
+    val templateChangedEvent = MutableLiveData<Unit>()
 
     /** 값이 세팅되어 있는지 여부 */
     val isInitialized: Boolean
@@ -170,7 +173,7 @@ object TemplateManager {
         }
     }
 
-    fun setRedoPagePath(no:Int, paths:List<Pair<Path, Paint>>) {
+    fun setPageRedoPath(no:Int, paths:List<Pair<Path, Paint>>) {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
             if (pageTpl.redoPaths == null){
