@@ -534,7 +534,8 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun reDrawing(){
-        pdfViewAdapter.redoDrawing()
+        if (!::pdfViewAdapter.isInitialized) return
+        pdfViewAdapter.reDrawing()
     }
 
     suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {

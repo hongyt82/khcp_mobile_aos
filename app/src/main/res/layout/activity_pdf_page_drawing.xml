@@ -6,9 +6,10 @@
     android:layout_height="match_parent"
     tools:context=".tobe.act.PdfPageDrawingActivity">
 
-    <FrameLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <com.procedure.mobile.tobe.controller.ZoomableFrameLayout
+        android:id="@+id/backGroundPageContainer"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:layout_gravity="center"
         android:background="#000000"
         android:padding="1dp">
@@ -17,7 +18,7 @@
             android:id="@+id/pdfPageContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-    </FrameLayout>
+    </com.procedure.mobile.tobe.controller.ZoomableFrameLayout>
 
     <com.procedure.mobile.tobe.controller.DrawingToolbar
         android:id="@+id/drawingToolbar"
