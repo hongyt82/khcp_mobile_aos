@@ -215,14 +215,14 @@ object PdfPageControllerManager {
             }
         }
 
-        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
-            val height = ctrl.height
-            if (height > 0) {
-                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
-                val textSize = height * 0.4f
-                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
-            }
-        }
+//        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+//            val height = ctrl.height
+//            if (height > 0) {
+//                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+//                val textSize = height * 0.4f
+//                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+//            }
+//        }
     }
 
     private fun addCircleSlashOnOverlay(context: Context,
@@ -319,14 +319,14 @@ object PdfPageControllerManager {
             ).show()
         }
 
-        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
-            val height = ctrl.height
-            if (height > 0) {
-                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
-                val textSize = height * 0.4f
-                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
-            }
-        }
+//        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+//            val height = ctrl.height
+//            if (height > 0) {
+//                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+//                val textSize = height * 0.4f
+//                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+//            }
+//        }
     }
 
     private fun addSignatureboxOnOverlay(context: Context,
@@ -433,10 +433,14 @@ object PdfPageControllerManager {
                     controller: View,
                     overlayContainer: FrameLayout):PdfPageController {
         controller.apply {
-            val xpos = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.x)
-            val ypos = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.y)
-            val width = comSizeScreen(pageSize.w, sizeContainer.width.toDouble(), field.width)
-            val height = comSizeScreen(pageSize.h, sizeContainer.height.toDouble(), field.height)
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, field.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, field.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, field.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, field.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
