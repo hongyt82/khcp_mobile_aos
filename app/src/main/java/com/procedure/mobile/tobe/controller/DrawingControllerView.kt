@@ -56,27 +56,35 @@ class DrawingControllerView @JvmOverloads constructor(
         currentPaint.xfermode = null
     }
 
-    fun clearCanvas() {
-        doEditing = true
-        paths.clear()
-        redoPaths.clear()
-        invalidate()
+    fun clearCanvas():Boolean {
+        if (paths.isNotEmpty() || redoPaths.isNotEmpty()) {
+            doEditing = true
+            paths.clear()
+            redoPaths.clear()
+            invalidate()
+            return true
+        }
+        return false
     }
 
-    fun undo() {
+    fun undo():Boolean {
         if (paths.isNotEmpty()) {
             doEditing = true
             redoPaths.add(paths.removeLast())
             invalidate()
+            return  true
         }
+        return false
     }
 
-    fun redo() {
+    fun redo():Boolean {
         if (redoPaths.isNotEmpty()) {
             doEditing = true
             paths.add(redoPaths.removeLast())
             invalidate()
+            return  true
         }
+        return false
     }
 
     fun setPathsAndRedoPaths(paths: List<Pair<Path, Paint>>?, redoPaths: List<Pair<Path, Paint>>?){

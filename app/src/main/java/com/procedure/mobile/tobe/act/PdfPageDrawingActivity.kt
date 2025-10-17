@@ -23,6 +23,9 @@ class PdfPageDrawingActivity : AppCompatActivity() {
     private var pdfPageBitmap: Bitmap? = null
     private var currentPage = 0
 
+    private var clearedDrawing = false
+    private var workedDrawing = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPdfPageDrawingBinding.inflate(layoutInflater)
@@ -119,18 +122,21 @@ class PdfPageDrawingActivity : AppCompatActivity() {
                 .setTitle("알림")
                 .setMessage("현재 페이지의 전체 드로잉을 지우겠습니까?")
                 .setPositiveButton("확인") { _, _ ->
-                    binding.pdfPageContainer.getDrawingController().clearCanvas()
+                    if(binding.pdfPageContainer.getDrawingController().clearCanvas()) {
+                        clearedDrawing = true
+                        workedDrawing = true
+                    }
                 }
                 .setNegativeButton("취소", null)
                 .show()
         }
 
         binding.drawingToolbar.onRedoClicked = {
-            binding.pdfPageContainer.getDrawingController().redo()
+            if(binding.pdfPageContainer.getDrawingController().redo()) workedDrawing = true
         }
 
         binding.drawingToolbar.onUndoClicked = {
-            binding.pdfPageContainer.getDrawingController().undo()
+            if(binding.pdfPageContainer.getDrawingController().undo()) workedDrawing = true
         }
 
         binding.drawingToolbar.onChangeMode = { enabled ->
@@ -139,8 +145,21 @@ class PdfPageDrawingActivity : AppCompatActivity() {
         }
 
         binding.drawingToolbar.onCloseClicked = {
+            if (binding.pdfPageContainer.getDrawingController().doEditing)
+                workedDrawing = true
+
+            if (workedDrawing) {
+                PdfPageControllerManager.sendDrawingEvent(currentPage, jsonFromDrawingPath())
+            }
+
             finish()
         }
+    }
+
+    private fun jsonFromDrawingPath():String {
+        val paths = binding.pdfPageContainer.getDrawingController().paths
+        val redoPaths = binding.pdfPageContainer.getDrawingController().redoPaths
+        return TemplateManager.jsonStringFromPathsAndRedos(paths, redoPaths, clearedDrawing)
     }
 
     override fun onDestroy() {

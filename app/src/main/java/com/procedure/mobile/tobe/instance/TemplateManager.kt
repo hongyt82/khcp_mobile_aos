@@ -12,6 +12,7 @@ import com.procedure.mobile.tobe.instance.model.Template
 import com.google.gson.Gson
 import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.PathData
+import com.procedure.mobile.tobe.instance.model.PathsAndRedos
 import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 
 /**
@@ -199,5 +200,14 @@ object TemplateManager {
             return pageTpl.redoPaths?.toPathPaintList()
         }
         return null
+    }
+
+    fun jsonStringFromPathsAndRedos(paths: List<Pair<Path, Paint>>, redos: List<Pair<Path, Paint>>, cleared:Boolean):String{
+        val pathsAndRedos = PathsAndRedos(
+            cleared,
+            paths = paths.toPathDataList() as MutableList<PathData>,
+            redoPaths = redos.toPathDataList() as MutableList<PathData>
+        )
+        return Gson().toJson(pathsAndRedos)
     }
 }

@@ -120,3 +120,9 @@ data class PathData(
     val strokeWidth: Float,
     val isEraser: Boolean
 )
+
+data class PathsAndRedos(
+    var cleared: Boolean,
+    var paths: MutableList<PathData>,
+    var redoPaths: MutableList<PathData>
+)
