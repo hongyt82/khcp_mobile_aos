@@ -1,0 +1,119 @@
+package com.procedure.mobile.tobe.network
+
+import android.content.Context
+import android.util.Log
+import androidx.work.BackoffPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.procedure.mobile.tobe.api.ApiClient
+import com.procedure.mobile.tobe.api.CtrlLog
+import com.procedure.mobile.tobe.network.db.CtrlLogDbHelper
+import kotlinx.coroutines.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.TimeUnit
+
+class SendQueueManager private constructor(private val context: Context) {
+
+    private val db = CtrlLogDbHelper(context.applicationContext)
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val mutex = Mutex()
+    @Volatile private var isSending = false
+
+    companion object {
+        @Volatile private var instance: SendQueueManager? = null
+
+        fun getInstance(context: Context) =
+            instance ?: synchronized(this) { instance ?: SendQueueManager(context).also { instance = it } }
+
+        fun retryAll(context: Context) {
+            Log.d("SQN", "load retryAll() - enqueue()")
+            getInstance(context).processQueue()
+        }
+    }
+
+    init {
+        // ✅ DB에서 삭제 후 자동으로 다음 큐 처리
+        db.onAfterDelete = { id ->
+            isSending = false
+            Log.d("SQN", "success db deleted isSending = false")
+            Log.d("SQN", "Deleted id=$id → 다음 processQueue() 호출")
+            processQueue()
+        }
+    }
+
+    fun enqueue(log: CtrlLog) {
+        scope.launch {
+            mutex.withLock { db.insert(log) }
+            Log.d("SQN", "insert db: ${log.ctrl.id}, ${log.value}")
+            Log.d("SQN", "load processQueue() - enqueue()")
+            processQueue()
+        }
+    }
+
+    fun processQueue() {
+        Log.d("SQN", "processQueue(): isSending = ${isSending}")
+        if (isSending) return
+
+        scope.launch {
+            val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
+            val (id, log) = logPair
+            Log.d("SQN", "first item request db: ${log.ctrl.id}, ${log.value}")
+
+            isSending = true
+            Log.d("SQN", "isSending = true")
+
+            try {
+                sendLog(id, log)
+                delay(10)
+            } catch (e: Exception) {
+                Log.d("SQN", "error sendLog: ${log.ctrl.id}, ${log.value}")
+                e.printStackTrace()
+                isSending = false
+                Log.d("SQN", "isSending = false")
+                scheduleRetry()
+            }
+        }
+    }
+
+    private fun sendLog(id: Long, log: CtrlLog) {
+        Log.d("SQN", "sendLog: ${log.ctrl.id}, ${log.value}")
+        ApiClient.instance.sendLog(log)
+            .enqueue(object : retrofit2.Callback<CtrlLog> {
+                override fun onResponse(call: retrofit2.Call<CtrlLog>, response: retrofit2.Response<CtrlLog>) {
+                    if (response.isSuccessful) {
+                        println("✅ 전송 성공: ${log.value}")
+                        Log.d("SQN", "전송 성공: ${log.ctrl.id}, ${log.value}")
+                        scope.launch { mutex.withLock { db.delete(id) } }
+                    } else {
+                        Log.d("SQN", "서버 에러: ${log.ctrl.id}, ${log.value}")
+                        println("❌ 서버 에러: ${response.code()}")
+                        isSending = false
+                        Log.d("SQN", "isSending = false")
+                        scheduleRetry()
+                    }
+                }
+
+                override fun onFailure(call: retrofit2.Call<CtrlLog>, t: Throwable) {
+                    Log.d("SQN", "전송 실패: ${log.ctrl.id}, ${log.value}")
+                    println("⚠️ 전송 실패: ${t.message}")
+                    isSending = false
+                    Log.d("SQN", "isSending = false")
+                    scheduleRetry()
+                }
+            })
+    }
+
+    private fun scheduleRetry() {
+        val work = OneTimeWorkRequestBuilder<SendQueueWorker>()
+            .setInitialDelay(5, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "SendQueueRetry",
+            ExistingWorkPolicy.KEEP,
+            work
+        )
+    }
+}

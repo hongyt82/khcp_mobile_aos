@@ -171,8 +171,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="@color/tab_background"
-                android:orientation="horizontal"
                 android:gravity="center_vertical"
+                android:orientation="horizontal"
                 android:paddingEnd="12dp">
 
                 <com.google.android.material.tabs.TabLayout
@@ -249,12 +249,12 @@
                     android:layout_height="wrap_content"
                     android:text="저장" />
 
-<!--                <com.google.android.material.button.MaterialButton-->
-<!--                    android:id="@+id/r_btnComplete"-->
-<!--                    style="@style/master_button"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="완료" />-->
+                <!--                <com.google.android.material.button.MaterialButton-->
+                <!--                    android:id="@+id/r_btnComplete"-->
+                <!--                    style="@style/master_button"-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:text="완료" />-->
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/r_btnApproval"
@@ -263,19 +263,19 @@
                     android:layout_height="wrap_content"
                     android:text="승인" />
 
-<!--                <com.google.android.material.button.MaterialButton-->
-<!--                    android:id="@+id/r_btnCheckComplete"-->
-<!--                    style="@style/master_button"-->
-<!--                    android:layout_width="wrap_content"-->
-<!--                    android:layout_height="wrap_content"-->
-<!--                    android:text="점검완료" />-->
+                <!--                <com.google.android.material.button.MaterialButton-->
+                <!--                    android:id="@+id/r_btnCheckComplete"-->
+                <!--                    style="@style/master_button"-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:text="점검완료" />-->
 
             </LinearLayout>
 
             <androidx.fragment.app.FragmentContainerView
                 android:id="@+id/r_fragment_container"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"/>
+                android:layout_height="match_parent" />
         </LinearLayout>
     </LinearLayout>
 

@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.procedure.mobile.tobe.network.SendQueueManager
 
 class AppX : Application(), DefaultLifecycleObserver {
 
@@ -16,6 +17,8 @@ class AppX : Application(), DefaultLifecycleObserver {
         super<Application>.onCreate()
         // ProcessLifecycleOwner를 통해 Lifecycle 상태 감지
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
+
+        //SendQueueManager.init(this)
     }
 
     override fun onStart(owner: LifecycleOwner) {

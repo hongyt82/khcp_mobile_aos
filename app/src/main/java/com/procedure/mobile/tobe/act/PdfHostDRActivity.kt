@@ -21,6 +21,7 @@ import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
 import com.procedure.mobile.tobe.instance.model.Field
 import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.Template
+import com.procedure.mobile.tobe.network.SendQueueManager
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -216,20 +217,7 @@ class PdfHostDRActivity : AppCompatActivity() {
 
             changeTemplateFromControllerEvent(ctrlLog)
 
-            ApiClient.instance.sendLog(ctrlLog).enqueue(object : retrofit2.Callback<CtrlLog> {
-                override fun onResponse(call: Call<CtrlLog>, response: retrofit2.Response<CtrlLog>) {
-                    if (response.isSuccessful) {
-                        val result = response.body()
-                        println("✅ 로그 전송 성공: $result")
-                    } else {
-                        println("❌ 서버 에러: ${response.code()}")
-                    }
-                }
-
-                override fun onFailure(call: Call<CtrlLog>, t: Throwable) {
-                    println("❌ 전송 실패: ${t.message}")
-                }
-            })
+            SendQueueManager.getInstance(this).enqueue(ctrlLog)
         }
 
         PdfPageControllerManager.pointEvent.observe(this) { point ->
