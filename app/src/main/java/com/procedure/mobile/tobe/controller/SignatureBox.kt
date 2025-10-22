@@ -54,6 +54,12 @@ class SignatureBox @JvmOverloads constructor(
         }
     }
 
+    fun setImage(bitmap: Bitmap){
+        imageUrl = null
+        tvHint.visibility = GONE
+        imageView.setImageBitmap(bitmap)
+    }
+
     private fun openSignatureDialog() {
         val dialog = SignatureDialog { bitmap ->
             if (bitmap == null) {

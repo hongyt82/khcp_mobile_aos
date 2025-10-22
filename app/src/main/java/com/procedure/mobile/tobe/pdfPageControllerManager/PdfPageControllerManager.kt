@@ -2,10 +2,13 @@ package com.procedure.mobile.tobe.pdfPageControllerManager
 
 import android.app.AlertDialog
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.util.DisplayMetrics
 import android.util.Log
 import android.util.Size
@@ -47,6 +50,7 @@ object PdfPageControllerManager {
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer:Size = Size(0,0)
     val pointEvent = MutableLiveData<Pair<Float, Float>>()
+    val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
 
@@ -337,6 +341,12 @@ object PdfPageControllerManager {
                                          constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SignatureBox(context).apply {
             //setBackgroundColor(Color.CYAN)
+            if (field.value.contains("data:image/png;base64,")) {
+                val bitmap: Bitmap? = decodeBase64ToBitmap(field.value)
+                if (bitmap != null) {
+                    setImage(bitmap)
+                }
+            }
         }
         add(field, pageNo, pageSize, ControllerType.signaturebox, ctrl, overlayContainer)
         ctrl.onSignatureSaved = { bitmap ->
@@ -663,6 +673,18 @@ object PdfPageControllerManager {
             }
         }
         Log.d("TAG","======================================================================================================")
+    }
+
+    fun decodeBase64ToBitmap(base64DataUri: String): Bitmap? {
+        // "data:image/png;base64," 이후 부분만 추출
+        val base64Data = base64DataUri.substringAfter("base64,", "")
+        if (base64Data.isEmpty()) return null
+
+        // Base64 → ByteArray
+        val imageBytes = Base64.decode(base64Data, Base64.DEFAULT)
+
+        // ByteArray → Bitmap
+        return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
     }
 
     data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float, val pageNo: Int)

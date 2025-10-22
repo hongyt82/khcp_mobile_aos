@@ -83,7 +83,7 @@ class PdfHostDRActivity : AppCompatActivity() {
         template = try {
             //loadAndValidateTemplate("template.json").also {
             //loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
-            loadAndValidateTemplate("template_2025-10-17_1.json").also {
+            loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
                 Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
             }
@@ -211,6 +211,7 @@ class PdfHostDRActivity : AppCompatActivity() {
     }
 
     private fun initTvDisplayInfo(){
+        binding.tvEvent.visibility = View.GONE
         PdfPageControllerManager.ppcEvent.observe(this) { ctrlLog ->
             binding.tvEvent.text = "ctrl id=${ctrlLog.ctrl.id}, value=${ctrlLog.value}"
             Log.d(TAG, "event lg : $ctrlLog")
@@ -220,6 +221,7 @@ class PdfHostDRActivity : AppCompatActivity() {
             SendQueueManager.getInstance(this).enqueue(ctrlLog)
         }
 
+        binding.tvPointer.visibility = View.GONE
         PdfPageControllerManager.pointEvent.observe(this) { point ->
             binding.tvPointer.text = "X: ${point.first.toInt()}, Y: ${point.second.toInt()}"
         }
