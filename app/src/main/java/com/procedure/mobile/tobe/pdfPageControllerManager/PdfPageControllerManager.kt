@@ -54,7 +54,7 @@ object PdfPageControllerManager {
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
 
-    fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int){
+    fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int, containerSize:Size?=null){
         overlayContainer.removeAllViews()
         remove(pageNo)
 
@@ -75,9 +75,14 @@ object PdfPageControllerManager {
         val listCtrl = pageTpl.components
         val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
-        if((sizeContainer.width == 0 || sizeContainer.height == 0) && overlayContainer.width < overlayContainer.height) {
-            sizeContainer = Size(overlayContainer.width, overlayContainer.height)
-        }
+        //if((sizeContainer.width == 0 || sizeContainer.height == 0)) {
+            sizeContainer = if(containerSize!=null && containerSize.width>0) {
+                Size(containerSize.width, containerSize.height)
+            }else{
+                Size(overlayContainer.width, overlayContainer.height)
+            }
+
+       // }
 
 
 

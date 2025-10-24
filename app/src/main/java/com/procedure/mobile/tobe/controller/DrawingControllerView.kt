@@ -1,6 +1,7 @@
 package com.procedure.mobile.tobe.controller
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -13,8 +14,12 @@ class DrawingControllerView @JvmOverloads constructor(
 
     private var currentPath = Path()
     private var currentPaint = Paint()
-    val paths = mutableListOf<Pair<Path, Paint>>()
-    val redoPaths = mutableListOf<Pair<Path, Paint>>()
+    private val pathsBase = mutableListOf<Pair<Path, Paint>>()
+    private val redoPathsBase = mutableListOf<Pair<Path, Paint>>()
+    private val paths = mutableListOf<Pair<Path, Paint>>()
+    private val redoPaths = mutableListOf<Pair<Path, Paint>>()
+    private var basePageWidth:Float = 0f  //공통 기준 크기
+    private var basePageHeight:Float = 0f //공통 기준 크기
 
     private var transformMatrix: Matrix? = null // 외부 Matrix 적용용
 
@@ -25,7 +30,12 @@ class DrawingControllerView @JvmOverloads constructor(
 
     init {
         setupPaint()
-        setLayerType(LAYER_TYPE_SOFTWARE, null)
+        setLayerType(LAYER_TYPE_HARDWARE, null)
+    }
+
+    fun setBasePageSize(width:Float, height:Float){
+        basePageWidth = width
+        basePageHeight = height
     }
 
     private fun setupPaint() {
@@ -88,15 +98,95 @@ class DrawingControllerView @JvmOverloads constructor(
     }
 
     fun setPathsAndRedoPaths(paths: List<Pair<Path, Paint>>?, redoPaths: List<Pair<Path, Paint>>?){
+        this.pathsBase.clear()
+        this.redoPathsBase.clear()
+        this.redoPaths.clear()
         this.paths.clear()
         if (paths!=null) {
-            this.paths.addAll(paths)
+            this.pathsBase.addAll(paths)
+            this.paths.addAll(paths.toView())
         }
+
         if (redoPaths!=null) {
             this.redoPaths.addAll(redoPaths)
+            this.redoPaths.addAll(redoPaths.toView())
         }
 
         if (paths != null || redoPaths != null) invalidate()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+
+        if (w > 0 && h > 0) {
+            if (pathsBase.isNotEmpty() && paths.isEmpty()) {
+                paths.addAll(pathsBase.toView())
+            }
+            if (redoPathsBase.isNotEmpty() && redoPaths.isEmpty()) {
+                redoPaths.addAll(redoPathsBase.toView())
+            }
+        }
+    }
+
+    fun getPaths():List<Pair<Path, Paint>>{
+        return paths.toModel()
+    }
+
+    fun getRedoPaths():List<Pair<Path, Paint>>{
+        return redoPaths.toModel()
+    }
+
+    private fun List<Pair<Path, Paint>>.toView():List<Pair<Path, Paint>>{
+        val currentWidth = this@DrawingControllerView.width
+        val currentHeight = this@DrawingControllerView.height
+
+        if (currentWidth == 0 || currentHeight == 0) return emptyList()
+
+        // 비율 계산
+        val scaleX = currentWidth / basePageWidth
+        val scaleY = currentHeight / basePageHeight
+        val avgScale = (scaleX + scaleY) / 2f   // 선 두께용 평균 비율
+
+        // 변환된 리스트 생성
+        return this.map { (path, paint) ->
+            val newPath = Path(path) // 원본 Path 복사
+            val matrix = Matrix().apply {
+                setScale(scaleX, scaleY)
+            }
+            newPath.transform(matrix)
+
+            // Paint 복제 및 선 두께 스케일링
+            val newPaint = Paint(paint).apply {
+                strokeWidth = paint.strokeWidth * avgScale
+            }
+
+            newPath to newPaint
+        }
+    }
+
+    private fun List<Pair<Path, Paint>>.toModel():List<Pair<Path, Paint>>{
+        val currentWidth = this@DrawingControllerView.width
+        val currentHeight = this@DrawingControllerView.height
+
+        if (currentWidth == 0 || currentHeight == 0) return emptyList()
+
+        val scaleX = basePageWidth / currentWidth
+        val scaleY = basePageHeight / currentHeight
+        val avgScale = (scaleX + scaleY) / 2f   // strokeWidth용 평균 스케일
+
+        return this.map { (path, paint) ->
+            val newPath = Path(path)
+            val matrix = Matrix().apply {
+                setScale(scaleX, scaleY)
+            }
+            newPath.transform(matrix)
+
+            val newPaint = Paint(paint).apply {
+                strokeWidth = paint.strokeWidth * avgScale
+            }
+
+            newPath to newPaint
+        }
     }
 
     /** 외부에서 Matrix 적용 */

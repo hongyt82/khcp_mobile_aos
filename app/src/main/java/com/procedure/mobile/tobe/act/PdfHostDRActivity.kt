@@ -82,8 +82,8 @@ class PdfHostDRActivity : AppCompatActivity() {
         // 바로 호출해서 결과 확인
         template = try {
             //loadAndValidateTemplate("template.json").also {
-            //loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
-            loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
+            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-09-22_overlays.json").also {
+            //loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
                 Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
             }
@@ -94,7 +94,7 @@ class PdfHostDRActivity : AppCompatActivity() {
         }
 
         val constraintsDocName = ""
-        if (constraintsDocName != null && constraintsDocName.isNotBlank()) {
+        if (constraintsDocName.isNotBlank()) {
             constraints = try {
                 loadAndValidateConstraints(constraintsDocName).also {
                     Toast.makeText(

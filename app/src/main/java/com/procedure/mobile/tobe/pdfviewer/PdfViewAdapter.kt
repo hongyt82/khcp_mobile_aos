@@ -15,6 +15,7 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.util.CommonUtils
@@ -154,6 +155,7 @@ internal class PdfViewAdapter(
             itemBinding.drawControllerView.isEnabled = enableDrawing
             itemBinding.drawControllerView.setColor(drawingColor)
             itemBinding.drawControllerView.setThickness(drawingThickness)
+            itemBinding.drawControllerView.matrix = itemBinding.pageView.matrix
 
             when {
                 doClearDraw -> { doClearDraw=false; itemBinding.drawControllerView.clearCanvas() }
@@ -170,6 +172,10 @@ internal class PdfViewAdapter(
             val paths = TemplateManager.getPaths(pageNo)
             val redoPaths = TemplateManager.getRedoPaths(pageNo)
             itemBinding.drawControllerView.setPathsAndRedoPaths(paths, redoPaths)
+            val pdfPageInfo:PageTpl? = TemplateManager.getPageTpl(pageNo)
+            pdfPageInfo?.let{
+                itemBinding.drawControllerView.setBasePageSize(pdfPageInfo.width.toFloat(), pdfPageInfo.height.toFloat())
+            }
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {

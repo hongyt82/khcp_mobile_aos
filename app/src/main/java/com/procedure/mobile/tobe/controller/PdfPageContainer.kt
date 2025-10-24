@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.util.AttributeSet
+import android.util.Size
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -11,6 +12,7 @@ import androidx.core.view.doOnLayout
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.tobe.controller.DrawingControllerView
 import com.procedure.mobile.tobe.controller.OverlayContainer
+import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 
 class PdfPageContainer @JvmOverloads constructor(
     context: Context,
@@ -77,5 +79,11 @@ class PdfPageContainer @JvmOverloads constructor(
         }
 
         invalidate()
+    }
+
+    fun setViewSize(width:Int, height:Int) {
+        val layoutParams = this.layoutParams
+        layoutParams.width = width
+        layoutParams.height = height
     }
 }

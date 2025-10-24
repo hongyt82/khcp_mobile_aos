@@ -30,7 +30,7 @@ class SignatureBox @JvmOverloads constructor(
         tvHint = findViewById(R.id.tvHint)
         this.setOnClickListener { openSignatureDialog() }
 
-        imageView.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        imageView.scaleType = ImageView.ScaleType.FIT_CENTER
 
         tvHint.viewTreeObserver.addOnGlobalLayoutListener {
             val height = tvHint.height

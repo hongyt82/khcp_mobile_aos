@@ -1,6 +1,7 @@
 package com.procedure.mobile.tobe.act
 
 import android.app.AlertDialog
+import android.content.res.Configuration
 import android.graphics.*
 import android.os.Bundle
 import android.view.GestureDetector
@@ -10,11 +11,18 @@ import androidx.appcompat.app.AppCompatActivity
 import com.procedure.mobile.databinding.ActivityPdfPageDrawingBinding
 import com.procedure.mobile.tobe.controller.DrawingToolbar
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.util.Log
+import android.util.Size
+import android.util.SizeF
 import android.view.Gravity
 import android.widget.FrameLayout
+import android.widget.FrameLayout.LayoutParams
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.IntrinsicSize
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.PageTpl
+import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 
 class PdfPageDrawingActivity : AppCompatActivity() {
@@ -25,6 +33,8 @@ class PdfPageDrawingActivity : AppCompatActivity() {
 
     private var clearedDrawing = false
     private var workedDrawing = false
+
+    private var pdfPageSize: SizeF? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,10 +51,12 @@ class PdfPageDrawingActivity : AppCompatActivity() {
             finish()
         }
 
-        initSizePdfPageContainer()
+        val containerSize = initSizePdfPageContainer()
+
+        initPageBaseSize()
 
         binding.pdfPageContainer.getOverlayContainer().isEnabled = false
-        PdfPageControllerManager.loadControlleresOnPage(this, binding.pdfPageContainer.getOverlayContainer(), currentPage)
+        PdfPageControllerManager.loadControlleresOnPage(this, binding.pdfPageContainer.getOverlayContainer(), currentPage, containerSize)
 
         binding.backGroundPageContainer.setZoomEnabled(false)
 
@@ -52,7 +64,17 @@ class PdfPageDrawingActivity : AppCompatActivity() {
         loadDrawPaths()
     }
 
-    private fun initSizePdfPageContainer() {
+    private fun initPageBaseSize() {
+        val pdfPageInfo:PageTpl? = TemplateManager.getPageTpl(currentPage + 1)
+        pdfPageInfo?.let {
+            val baseWith: Float = pdfPageInfo.width.toFloat()
+            val baseHeight: Float = pdfPageInfo.height.toFloat()
+            pdfPageSize = SizeF(baseWith, baseHeight)
+            binding.pdfPageContainer.getDrawingController().setBasePageSize(baseWith, baseHeight)
+        }
+    }
+
+    private fun initSizePdfPageContainer(): Size {
         val bitmapSize = binding.pdfPageContainer.bitmapSize
         val display = this.applicationContext?.resources?.displayMetrics
         val deviceWidth = display?.widthPixels
@@ -77,9 +99,11 @@ class PdfPageDrawingActivity : AppCompatActivity() {
             layoutParams.height = containerHeight.toInt()
             layoutParams.gravity = Gravity.CENTER
             binding.pdfPageContainer.layoutParams = layoutParams
+
+
         }
 
-
+        return Size(containerWidth.toInt(), containerHeight.toInt())
     }
 
     /** 드로잉 툴 초기화 */
@@ -156,9 +180,10 @@ class PdfPageDrawingActivity : AppCompatActivity() {
         }
     }
 
+
     private fun jsonFromDrawingPath():String {
-        val paths = binding.pdfPageContainer.getDrawingController().paths
-        val redoPaths = binding.pdfPageContainer.getDrawingController().redoPaths
+        val paths = binding.pdfPageContainer.getDrawingController().getPaths()
+        val redoPaths = binding.pdfPageContainer.getDrawingController().getRedoPaths()
         return TemplateManager.jsonStringFromPathsAndRedos(paths, redoPaths, clearedDrawing)
     }
 
@@ -180,12 +205,40 @@ class PdfPageDrawingActivity : AppCompatActivity() {
     private fun saveDrawPaths() : Boolean{
         if (!binding.pdfPageContainer.getDrawingController().doEditing) return false
 
-        val paths = binding.pdfPageContainer.getDrawingController().paths
-        val redoPaths = binding.pdfPageContainer.getDrawingController().redoPaths
+        val paths = binding.pdfPageContainer.getDrawingController().getPaths()
+        val redoPaths = binding.pdfPageContainer.getDrawingController().getRedoPaths()
 
         TemplateManager.setPagePath(currentPage+1, paths)
         TemplateManager.setPageRedoPath(currentPage+1, redoPaths)
 
         return true
+    }
+
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        recalculatePageSizes()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun recalculatePageSizes(){
+        if (pdfPageSize == null) return
+
+        val windowMetrics = windowManager.currentWindowMetrics
+        val bounds = windowMetrics.bounds
+        val width = bounds.width()
+        val height = bounds.height()
+
+        Log.d("TAG", "PdfPageDrawingActivity onConfigurationChanged width=${width}, height=${height}")
+        if (width <= height) {
+            val newWidth = width
+            val newHeight = (width.toFloat() * pdfPageSize!!.height / pdfPageSize!!.width).toInt()
+            binding.pdfPageContainer.setViewSize(newWidth, newHeight)
+        }else {
+            val newHeight = height
+            val newWidth = (height.toFloat()*pdfPageSize!!.width/pdfPageSize!!.height).toInt()
+            binding.pdfPageContainer.setViewSize(newWidth, newHeight)
+        }
     }
 }
