@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <com.procedure.mobile.tobe.controller.SignatureView
+    <com.procedure.mobile1.tobe.controller.SignatureView
         android:id="@+id/signature_view"
         android:layout_width="match_parent"
         android:layout_height="200dp"

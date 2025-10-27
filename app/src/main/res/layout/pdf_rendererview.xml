@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.procedure.mobile.tobe.pdfviewer.PinchZoomRecyclerView2
+    <com.procedure.mobile1.tobe.pdfviewer.PinchZoomRecyclerView2
         android:id="@+id/recyclerView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

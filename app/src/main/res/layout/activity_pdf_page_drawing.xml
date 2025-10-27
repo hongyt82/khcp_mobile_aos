@@ -7,7 +7,7 @@
     android:background="@color/black"
     tools:context=".tobe.act.PdfPageDrawingActivity">
 
-    <com.procedure.mobile.tobe.controller.ZoomableFrameLayout
+    <com.procedure.mobile1.tobe.controller.ZoomableFrameLayout
         android:id="@+id/backGroundPageContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -15,13 +15,13 @@
         android:background="#000000"
         android:padding="1dp">
 
-        <com.procedure.mobile.tobe.widget.PdfPageContainer
+        <com.procedure.mobile1.tobe.widget.PdfPageContainer
             android:id="@+id/pdfPageContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
-    </com.procedure.mobile.tobe.controller.ZoomableFrameLayout>
+    </com.procedure.mobile1.tobe.controller.ZoomableFrameLayout>
 
-    <com.procedure.mobile.tobe.controller.DrawingToolbar
+    <com.procedure.mobile1.tobe.controller.DrawingToolbar
         android:id="@+id/drawingToolbar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

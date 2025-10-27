@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp">
 
-        <com.procedure.mobile.tobe.pdfviewer.PdfRendererView
+        <com.procedure.mobile1.tobe.pdfviewer.PdfRendererView
             android:id="@+id/pdfview"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -26,7 +26,7 @@
                 android:visibility="gone">
             </FrameLayout>
 
-        </com.procedure.mobile.tobe.pdfviewer.PdfRendererView>
+        </com.procedure.mobile1.tobe.pdfviewer.PdfRendererView>
 
     </LinearLayout>
 

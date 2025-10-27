@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.procedure.mobile"
+        applicationId "com.procedure.mobile1"
         minSdkVersion 28
         targetSdkVersion 35
         versionCode 31

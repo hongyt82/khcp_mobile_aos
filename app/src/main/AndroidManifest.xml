@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.procedure.mobile">
+    package="com.procedure.mobile1">
 
     <uses-feature android:name="android.hardware.camera" />
     <uses-feature android:name="android.hardware.camera.autofocus" />
@@ -41,10 +41,10 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize|stateHidden">
-            <!--            <intent-filter>-->
-            <!--                <action android:name="android.intent.action.MAIN" />-->
-            <!--                <category android:name="android.intent.category.LAUNCHER" />-->
-            <!--            </intent-filter>-->
+                     <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                         <category android:name="android.intent.category.LAUNCHER" />
+                     </intent-filter>
         </activity>
 
         <activity
@@ -72,33 +72,33 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            <!-- <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter> -->
+         </activity>
 
-        <activity
-            android:name=".tobe.act.PdfHostActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" />
+         <activity
+             android:name=".tobe.act.PdfHostActivity"
+             android:configChanges="orientation|screenSize"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial"
+             android:windowSoftInputMode="adjustResize" />
 
-        <activity
-            android:name=".tobe.act.PdfHostDRActivity"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
+         <activity
+             android:name=".tobe.act.PdfHostDRActivity"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial"
+             android:windowSoftInputMode="adjustResize"
+             android:configChanges="orientation|screenSize|keyboardHidden"/>
 
-        <activity
-            android:name=".TestPDFBoxActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize">
-            <!--   <intent-filter>-->
+         <activity
+             android:name=".TestPDFBoxActivity"
+             android:configChanges="orientation|screenSize"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial"
+             android:windowSoftInputMode="adjustResize">
+             <!--   <intent-filter>-->
             <!--      <action android:name="android.intent.action.MAIN" />-->
             <!--      <category android:name="android.intent.category.LAUNCHER" />-->
             <!--   </intent-filter>-->
@@ -134,7 +134,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.procedure.mobile.fileprovider"
+            android:authorities="com.procedure.mobile1.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
