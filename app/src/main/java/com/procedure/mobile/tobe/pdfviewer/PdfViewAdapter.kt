@@ -53,7 +53,8 @@ internal class PdfViewAdapter(
     fun redoDrawing() { doRedoDraw = true; notifyDataSetChanged() }
     fun reDrawing() { notifyDataSetChanged() }
 
-    override fun getItemCount(): Int = renderer.getPageCount()
+    //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
+    override fun getItemCount(): Int = TemplateManager.getPageCount() //템플릿 json 페이지로 페이지 설정
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -81,7 +82,6 @@ internal class PdfViewAdapter(
 
         fun bind(position: Int) {
             cancelJobs()
-            currentBoundPage = position
             hasRealBitmap = false
             scope = MainScope()
 
@@ -89,7 +89,12 @@ internal class PdfViewAdapter(
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
 
-            loadPage(position)
+            TemplateManager.getPageTpl(position+1)?.let {
+                currentBoundPage = it.pdfPageNo-1
+                loadPage(it.pdfPageNo-1)
+                loadControllersOnPage(itemBinding.overlayContainer, position)
+            }
+
             initDrawingController()
         }
 
@@ -117,7 +122,7 @@ internal class PdfViewAdapter(
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
+                            //loadControllersOnPage(itemBinding.overlayContainer, position)
                         } else {
                             renderAndApplyBitmap(position, actualWidth, height)
                         }
@@ -195,7 +200,7 @@ internal class PdfViewAdapter(
                             direction = parentView.getScrollDirection()
                         )
 
-                        loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
+                        //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
                     } else {
                         CommonUtils.Companion.BitmapPool.recycleBitmap(bitmap)
                         retryRenderOnce(page, width, height)
@@ -213,7 +218,7 @@ internal class PdfViewAdapter(
                         hasRealBitmap = true
                         applyFadeInAnimation(itemBinding.pageView)
                         itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                        loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
+                        //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
                     } else {
                         CommonUtils.Companion.BitmapPool.recycleBitmap(retryBitmap)
                     }
@@ -238,7 +243,7 @@ internal class PdfViewAdapter(
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
+                            //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
                         } else {
                             attempt++
                             if (attempt < retries) fallbackHandler.postDelayed(task, delayMs)

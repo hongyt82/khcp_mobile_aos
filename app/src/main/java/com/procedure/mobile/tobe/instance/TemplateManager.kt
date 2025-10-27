@@ -210,4 +210,11 @@ object TemplateManager {
         )
         return Gson().toJson(pathsAndRedos)
     }
+
+    fun getPageCount():Int{
+        cached?.let {
+            return cached!!.pages.size
+        }
+        return 0
+    }
 }

@@ -35,6 +35,7 @@ import com.procedure.mobile.tobe.controller.SatisfactionBox
 import com.procedure.mobile.tobe.controller.SignatureBox
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.Attachment
 import com.procedure.mobile.tobe.instance.model.ConstraintInfo
 import com.procedure.mobile.tobe.instance.model.ConstraintsInComponent
 import com.procedure.mobile.tobe.instance.model.Field
@@ -103,6 +104,13 @@ object PdfPageControllerManager {
             }
         }
 
+        pageTpl.attachments?.let {
+            for(attachment in it) {
+                when (attachment.type) {
+                    "text" -> addTextboxOnOverlay(context, attachment, pageNo, pagesize,overlayContainer)
+                }
+            }
+        }
     }
 
     fun updateControls(overlayContainer: FrameLayout, matrix: Matrix) {
@@ -168,7 +176,41 @@ object PdfPageControllerManager {
         }
     }
 
+    private fun addTextboxOnOverlay(context: Context,
+                                    attachment: Attachment,
+                                    pageNo: Int,
+                                    pageSize:SizePt,
+                                    overlayContainer: FrameLayout){
+        val ctrl = TextView(context).apply {
+            //setBackgroundColor(Color.GREEN)
+            setBackgroundResource(R.drawable.border_textview)
+            gravity = Gravity.CENTER
+            text = attachment.text
 
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            tag = ControlInfo("${pageNo}0000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+        }
+
+        overlayContainer.addView(ctrl)
+
+    }
 
     private fun addTextboxOnOverlay(context: Context,
                                     field: Field,

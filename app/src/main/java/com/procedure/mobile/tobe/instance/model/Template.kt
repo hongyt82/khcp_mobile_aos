@@ -19,7 +19,7 @@ data class Template(
     val creationDate: String,
     val user : String,
     val department: String,
-    val pdfInfo:PdfInfo,
+    val pdfInfo:PdfInfo?,
     val pages: List<PageTpl>,          // 최소 3장 이상
 )
 
@@ -43,7 +43,9 @@ data class PageTpl(
     val isChange: String,
     val components: List<Field>,
     var paths: MutableList<PathData>? = null,
-    var redoPaths: MutableList<PathData>? = null
+    var redoPaths: MutableList<PathData>? = null,
+    var pdfPageNo:Int,
+    var attachments: MutableList<Attachment>? = null
 )
 
 /**
@@ -125,4 +127,14 @@ data class PathsAndRedos(
     var cleared: Boolean,
     var paths: MutableList<PathData>,
     var redoPaths: MutableList<PathData>
+)
+
+data class Attachment(
+    var type:String,
+    var url:String?,
+    var text:String?,
+    var x:Float,
+    var y:Float,
+    var width:Float,
+    var height:Float
 )

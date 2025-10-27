@@ -91,7 +91,8 @@ class PdfRendererView @JvmOverloads constructor(
 
     val totalPageCount: Int
         get() {
-            return pdfRendererCore.getPageCount()
+            //return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
+            return TemplateManager.getPageCount()
         }
 
     /**
