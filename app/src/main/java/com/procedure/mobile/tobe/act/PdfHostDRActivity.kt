@@ -82,7 +82,7 @@ class PdfHostDRActivity : AppCompatActivity() {
         // 바로 호출해서 결과 확인
         template = try {
             //loadAndValidateTemplate("template.json").also {
-            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-10-27_overlays.json").also {
+            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-10-27_overlays_1.json").also {
             //loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
                 Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
