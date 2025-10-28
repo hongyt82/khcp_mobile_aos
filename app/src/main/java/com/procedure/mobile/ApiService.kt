@@ -11,8 +11,6 @@ import android.widget.ArrayAdapter
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
-import com.procedure.mobile.event.PeriodListItemListener
-import com.procedure.mobile.model.DocItemData
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -532,394 +530,394 @@ data class FormNoteItem(
     val PDF_FNAME1: String
 )
 
-class DocListItemAdapter(context: Context, private val items: List<DocItem>) :
-    ArrayAdapter<DocItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_procedure, parent, false)
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        view.setBackgroundColor(defaultColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(defaultColor)
-        view.background = drawable
-
-        val item = items[position]
-
-        if (UserInfo.USER_ID == item.REGPR_ID) {
-            view.setBackgroundResource(R.drawable.border_item_my)
-        }
-
-        val titleTextView = view.findViewById<TextView>(R.id.title)
-        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
-        val periodTextView = view.findViewById<TextView>(R.id.period)
-        val nameTextView = view.findViewById<TextView>(R.id.name)
-        val statusTextView = view.findViewById<TextView>(R.id.status)
-        val dateTextView = view.findViewById<TextView>(R.id.date)
-
-        // PRSTS_CFY_NM 이 "수행"이면 글자색을 빨간색으로
-        if (item.PRSTS_CFY_NM == "수행") {
-            statusTextView.setTextColor(Color.RED)
-        }
-
-        titleTextView.text = item.TITL_NM
-        subTitleTextView.text = "${item.PRCDOC_NO}, ${item.PRCDOC_NM}"
-        periodTextView.text = item.CHCK_DT
-        nameTextView.text = item.CHKPR_FNM
-        statusTextView.text = item.PRSTS_CFY_NM
-        dateTextView.text = item.FM_RG_DT
-
-        return view
-    }
-}
-
-class CheckFormTypeListItemAdapter(
-    context: Context,
-    private val items: List<CheckFormTypeItem>,
-    private val sharedPreferences: SharedPreferences
-) :
-    ArrayAdapter<CheckFormTypeItem>(context, 0, items) {
-
-    private fun decodeHtml(encodedString: String): String {
-        return StringEscapeUtils.unescapeHtml4(encodedString)
-    }
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_checkformtype, parent, false)
-
-        val item = items[position]
-
-        val titleTextView = view.findViewById<TextView>(R.id.title)
-        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
-        val revTextView = view.findViewById<TextView>(R.id.rev)
-
-        titleTextView.text = decodeHtml(item.ATCT_NM)
-        subTitleTextView.text = decodeHtml("${item.PRCDOC_NO}, ${item.PRCDOC_NM}")
-        revTextView.text = "개정번호 : " + decodeHtml(item.PRCDOC_RVSN_NO)
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        val storedColor = sharedPreferences.getInt(item.PRCDOC_NO, defaultColor)
-        view.setBackgroundColor(storedColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(storedColor)
-        view.background = drawable
-
-        if (isColorDark(storedColor)) {
-            titleTextView.setTextColor(Color.WHITE)
-            subTitleTextView.setTextColor(Color.WHITE)
-            revTextView.setTextColor(Color.WHITE)
-        } else {
-            titleTextView.setTextColor(Color.BLACK)
-            subTitleTextView.setTextColor(Color.BLACK)
-            revTextView.setTextColor(Color.BLACK)
-        }
-        return view
-    }
-
-    private fun isColorDark(color: Int): Boolean {
-        val darkness =
-            1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255
-        return darkness >= 0.5
-    }
-}
-
-class PeriodListItemAdapter(
-    context: Context,
-    private val items: List<DocItem>,
-    private val listener: PeriodListItemListener,
-    private val primaryExternalStorage: File,
-    private val testTitle: String = "시험수행"
-) :
-    ArrayAdapter<DocItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_period, parent, false)
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        view.setBackgroundColor(defaultColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(defaultColor)
-        view.background = drawable
-
-        val item = items[position]
-
-        if (UserInfo.USER_ID == item.REGPR_ID || UserInfo.USER_ID == item.CHKPR_ID || UserInfo.USER_ID == item.CNMR_ID || UserInfo.USER_ID == item.ATWT_ID) {
-            view.setBackgroundResource(R.drawable.border_item_my)
-        }
-
-        val titleTextView = view.findViewById<TextView>(R.id.title)
-        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
-        val periodTextView = view.findViewById<TextView>(R.id.period)
-        val nameTextView = view.findViewById<TextView>(R.id.name)
-        val statusTextView = view.findViewById<TextView>(R.id.status)
-        val dateTextView = view.findViewById<TextView>(R.id.date)
-        val buttonPjbView = view.findViewById<MaterialButton>(R.id.button_pjb)
-        val buttonTestView = view.findViewById<MaterialButton>(R.id.button_test)
-
-        titleTextView.text = item.TITL_NM
-        subTitleTextView.text = "${item.PRCDOC_NO}, ${item.PRCDOC_NM}"
-        periodTextView.text = item.CHCK_DT
-        nameTextView.text = item.CHKPR_FNM
-        statusTextView.text = item.PRSTS_CFY_NM
-        dateTextView.text = item.FM_RG_DT
-
-        buttonTestView.text = testTitle
-
-        buttonPjbView.setOnClickListener {
-            //여기
-            var fileNames = listOfNotNull(
-                item.JOB_FNAME1
-            )
-
-            fileNames = fileNames.filter { it.isNotEmpty() }
-            fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
-            fileNames = fileNames.map { baseUrl + "upload/" + it }
-
-            downloadFiles2(
-                fileNames,
-                fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
-                (context as? MasterActivity)
-            ) {
-
-                listener.onPJBButtonClick(
-                    items[position],
-
-                    DocItemData(
-                        items[position].TST_UNQ_KY_VAL,
-                        items[position].UNQ_KY_VAL,
-                        "[PJB] " + items[position].TITL_NM,
-                        fileNames.map { it.substringAfterLast("/") },
-                        1,
-                        ""
-                    ),
-                )
-            }
-        }
-
-        if (item.PRSTS_CFY == "A") {
-            buttonTestView.visibility = View.INVISIBLE
-        } else {
-            buttonTestView.visibility = View.VISIBLE
-        }
-
-        buttonTestView.setOnClickListener {
-            var isFirst = true
-
-            if (!items[position].OZD_FNAME1.isEmpty()) {
-                isFirst = false
-
-                var fileNames = listOfNotNull(
-                    item.OZD_FNAME1
-                )
-
-                fileNames = fileNames.filter { it.isNotEmpty() }
-                fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
-                fileNames = fileNames.map { baseUrl + "upload/" + it }
-
-                var originFileNames = listOfNotNull(
-                    items[position].FNAME1,
-                    items[position].FNAME2,
-                    items[position].FNAME3,
-                    items[position].FNAME4,
-                    items[position].FNAME5
-                )
-
-                fileNames = fileNames.filter { it.isNotEmpty() }
-
-                downloadFiles2(
-                    fileNames,
-                    fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
-                    (context as? MasterActivity)
-                ) {
-
-                    listener.onTestButtonClick(
-                        items[position],
-                        DocItemData(
-                            items[position].TST_UNQ_KY_VAL,
-                            items[position].UNQ_KY_VAL,
-                            items[position].TITL_NM,
-                            fileNames.map { it.substringAfterLast("/") },
-                            originFileNames.size,
-                            "",
-                            isFirst
-                        ),
-                    )
-                }
-            } else {
-                var fileNames = listOfNotNull(
-                    items[position].FNAME1,
-                    items[position].FNAME2,
-                    items[position].FNAME3,
-                    items[position].FNAME4,
-                    items[position].FNAME5
-                )
-
-                fileNames = fileNames.filter { it.isNotEmpty() }
-                fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
-                fileNames = fileNames.map { baseUrl + "ozd/" + it }
-
-                val externalStorageVolumes =
-                    context.getExternalFilesDirs(null)
-                val primaryExternalStorage = externalStorageVolumes[0]
-
-                downloadFiles2(
-                    fileNames,
-                    fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
-                    (context as? MasterActivity)
-                ) {
-
-                    listener.onTestButtonClick(
-                        items[position], DocItemData(
-                            items[position].TST_UNQ_KY_VAL,
-                            items[position].UNQ_KY_VAL,
-                            items[position].PRCDOC_NM,
-                            fileNames.map { it.substringAfterLast("/") },
-                            fileNames.size,
-                            "",
-                            isFirst
-                        )
-                    )
-                }
-            }
-
-
-        }
-
-        return view
-    }
-}
-
-class OutcomeListItemAdapter(context: Context, private val items: List<OutcomeItem>) :
-    ArrayAdapter<OutcomeItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val item = items[position]
-
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_outcome, parent, false)
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        view.setBackgroundColor(defaultColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(defaultColor)
-        view.background = drawable
-
-        val title = view.findViewById<TextView>(R.id.title)
-        val unqId = view.findViewById<TextView>(R.id.unq_id)
-        val summary = view.findViewById<TextView>(R.id.summary)
-
-        summary.text = ""
-
-        if (item.REGPR_ID.isNotEmpty()) {
-            view.setBackgroundResource(R.drawable.border_item_my)
-            summary.text = "[" + item.CHCK_YN + "] " + item.RMK_NM
-        }
-
-        title.text = item.TH1_ITM_NM
-        unqId.text = item.UNQ_ID
-
-        return view
-    }
-}
-
-class WordsListItemAdapter(context: Context, private val items: List<WordsItem>, private var inputWords: String) :
-    ArrayAdapter<WordsItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val item = items[position]
-
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_words, parent, false)
-
-        val title = view.findViewById<TextView>(R.id.title)
-        title.text = item.WRGD_CTT
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        view.setBackgroundColor(defaultColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(defaultColor)
-        view.background = drawable
-
-        if (inputWords.isNotEmpty() && inputWords.contains(item.WRGD_CTT.trim())) {
-            view.setBackgroundResource(R.drawable.border_item_my)
-        }
-
-        return view
-    }
-
-    fun changeBackground(inputWords: String) {
-        this.inputWords = inputWords
-        notifyDataSetChanged()
-    }
-}
-
-class FormListItemAdapter(context: Context, private val items: List<FormItem>) :
-    ArrayAdapter<FormItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_new_note, parent, false)
-
-        val item = items[position]
-        val titleTextView = view.findViewById<TextView>(R.id.title)
-        val nameTextView = view.findViewById<TextView>(R.id.name)
-        val dateTextView = view.findViewById<TextView>(R.id.date)
-
-        titleTextView.text = item.FRM_NM
-        nameTextView.text = item.REGPR_NM
-        dateTextView.text = item.FM_RG_DT
-
-        return view
-    }
-}
-
-class FormNoteListItemAdapter(context: Context, private val items: List<FormNoteItem>) :
-    ArrayAdapter<FormNoteItem>(context, 0, items) {
-
-    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_note, parent, false)
-
-        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
-        view.setBackgroundColor(defaultColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
-        drawable.setColor(defaultColor)
-        view.background = drawable
-
-        val item = items[position]
-
-        if (UserInfo.USER_ID == item.REGPR_ID) {
-            view.setBackgroundResource(R.drawable.border_item_my)
-        }
-
-        val titleTextView = view.findViewById<TextView>(R.id.title)
-        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
-        val nameTextView = view.findViewById<TextView>(R.id.name)
-        val dateTextView = view.findViewById<TextView>(R.id.date)
-
-        titleTextView.text = item.TITL_NM
-        subTitleTextView.text = item.FRM_NM
-        nameTextView.text = item.REGPR_NM
-        dateTextView.text = item.FM_RG_DT
-
-        return view
-    }
-}
+//class DocListItemAdapter(context: Context, private val items: List<DocItem>) :
+//    ArrayAdapter<DocItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_procedure, parent, false)
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        view.setBackgroundColor(defaultColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(defaultColor)
+//        view.background = drawable
+//
+//        val item = items[position]
+//
+//        if (UserInfo.USER_ID == item.REGPR_ID) {
+//            view.setBackgroundResource(R.drawable.border_item_my)
+//        }
+//
+//        val titleTextView = view.findViewById<TextView>(R.id.title)
+//        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
+//        val periodTextView = view.findViewById<TextView>(R.id.period)
+//        val nameTextView = view.findViewById<TextView>(R.id.name)
+//        val statusTextView = view.findViewById<TextView>(R.id.status)
+//        val dateTextView = view.findViewById<TextView>(R.id.date)
+//
+//        // PRSTS_CFY_NM 이 "수행"이면 글자색을 빨간색으로
+//        if (item.PRSTS_CFY_NM == "수행") {
+//            statusTextView.setTextColor(Color.RED)
+//        }
+//
+//        titleTextView.text = item.TITL_NM
+//        subTitleTextView.text = "${item.PRCDOC_NO}, ${item.PRCDOC_NM}"
+//        periodTextView.text = item.CHCK_DT
+//        nameTextView.text = item.CHKPR_FNM
+//        statusTextView.text = item.PRSTS_CFY_NM
+//        dateTextView.text = item.FM_RG_DT
+//
+//        return view
+//    }
+//}
+//
+//class CheckFormTypeListItemAdapter(
+//    context: Context,
+//    private val items: List<CheckFormTypeItem>,
+//    private val sharedPreferences: SharedPreferences
+//) :
+//    ArrayAdapter<CheckFormTypeItem>(context, 0, items) {
+//
+//    private fun decodeHtml(encodedString: String): String {
+//        return StringEscapeUtils.unescapeHtml4(encodedString)
+//    }
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_checkformtype, parent, false)
+//
+//        val item = items[position]
+//
+//        val titleTextView = view.findViewById<TextView>(R.id.title)
+//        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
+//        val revTextView = view.findViewById<TextView>(R.id.rev)
+//
+//        titleTextView.text = decodeHtml(item.ATCT_NM)
+//        subTitleTextView.text = decodeHtml("${item.PRCDOC_NO}, ${item.PRCDOC_NM}")
+//        revTextView.text = "개정번호 : " + decodeHtml(item.PRCDOC_RVSN_NO)
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        val storedColor = sharedPreferences.getInt(item.PRCDOC_NO, defaultColor)
+//        view.setBackgroundColor(storedColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(storedColor)
+//        view.background = drawable
+//
+//        if (isColorDark(storedColor)) {
+//            titleTextView.setTextColor(Color.WHITE)
+//            subTitleTextView.setTextColor(Color.WHITE)
+//            revTextView.setTextColor(Color.WHITE)
+//        } else {
+//            titleTextView.setTextColor(Color.BLACK)
+//            subTitleTextView.setTextColor(Color.BLACK)
+//            revTextView.setTextColor(Color.BLACK)
+//        }
+//        return view
+//    }
+//
+//    private fun isColorDark(color: Int): Boolean {
+//        val darkness =
+//            1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255
+//        return darkness >= 0.5
+//    }
+//}
+//
+//class PeriodListItemAdapter(
+//    context: Context,
+//    private val items: List<DocItem>,
+//    private val listener: PeriodListItemListener,
+//    private val primaryExternalStorage: File,
+//    private val testTitle: String = "시험수행"
+//) :
+//    ArrayAdapter<DocItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_period, parent, false)
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        view.setBackgroundColor(defaultColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(defaultColor)
+//        view.background = drawable
+//
+//        val item = items[position]
+//
+//        if (UserInfo.USER_ID == item.REGPR_ID || UserInfo.USER_ID == item.CHKPR_ID || UserInfo.USER_ID == item.CNMR_ID || UserInfo.USER_ID == item.ATWT_ID) {
+//            view.setBackgroundResource(R.drawable.border_item_my)
+//        }
+//
+//        val titleTextView = view.findViewById<TextView>(R.id.title)
+//        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
+//        val periodTextView = view.findViewById<TextView>(R.id.period)
+//        val nameTextView = view.findViewById<TextView>(R.id.name)
+//        val statusTextView = view.findViewById<TextView>(R.id.status)
+//        val dateTextView = view.findViewById<TextView>(R.id.date)
+//        val buttonPjbView = view.findViewById<MaterialButton>(R.id.button_pjb)
+//        val buttonTestView = view.findViewById<MaterialButton>(R.id.button_test)
+//
+//        titleTextView.text = item.TITL_NM
+//        subTitleTextView.text = "${item.PRCDOC_NO}, ${item.PRCDOC_NM}"
+//        periodTextView.text = item.CHCK_DT
+//        nameTextView.text = item.CHKPR_FNM
+//        statusTextView.text = item.PRSTS_CFY_NM
+//        dateTextView.text = item.FM_RG_DT
+//
+//        buttonTestView.text = testTitle
+//
+//        buttonPjbView.setOnClickListener {
+//            //여기
+//            var fileNames = listOfNotNull(
+//                item.JOB_FNAME1
+//            )
+//
+//            fileNames = fileNames.filter { it.isNotEmpty() }
+//            fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
+//            fileNames = fileNames.map { baseUrl + "upload/" + it }
+//
+//            downloadFiles2(
+//                fileNames,
+//                fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
+//                (context as? MasterActivity)
+//            ) {
+//
+//                listener.onPJBButtonClick(
+//                    items[position],
+//
+//                    DocItemData(
+//                        items[position].TST_UNQ_KY_VAL,
+//                        items[position].UNQ_KY_VAL,
+//                        "[PJB] " + items[position].TITL_NM,
+//                        fileNames.map { it.substringAfterLast("/") },
+//                        1,
+//                        ""
+//                    ),
+//                )
+//            }
+//        }
+//
+//        if (item.PRSTS_CFY == "A") {
+//            buttonTestView.visibility = View.INVISIBLE
+//        } else {
+//            buttonTestView.visibility = View.VISIBLE
+//        }
+//
+//        buttonTestView.setOnClickListener {
+//            var isFirst = true
+//
+//            if (!items[position].OZD_FNAME1.isEmpty()) {
+//                isFirst = false
+//
+//                var fileNames = listOfNotNull(
+//                    item.OZD_FNAME1
+//                )
+//
+//                fileNames = fileNames.filter { it.isNotEmpty() }
+//                fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
+//                fileNames = fileNames.map { baseUrl + "upload/" + it }
+//
+//                var originFileNames = listOfNotNull(
+//                    items[position].FNAME1,
+//                    items[position].FNAME2,
+//                    items[position].FNAME3,
+//                    items[position].FNAME4,
+//                    items[position].FNAME5
+//                )
+//
+//                fileNames = fileNames.filter { it.isNotEmpty() }
+//
+//                downloadFiles2(
+//                    fileNames,
+//                    fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
+//                    (context as? MasterActivity)
+//                ) {
+//
+//                    listener.onTestButtonClick(
+//                        items[position],
+//                        DocItemData(
+//                            items[position].TST_UNQ_KY_VAL,
+//                            items[position].UNQ_KY_VAL,
+//                            items[position].TITL_NM,
+//                            fileNames.map { it.substringAfterLast("/") },
+//                            originFileNames.size,
+//                            "",
+//                            isFirst
+//                        ),
+//                    )
+//                }
+//            } else {
+//                var fileNames = listOfNotNull(
+//                    items[position].FNAME1,
+//                    items[position].FNAME2,
+//                    items[position].FNAME3,
+//                    items[position].FNAME4,
+//                    items[position].FNAME5
+//                )
+//
+//                fileNames = fileNames.filter { it.isNotEmpty() }
+//                fileNames = fileNames.map { it.replace(".ozr", ".ozd") }
+//                fileNames = fileNames.map { baseUrl + "ozd/" + it }
+//
+//                val externalStorageVolumes =
+//                    context.getExternalFilesDirs(null)
+//                val primaryExternalStorage = externalStorageVolumes[0]
+//
+//                downloadFiles2(
+//                    fileNames,
+//                    fileNames.map { "$primaryExternalStorage/${it.substringAfterLast("/")}" },
+//                    (context as? MasterActivity)
+//                ) {
+//
+//                    listener.onTestButtonClick(
+//                        items[position], DocItemData(
+//                            items[position].TST_UNQ_KY_VAL,
+//                            items[position].UNQ_KY_VAL,
+//                            items[position].PRCDOC_NM,
+//                            fileNames.map { it.substringAfterLast("/") },
+//                            fileNames.size,
+//                            "",
+//                            isFirst
+//                        )
+//                    )
+//                }
+//            }
+//
+//
+//        }
+//
+//        return view
+//    }
+//}
+//
+//class OutcomeListItemAdapter(context: Context, private val items: List<OutcomeItem>) :
+//    ArrayAdapter<OutcomeItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val item = items[position]
+//
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_outcome, parent, false)
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        view.setBackgroundColor(defaultColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(defaultColor)
+//        view.background = drawable
+//
+//        val title = view.findViewById<TextView>(R.id.title)
+//        val unqId = view.findViewById<TextView>(R.id.unq_id)
+//        val summary = view.findViewById<TextView>(R.id.summary)
+//
+//        summary.text = ""
+//
+//        if (item.REGPR_ID.isNotEmpty()) {
+//            view.setBackgroundResource(R.drawable.border_item_my)
+//            summary.text = "[" + item.CHCK_YN + "] " + item.RMK_NM
+//        }
+//
+//        title.text = item.TH1_ITM_NM
+//        unqId.text = item.UNQ_ID
+//
+//        return view
+//    }
+//}
+//
+//class WordsListItemAdapter(context: Context, private val items: List<WordsItem>, private var inputWords: String) :
+//    ArrayAdapter<WordsItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val item = items[position]
+//
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_words, parent, false)
+//
+//        val title = view.findViewById<TextView>(R.id.title)
+//        title.text = item.WRGD_CTT
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        view.setBackgroundColor(defaultColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(defaultColor)
+//        view.background = drawable
+//
+//        if (inputWords.isNotEmpty() && inputWords.contains(item.WRGD_CTT.trim())) {
+//            view.setBackgroundResource(R.drawable.border_item_my)
+//        }
+//
+//        return view
+//    }
+//
+//    fun changeBackground(inputWords: String) {
+//        this.inputWords = inputWords
+//        notifyDataSetChanged()
+//    }
+//}
+//
+//class FormListItemAdapter(context: Context, private val items: List<FormItem>) :
+//    ArrayAdapter<FormItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_new_note, parent, false)
+//
+//        val item = items[position]
+//        val titleTextView = view.findViewById<TextView>(R.id.title)
+//        val nameTextView = view.findViewById<TextView>(R.id.name)
+//        val dateTextView = view.findViewById<TextView>(R.id.date)
+//
+//        titleTextView.text = item.FRM_NM
+//        nameTextView.text = item.REGPR_NM
+//        dateTextView.text = item.FM_RG_DT
+//
+//        return view
+//    }
+//}
+//
+//class FormNoteListItemAdapter(context: Context, private val items: List<FormNoteItem>) :
+//    ArrayAdapter<FormNoteItem>(context, 0, items) {
+//
+//    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+//        val view = convertView ?: LayoutInflater.from(context)
+//            .inflate(R.layout.list_item_note, parent, false)
+//
+//        val defaultColor = ContextCompat.getColor(context, R.color.item_background)
+//        view.setBackgroundColor(defaultColor)
+//
+//        val drawable =
+//            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+//        drawable.setColor(defaultColor)
+//        view.background = drawable
+//
+//        val item = items[position]
+//
+//        if (UserInfo.USER_ID == item.REGPR_ID) {
+//            view.setBackgroundResource(R.drawable.border_item_my)
+//        }
+//
+//        val titleTextView = view.findViewById<TextView>(R.id.title)
+//        val subTitleTextView = view.findViewById<TextView>(R.id.sub_title)
+//        val nameTextView = view.findViewById<TextView>(R.id.name)
+//        val dateTextView = view.findViewById<TextView>(R.id.date)
+//
+//        titleTextView.text = item.TITL_NM
+//        subTitleTextView.text = item.FRM_NM
+//        nameTextView.text = item.REGPR_NM
+//        dateTextView.text = item.FM_RG_DT
+//
+//        return view
+//    }
+//}
 
 fun parsePjbData(jsonData: String): EtcJobFormDetail {
     val jsonObject = JSONObject(jsonData)

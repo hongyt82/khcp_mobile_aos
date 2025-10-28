@@ -12,7 +12,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.NumberPicker
 import com.google.android.material.button.MaterialButton
-import com.procedure.mobile.dialog.ListFormNoteNewActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -420,57 +419,57 @@ private suspend fun downloadFile(
     }
 }
 
-fun downloadFiles2(
-    fileUrls: List<String>,
-    outputFilePaths: List<String>,
-    activity: Activity? = null,
-    onDownloadComplete: () -> Unit
-) {
-    CoroutineScope(Dispatchers.IO).launch {
-        withContext(Dispatchers.Main) {
-            if (activity is MasterActivity) {
-                activity.showLoading()
-            } else if (activity is ListFormNoteNewActivity) {
-                activity.showLoading()
-            }
-        }
-
-        try {
-            // async로 비동기 다운로드 작업을 처리
-            fileUrls.forEachIndexed { index, fileUrl ->
-                // 하나라도 실패하면 전체 다운로드 중단
-                downloadFile(fileUrl, outputFilePaths[index])
-            }
-
-            // 모든 다운로드가 완료된 경우
-            withContext(Dispatchers.Main) {
-                if (activity is MasterActivity) {
-                    activity.hideLoading()
-                } else if (activity is ListFormNoteNewActivity) {
-                    activity.hideLoading()
-                }
-
-                onDownloadComplete() // 다운로드 완료 후 콜백 호출
-            }
-        } catch (e: Exception) {
-            withContext(Dispatchers.Main) {
-                if (activity is MasterActivity) {
-                    activity.hideLoading()
-                } else if (activity is ListFormNoteNewActivity) {
-                    activity.hideLoading()
-                }
-
-                if (activity != null) {
-                    showMessageDialog(
-                        activity,
-                        "오류",
-                        "파일을 다운로드하는데 실패했습니다."
-                    )
-                }
-            }
-        }
-    }
-}
+//fun downloadFiles2(
+//    fileUrls: List<String>,
+//    outputFilePaths: List<String>,
+//    activity: Activity? = null,
+//    onDownloadComplete: () -> Unit
+//) {
+//    CoroutineScope(Dispatchers.IO).launch {
+//        withContext(Dispatchers.Main) {
+//            if (activity is MasterActivity) {
+//                activity.showLoading()
+//            } else if (activity is ListFormNoteNewActivity) {
+//                activity.showLoading()
+//            }
+//        }
+//
+//        try {
+//            // async로 비동기 다운로드 작업을 처리
+//            fileUrls.forEachIndexed { index, fileUrl ->
+//                // 하나라도 실패하면 전체 다운로드 중단
+//                downloadFile(fileUrl, outputFilePaths[index])
+//            }
+//
+//            // 모든 다운로드가 완료된 경우
+//            withContext(Dispatchers.Main) {
+//                if (activity is MasterActivity) {
+//                    activity.hideLoading()
+//                } else if (activity is ListFormNoteNewActivity) {
+//                    activity.hideLoading()
+//                }
+//
+//                onDownloadComplete() // 다운로드 완료 후 콜백 호출
+//            }
+//        } catch (e: Exception) {
+//            withContext(Dispatchers.Main) {
+//                if (activity is MasterActivity) {
+//                    activity.hideLoading()
+//                } else if (activity is ListFormNoteNewActivity) {
+//                    activity.hideLoading()
+//                }
+//
+//                if (activity != null) {
+//                    showMessageDialog(
+//                        activity,
+//                        "오류",
+//                        "파일을 다운로드하는데 실패했습니다."
+//                    )
+//                }
+//            }
+//        }
+//    }
+//}
 
 var wsUrl = "10.53.0.21:8300"
 
