@@ -91,7 +91,9 @@ internal class PdfViewAdapter(
 
             TemplateManager.getPageTpl(position+1)?.let {
                 currentBoundPage = it.pdfPageNo-1
-                loadPage(it.pdfPageNo-1)
+                if (it.pdfPageNo > 0) {
+                    loadPage(it.pdfPageNo - 1)
+                }
                 loadControllersOnPage(itemBinding.overlayContainer, position)
             }
 
