@@ -98,28 +98,28 @@ class LogInActivity : AppCompatActivity() {
 
             val service = createLogInRetrofitService()
 
-            val intent = Intent(this, MasterActivity::class.java)
-
-            lifecycleScope.launch {
-                try {
-                    val xmlData = service.getLogIn(sabunText)
-
-                    parseJsonUser(xmlData)
-
-                    if (UserInfo.USER_ID.isNullOrEmpty()) {
-                        Toast.makeText(applicationContext, "등록되지 않은 사용자 입니다.", Toast.LENGTH_SHORT)
-                            .show()
-                        return@launch
-                    }
-
-                    saveAccount(this@LogInActivity, sabunText)
-
-                    startActivity(intent)
-                    finish()
-                } catch (e: Exception) {
-                    showMessageDialog(this@LogInActivity, "로그인","네트워크 확인이 필요합니다.")
-                }
-            }
+//            val intent = Intent(this, MasterActivity::class.java)
+//
+//            lifecycleScope.launch {
+//                try {
+//                    val xmlData = service.getLogIn(sabunText)
+//
+//                    parseJsonUser(xmlData)
+//
+//                    if (UserInfo.USER_ID.isNullOrEmpty()) {
+//                        Toast.makeText(applicationContext, "등록되지 않은 사용자 입니다.", Toast.LENGTH_SHORT)
+//                            .show()
+//                        return@launch
+//                    }
+//
+//                    saveAccount(this@LogInActivity, sabunText)
+//
+//                    startActivity(intent)
+//                    finish()
+//                } catch (e: Exception) {
+//                    showMessageDialog(this@LogInActivity, "로그인","네트워크 확인이 필요합니다.")
+//                }
+//            }
         }
 
         val recentLoginButton = findViewById<ImageButton>(R.id.recent_login_button)
@@ -138,9 +138,9 @@ class LogInActivity : AppCompatActivity() {
             UserInfo.USER_ID = "12290490"
             UserInfo.USER_NAME = "홍길동"
             UserInfo.DEPT_NM = "비연결상태 팀"
-            val intent = Intent(this, MasterActivity::class.java)
-            startActivity(intent)
-            finish()
+            //val intent = Intent(this, MasterActivity::class.java)
+            //startActivity(intent)
+            //finish()
         }
 
         val sabun2 = findViewById<TextView>(R.id.sabun2)

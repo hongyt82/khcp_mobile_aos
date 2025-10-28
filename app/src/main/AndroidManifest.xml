@@ -48,25 +48,6 @@
         </activity>
 
         <activity
-            android:name=".MasterActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize"></activity>
-
-        <activity
-            android:name=".TestOnlyPDFViewerActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize">
-            <!--              <intent-filter>-->
-            <!--                 <action android:name="android.intent.action.MAIN" />-->
-            <!--                 <category android:name="android.intent.category.LAUNCHER" />-->
-            <!--              </intent-filter>-->
-        </activity>
-
-        <activity
             android:name=".TestPDFEntryActivity"
             android:screenOrientation="portrait"
             android:exported="true"
@@ -79,53 +60,18 @@
         </activity>
 
         <activity
-            android:name=".tobe.act.PdfHostActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
             android:name=".tobe.act.PdfHostDRActivity"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 
-        <activity
-            android:name=".TestPDFBoxActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize">
-            <!--   <intent-filter>-->
-            <!--      <action android:name="android.intent.action.MAIN" />-->
-            <!--      <category android:name="android.intent.category.LAUNCHER" />-->
-            <!--   </intent-filter>-->
-        </activity>
-
-        <activity
-            android:name="com.journeyapps.barcodescanner.CaptureActivity"
-            android:screenOrientation="fullSensor"
-            tools:replace="screenOrientation" />
 
         <activity
             android:name=".webview.WebViewActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial" />
-
-        <activity
-            android:name=".dialog.ListFormNoteNewActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name="oz.main.OZNFCActivity"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <activity
             android:name=".tobe.act.PdfPageDrawingActivity"
