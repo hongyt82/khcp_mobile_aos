@@ -1,9 +1,8 @@
-package com.procedure.mobile.tobe.controller
+package com.procedure.mobile.common
 
 import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
-import android.view.ViewPropertyAnimator
 import android.widget.FrameLayout
 
 class OverlayContainer @JvmOverloads constructor(

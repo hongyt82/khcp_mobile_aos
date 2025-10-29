@@ -1,19 +1,16 @@
-package com.procedure.mobile.tobe.controller
+package com.procedure.mobile.common
 
 import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
-import android.widget.CheckBox
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
-import com.procedure.mobile.tobe.controller.SatisfactionBox.State
-import java.util.concurrent.Executors
 
 class DO_Checkbox @JvmOverloads constructor(
     context: Context,

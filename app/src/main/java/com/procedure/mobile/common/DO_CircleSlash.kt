@@ -1,11 +1,10 @@
-package com.procedure.mobile.tobe.controller
+package com.procedure.mobile.common
 
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
-import java.util.concurrent.Executors
 
 class DO_CircleSlash @JvmOverloads constructor(
     context: Context,

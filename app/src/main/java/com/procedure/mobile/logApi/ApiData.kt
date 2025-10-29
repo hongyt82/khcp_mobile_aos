@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.api
+package com.procedure.mobile.logApi
 
 data class DocInfo(
     val id: String,

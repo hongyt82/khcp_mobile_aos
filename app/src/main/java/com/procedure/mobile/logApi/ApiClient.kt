@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.api
+package com.procedure.mobile.logApi
 
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory

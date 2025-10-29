@@ -4,25 +4,18 @@ import android.app.AlertDialog
 import android.content.res.Configuration
 import android.graphics.*
 import android.os.Bundle
-import android.view.GestureDetector
-import android.view.MotionEvent
-import android.view.ScaleGestureDetector
 import androidx.appcompat.app.AppCompatActivity
 import com.procedure.mobile.databinding.ActivityPdfPageDrawingBinding
-import com.procedure.mobile.tobe.controller.DrawingToolbar
-import android.graphics.BitmapFactory
+import com.procedure.mobile.common.DrawingToolbar
 import android.os.Build
 import android.util.Log
 import android.util.Size
 import android.util.SizeF
 import android.view.Gravity
 import android.widget.FrameLayout
-import android.widget.FrameLayout.LayoutParams
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.layout.IntrinsicSize
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.PageTpl
-import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 
 class PdfPageDrawingActivity : AppCompatActivity() {

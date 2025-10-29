@@ -6,12 +6,15 @@ import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.procedure.mobile.tobe.api.ApiClient
-import com.procedure.mobile.tobe.api.CtrlLog
+import com.procedure.mobile.logApi.ApiClient
+import com.procedure.mobile.logApi.CtrlLog
 import com.procedure.mobile.tobe.network.db.CtrlLogDbHelper
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import retrofit2.Call
+import retrofit2.Callback
+import retrofit2.Response
 import java.util.concurrent.TimeUnit
 
 class SendQueueManager private constructor(private val context: Context) {
@@ -80,8 +83,8 @@ class SendQueueManager private constructor(private val context: Context) {
     private fun sendLog(id: Long, log: CtrlLog) {
         Log.d("SQN", "sendLog: ${log.ctrl.id}, ${log.value}")
         ApiClient.instance.sendLog(log)
-            .enqueue(object : retrofit2.Callback<CtrlLog> {
-                override fun onResponse(call: retrofit2.Call<CtrlLog>, response: retrofit2.Response<CtrlLog>) {
+            .enqueue(object : Callback<CtrlLog> {
+                override fun onResponse(call: Call<CtrlLog>, response: Response<CtrlLog>) {
                     if (response.isSuccessful) {
                         println("✅ 전송 성공: ${log.value}")
                         Log.d("SQN", "전송 성공: ${log.ctrl.id}, ${log.value}")
@@ -95,7 +98,7 @@ class SendQueueManager private constructor(private val context: Context) {
                     }
                 }
 
-                override fun onFailure(call: retrofit2.Call<CtrlLog>, t: Throwable) {
+                override fun onFailure(call: Call<CtrlLog>, t: Throwable) {
                     Log.d("SQN", "전송 실패: ${log.ctrl.id}, ${log.value}")
                     println("⚠️ 전송 실패: ${t.message}")
                     isSending = false

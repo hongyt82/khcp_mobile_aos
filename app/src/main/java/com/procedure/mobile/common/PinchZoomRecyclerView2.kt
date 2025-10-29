@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.pdfviewer
+package com.procedure.mobile.common
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -16,6 +16,8 @@ import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
+import com.procedure.mobile.tobe.pdfviewer.ZoomableLinearLayoutManager
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class PinchZoomRecyclerView2 @JvmOverloads constructor(
@@ -383,7 +385,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
         val first = lm.findFirstVisibleItemPosition()
         val last = lm.findLastVisibleItemPosition()
 
-        if (first == RecyclerView.NO_POSITION || last == RecyclerView.NO_POSITION) return
+        if (first == NO_POSITION || last == NO_POSITION) return
 
         val firstView = lm.findViewByPosition(first) ?: return
         val lastView = lm.findViewByPosition(last) ?: return
@@ -397,8 +399,8 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
 
         // 어느 쪽이 화면 중앙에 더 가까운지 계산
         val snapTo =
-            if (kotlin.math.abs(firstCenter - recyclerCenter) <
-                kotlin.math.abs(lastCenter - recyclerCenter)
+            if (abs(firstCenter - recyclerCenter) <
+                abs(lastCenter - recyclerCenter)
             ) first else last
 
         // 정렬 실행

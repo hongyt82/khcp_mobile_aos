@@ -1,7 +1,6 @@
-package com.procedure.mobile.tobe.controller
+package com.procedure.mobile.common
 
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent

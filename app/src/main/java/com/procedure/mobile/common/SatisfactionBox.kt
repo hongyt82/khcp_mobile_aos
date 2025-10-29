@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.controller
+package com.procedure.mobile.common
 
 import android.content.Context
 import android.os.Handler
@@ -12,8 +12,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
-import com.procedure.mobile.tobe.controller.DO_CircleSlash.State
-import java.util.concurrent.Executors
 
 class SatisfactionBox @JvmOverloads constructor(
     context: Context,

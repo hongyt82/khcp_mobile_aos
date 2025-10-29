@@ -12,9 +12,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
-import com.procedure.mobile.tobe.api.ApiClient
-import com.procedure.mobile.tobe.api.CtrlLog
-import com.procedure.mobile.tobe.controller.DrawingToolbar
+import com.procedure.mobile.logApi.CtrlLog
+import com.procedure.mobile.common.DrawingToolbar
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
@@ -33,7 +32,6 @@ import com.tom_roush.pdfbox.pdmodel.interactive.form.PDPushButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import retrofit2.Call
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream

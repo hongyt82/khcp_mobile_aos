@@ -52,7 +52,7 @@
         android:layout_margin="10dp"
         android:text="드로잉" />
 
-    <com.procedure.mobile.tobe.controller.DrawingToolbar
+    <com.procedure.mobile.common.DrawingToolbar
         android:id="@+id/drawingToolbar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
