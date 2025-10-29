@@ -10,7 +10,7 @@ android {
     compileOptions.encoding = 'UTF-8'
 
     buildFeatures {
-        viewBinding true
+        dataBinding = true
         compose = true
     }
 
