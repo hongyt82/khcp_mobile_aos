@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.network
+package com.procedure.mobile.network
 
 import android.content.BroadcastReceiver
 import android.content.Context

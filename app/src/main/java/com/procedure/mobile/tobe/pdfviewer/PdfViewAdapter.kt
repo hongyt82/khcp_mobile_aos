@@ -16,12 +16,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.PageTpl
-import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.util.CommonUtils
 import kotlinx.coroutines.*
 
-internal class PdfViewAdapter(
+class PdfViewAdapter(
     private val context: Context,
     private val renderer: PdfRendererCore,
     private val parentView: PdfRendererView,
@@ -107,7 +106,7 @@ internal class PdfViewAdapter(
                 renderer.getPageDimensionsAsync(position) { size ->
                     if (currentBoundPage != position) return@getPageDimensionsAsync
 
-                    TemplateManager.setPageInfo(PdfPageInfo(position, size))
+                    //TemplateManager.setPageInfo(PdfPageInfo(position, size))
 
                     itemBinding.pageView.post {
                         val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
@@ -179,9 +178,9 @@ internal class PdfViewAdapter(
             val paths = TemplateManager.getPaths(pageNo)
             val redoPaths = TemplateManager.getRedoPaths(pageNo)
             itemBinding.drawControllerView.setPathsAndRedoPaths(paths, redoPaths)
-            val pdfPageInfo:PageTpl? = TemplateManager.getPageTpl(pageNo)
-            pdfPageInfo?.let{
-                itemBinding.drawControllerView.setBasePageSize(pdfPageInfo.width.toFloat(), pdfPageInfo.height.toFloat())
+            val pageTpl:PageTpl? = TemplateManager.getPageTpl(pageNo)
+            pageTpl?.let{
+                itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
             }
         }
 

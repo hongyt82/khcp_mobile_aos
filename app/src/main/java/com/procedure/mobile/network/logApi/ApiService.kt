@@ -1,4 +1,4 @@
-package com.procedure.mobile.logApi
+package com.procedure.mobile.network.logApi
 
 import retrofit2.Call
 

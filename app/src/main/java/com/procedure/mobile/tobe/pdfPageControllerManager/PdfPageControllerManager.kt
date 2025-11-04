@@ -23,13 +23,14 @@ import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import com.procedure.mobile.R
-import com.procedure.mobile.logApi.CtrlInfo
-import com.procedure.mobile.logApi.CtrlLog
-import com.procedure.mobile.logApi.DocInfo
+import com.procedure.mobile.network.logApi.CtrlInfo
+import com.procedure.mobile.network.logApi.CtrlLog
+import com.procedure.mobile.network.logApi.DocInfo
 import com.procedure.mobile.common.DO_Checkbox
 import com.procedure.mobile.common.DO_CircleSlash
 import com.procedure.mobile.common.SatisfactionBox
 import com.procedure.mobile.common.SignatureBox
+import com.procedure.mobile.dialog.DateTimePickerDialog
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
 import com.procedure.mobile.tobe.instance.model.Attachment
@@ -343,7 +344,10 @@ object PdfPageControllerManager {
                     val hour = calendar.get(Calendar.HOUR_OF_DAY)
                     val minute = calendar.get(Calendar.MINUTE)
 
-                    val value = "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${"%02d".format(minute)}"
+                    val value =
+                        "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${
+                            "%02d".format(minute)
+                        }"
                     ctrl.text = value
 
                     val ctrlInfo = ctrl.tag as ControlInfo

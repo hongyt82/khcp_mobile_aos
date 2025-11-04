@@ -1,4 +1,4 @@
-package com.procedure.mobile.logApi
+package com.procedure.mobile.network.logApi
 
 data class DocInfo(
     val id: String,

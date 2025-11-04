@@ -13,7 +13,6 @@ import com.google.gson.Gson
 import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.PathData
 import com.procedure.mobile.tobe.instance.model.PathsAndRedos
-import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 
 /**
  * Template 싱글턴 매니저.
@@ -32,8 +31,8 @@ object TemplateManager {
     @Volatile
     private var cached: Template? = null
 
-    @Volatile
-    private var pdfPageInfos = ArrayList<PdfPageInfo>()
+//    @Volatile
+//    private var pdfPageInfos = ArrayList<PdfPageInfo>()
 
     val templateChangedEvent = MutableLiveData<Unit>()
 
@@ -77,22 +76,7 @@ object TemplateManager {
     @Synchronized
     fun clear() {
         cached = null
-        pdfPageInfos.clear()
-    }
-
-    fun setPageInfo(pageInfo: PdfPageInfo) {
-        for(pi in pdfPageInfos) {
-            if(pageInfo.pageNo == pi.pageNo) return
-        }
-
-        pdfPageInfos.add(pageInfo)
-    }
-
-    fun getPageInfo(no:Int):PdfPageInfo? {
-        for(pi in pdfPageInfos) {
-            if(no == pi.pageNo) return pi
-        }
-        return null
+        //pdfPageInfos.clear()
     }
 
     fun getPageTpl(no:Int):PageTpl? {

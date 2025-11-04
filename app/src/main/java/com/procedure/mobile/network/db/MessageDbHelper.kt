@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.network.db
+package com.procedure.mobile.network.db
 
 import android.content.ContentValues
 import android.content.Context
@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.google.gson.Gson
-import com.procedure.mobile.logApi.CtrlLog
+import com.procedure.mobile.network.logApi.CtrlLog
 
 class CtrlLogDbHelper(context: Context) : SQLiteOpenHelper(context, "ctrl_log.db", null, 1) {
 

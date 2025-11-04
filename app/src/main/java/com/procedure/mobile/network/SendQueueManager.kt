@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.network
+package com.procedure.mobile.network
 
 import android.content.Context
 import android.util.Log
@@ -6,9 +6,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.procedure.mobile.logApi.ApiClient
-import com.procedure.mobile.logApi.CtrlLog
-import com.procedure.mobile.tobe.network.db.CtrlLogDbHelper
+import com.procedure.mobile.network.logApi.ApiClient
+import com.procedure.mobile.network.logApi.CtrlLog
+import com.procedure.mobile.network.db.CtrlLogDbHelper
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

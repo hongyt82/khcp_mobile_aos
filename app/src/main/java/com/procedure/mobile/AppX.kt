@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.procedure.mobile.tobe.network.SendQueueManager
 
 class AppX : Application(), DefaultLifecycleObserver {
 

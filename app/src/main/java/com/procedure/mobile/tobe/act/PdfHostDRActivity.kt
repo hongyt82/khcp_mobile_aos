@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfDrBinding
-import com.procedure.mobile.logApi.CtrlLog
+import com.procedure.mobile.network.logApi.CtrlLog
 import com.procedure.mobile.common.DrawingToolbar
 import com.procedure.mobile.tobe.instance.ConstraintsManager
 import com.procedure.mobile.tobe.instance.TemplateManager
@@ -20,7 +20,7 @@ import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
 import com.procedure.mobile.tobe.instance.model.Field
 import com.procedure.mobile.tobe.instance.model.PageTpl
 import com.procedure.mobile.tobe.instance.model.Template
-import com.procedure.mobile.tobe.network.SendQueueManager
+import com.procedure.mobile.network.SendQueueManager
 import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
 import com.tom_roush.pdfbox.pdmodel.PDDocument

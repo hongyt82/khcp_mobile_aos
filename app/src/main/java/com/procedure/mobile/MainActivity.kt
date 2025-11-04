@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.databinding.ActivityMainBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class MainActivity : AppCompatActivity(){
     private lateinit var binding : ActivityMainBinding
@@ -17,5 +18,16 @@ class MainActivity : AppCompatActivity(){
         model = ViewModelProvider(this).get(MainViewModel::class.java)
         binding.viewModel = model
         binding.lifecycleOwner = this
+
+        loadDocument()
+    }
+
+    fun loadDocument(){
+        val pdfViewerFragment = binding.pdfViewerFragment as PdfViewerFragment
+        pdfViewerFragment.loadPdfFile(model.pdfPath,
+            model.pdfPassword,
+            model.controlsJsonPath,
+            model.constraintsJsonPath)
+
     }
 }

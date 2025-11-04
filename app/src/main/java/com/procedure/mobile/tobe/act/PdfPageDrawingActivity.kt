@@ -58,10 +58,10 @@ class PdfPageDrawingActivity : AppCompatActivity() {
     }
 
     private fun initPageBaseSize() {
-        val pdfPageInfo:PageTpl? = TemplateManager.getPageTpl(currentPage + 1)
-        pdfPageInfo?.let {
-            val baseWith: Float = pdfPageInfo.width.toFloat()
-            val baseHeight: Float = pdfPageInfo.height.toFloat()
+        val pageTpl:PageTpl? = TemplateManager.getPageTpl(currentPage + 1)
+        pageTpl?.let {
+            val baseWith: Float = it.width.toFloat()
+            val baseHeight: Float = it.height.toFloat()
             pdfPageSize = SizeF(baseWith, baseHeight)
             binding.pdfPageContainer.getDrawingController().setBasePageSize(baseWith, baseHeight)
         }

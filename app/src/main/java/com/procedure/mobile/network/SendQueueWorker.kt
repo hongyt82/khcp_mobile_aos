@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.network
+package com.procedure.mobile.network
 
 import android.content.Context
 import androidx.work.CoroutineWorker

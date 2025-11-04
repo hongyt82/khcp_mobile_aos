@@ -4,7 +4,6 @@ import android.util.Log
 import com.google.gson.Gson
 import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
 import com.procedure.mobile.tobe.instance.model.ConstraintsInPage
-import com.procedure.mobile.tobe.instance.model.PdfPageInfo
 
 object ConstraintsManager {
     @Volatile
