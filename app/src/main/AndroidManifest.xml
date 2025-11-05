@@ -36,7 +36,7 @@
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
         <activity
-            android:name=".LogInActivity"
+            android:name=".activity.LogInActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
@@ -48,7 +48,7 @@
         </activity>
 
         <activity
-            android:name=".MainActivity"
+            android:name=".activity.MainActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
@@ -60,7 +60,7 @@
         </activity>
 
         <activity
-            android:name=".TestPDFEntryActivity"
+            android:name=".activity.TestPDFEntryActivity"
             android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
@@ -72,7 +72,7 @@
         </activity>
 
         <activity
-            android:name=".tobe.act.PdfHostDRActivity"
+            android:name=".activity.PdfHostDRActivity"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize"
@@ -80,13 +80,13 @@
 
 
         <activity
-            android:name=".webview.WebViewActivity"
+            android:name=".activity.webview.WebViewActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial" />
 
         <activity
-            android:name=".tobe.act.PdfPageDrawingActivity"
+            android:name=".activity.PdfPageDrawingActivity"
             android:theme="@style/AppThemeMaterial"
             android:configChanges="orientation|screenSize|keyboardHidden"/>
 

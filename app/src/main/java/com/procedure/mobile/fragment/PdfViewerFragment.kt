@@ -12,10 +12,10 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.gson.Gson
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
-import com.procedure.mobile.tobe.instance.ConstraintsManager
-import com.procedure.mobile.tobe.instance.TemplateManager
-import com.procedure.mobile.tobe.instance.model.ConstraintsForTemplate
-import com.procedure.mobile.tobe.instance.model.Template
+import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.data.ConstraintsForTemplate
+import com.procedure.mobile.data.Template
 
 class PdfViewerFragment : Fragment() {
     private lateinit var binding : FragmentPdfViewerBinding
@@ -84,18 +84,6 @@ class PdfViewerFragment : Fragment() {
             "pages >= 3 (${tpl.pages.size})",
             "Template must have at least 3 pages (found ${tpl.pages.size})."
         )
-
-//        check(
-//            tpl.useBox == UseBox.CropBox,
-//            "useBox=${tpl.useBox}",
-//            "useBox must be CropBox."
-//        )
-
-//        check(
-//            tpl.fitPolicy == FitPolicy.contain,
-//            "fitPolicy=${tpl.fitPolicy}",
-//            "fitPolicy must be 'contain'."
-//        )
 
         // 페이지/필드 검증
         tpl.pages.forEach { p ->

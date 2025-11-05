@@ -7,14 +7,12 @@ import android.app.Dialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
-import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.NumberPicker
 import com.google.android.material.button.MaterialButton
-import kotlinx.coroutines.CoroutineScope
+import com.procedure.mobile.network.baseUrl
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import oz.api.OZReportViewer
 import java.io.BufferedInputStream

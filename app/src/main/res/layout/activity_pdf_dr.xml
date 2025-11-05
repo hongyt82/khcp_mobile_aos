@@ -5,12 +5,12 @@
     android:layout_height="match_parent">
 
     <!-- PDF 뷰어 (필수: PdfHostActivity에서 @id/pdfView 참조) -->
-    <com.procedure.mobile.tobe.pdfviewer.PdfRendererView
+    <com.procedure.mobile.common.pdfviewer.PdfRendererView
         android:id="@+id/pdfView"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-    </com.procedure.mobile.tobe.pdfviewer.PdfRendererView>
+    </com.procedure.mobile.common.pdfviewer.PdfRendererView>
 
     <TextView
         android:id="@+id/tvPointer"

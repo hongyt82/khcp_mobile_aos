@@ -12,7 +12,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.procedure.mobile.tobe.pdfviewer.PdfRendererView
+    <com.procedure.mobile.common.pdfviewer.PdfRendererView
         android:id="@+id/pdfRenderView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

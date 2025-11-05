@@ -15,7 +15,7 @@ import android.widget.ImageView
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.procedure.mobile.tobe.pdfPageControllerManager.PdfPageControllerManager
+import com.procedure.mobile.data.PdfPageControllerManager
 import com.procedure.mobile.tobe.pdfviewer.ZoomableLinearLayoutManager
 import kotlin.math.abs
 import kotlin.math.roundToInt
