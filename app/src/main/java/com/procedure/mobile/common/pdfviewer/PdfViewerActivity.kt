@@ -27,19 +27,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.lifecycleScope
-import com.procedure.mobile.tobe.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.tobe.pdfviewer.util.EdgeToEdgeHelper
-import com.procedure.mobile.tobe.pdfviewer.util.FileUtils.createPdfDocumentUri
-import com.procedure.mobile.tobe.pdfviewer.util.FileUtils.fileFromAsset
-import com.procedure.mobile.tobe.pdfviewer.util.FileUtils.uriToFile
-import com.procedure.mobile.tobe.pdfviewer.util.NetworkUtil.checkInternetConnection
-import com.procedure.mobile.tobe.pdfviewer.util.ThemeValidator
-import com.procedure.mobile.tobe.pdfviewer.util.ToolbarStyle
-import com.procedure.mobile.tobe.pdfviewer.util.ToolbarTitleBehavior
-import com.procedure.mobile.tobe.pdfviewer.util.ViewerStrings
-import com.procedure.mobile.tobe.pdfviewer.util.ViewerStrings.Companion.getMessageForError
-import com.procedure.mobile.tobe.pdfviewer.util.ViewerStyle
-import com.procedure.mobile.tobe.pdfviewer.util.saveTo
+import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.common.pdfviewer.util.EdgeToEdgeHelper
+import com.procedure.mobile.common.pdfviewer.util.FileUtils.createPdfDocumentUri
+import com.procedure.mobile.common.pdfviewer.util.FileUtils.fileFromAsset
+import com.procedure.mobile.common.pdfviewer.util.FileUtils.uriToFile
+import com.procedure.mobile.common.pdfviewer.util.NetworkUtil.checkInternetConnection
+import com.procedure.mobile.common.pdfviewer.util.ThemeValidator
+import com.procedure.mobile.common.pdfviewer.util.ToolbarStyle
+import com.procedure.mobile.common.pdfviewer.util.ToolbarTitleBehavior
+import com.procedure.mobile.common.pdfviewer.util.ViewerStrings
+import com.procedure.mobile.common.pdfviewer.util.ViewerStrings.Companion.getMessageForError
+import com.procedure.mobile.common.pdfviewer.util.ViewerStyle
+import com.procedure.mobile.common.pdfviewer.util.saveTo
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.ActivityPdfViewerBinding
 import com.procedure.mobile.data.PdfPageControllerManager
@@ -113,7 +113,7 @@ class PdfViewerActivity : AppCompatActivity() {
             }
             intent.putExtra(CACHE_STRATEGY, cacheStrategy.ordinal)
             isPDFFromPath = false
-            SAVE_TO_DOWNLOADS = saveTo == com.procedure.mobile.tobe.pdfviewer.util.saveTo.DOWNLOADS
+            SAVE_TO_DOWNLOADS = saveTo == com.procedure.mobile.common.pdfviewer.util.saveTo.DOWNLOADS
             return intent
         }
 
@@ -138,7 +138,7 @@ class PdfViewerActivity : AppCompatActivity() {
             intent.putExtra(ENABLE_ZOOM, enableZoom)
             intent.putExtra(CACHE_STRATEGY, cacheStrategy.ordinal)
             isPDFFromPath = true
-            SAVE_TO_DOWNLOADS = saveTo == com.procedure.mobile.tobe.pdfviewer.util.saveTo.DOWNLOADS
+            SAVE_TO_DOWNLOADS = saveTo == com.procedure.mobile.common.pdfviewer.util.saveTo.DOWNLOADS
             return intent
         }
     }

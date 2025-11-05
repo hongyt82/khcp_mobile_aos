@@ -15,7 +15,7 @@
         android:background="#000000"
         android:padding="1dp">
 
-        <com.procedure.mobile.tobe.widget.PdfPageContainer
+        <com.procedure.mobile.common.widget.PdfPageContainer
             android:id="@+id/pdfPageContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />

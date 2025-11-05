@@ -7,9 +7,9 @@ import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.util.Size
-import com.procedure.mobile.tobe.pdfviewer.util.CacheManager
-import com.procedure.mobile.tobe.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.tobe.pdfviewer.util.CommonUtils
+import com.procedure.mobile.common.pdfviewer.util.CacheManager
+import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -1,4 +1,4 @@
-package com.procedure.mobile.tobe.widget
+package com.procedure.mobile.common.widget
 
 import android.content.Context
 import android.graphics.BitmapFactory

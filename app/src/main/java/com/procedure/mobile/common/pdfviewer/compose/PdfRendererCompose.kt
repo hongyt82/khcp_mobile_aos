@@ -12,11 +12,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.procedure.mobile.tobe.pdfviewer.HeaderData
-import com.procedure.mobile.tobe.pdfviewer.PdfRendererView
-import com.procedure.mobile.tobe.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.tobe.pdfviewer.util.FileUtils.fileFromAsset
-import com.procedure.mobile.tobe.pdfviewer.util.PdfSource
+import com.procedure.mobile.common.pdfviewer.HeaderData
+import com.procedure.mobile.common.pdfviewer.PdfRendererView
+import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.common.pdfviewer.util.FileUtils.fileFromAsset
+import com.procedure.mobile.common.pdfviewer.util.PdfSource
 import java.io.File
 
 @Composable

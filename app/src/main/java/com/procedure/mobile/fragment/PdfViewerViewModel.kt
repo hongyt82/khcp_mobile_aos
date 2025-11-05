@@ -2,9 +2,9 @@ package com.procedure.mobile.fragment
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
-import com.procedure.mobile.tobe.pdfviewer.PdfRendererCore
-import com.procedure.mobile.tobe.pdfviewer.PdfViewAdapter
-import com.procedure.mobile.tobe.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.common.pdfviewer.PdfRendererCore
+import com.procedure.mobile.common.pdfviewer.PdfViewAdapter
+import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
