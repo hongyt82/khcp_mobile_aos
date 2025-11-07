@@ -13,6 +13,7 @@ import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
+import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl

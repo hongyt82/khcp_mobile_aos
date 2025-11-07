@@ -132,7 +132,7 @@ object TemplateManager {
             strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
             if (this@toPair.isEraser) {
-                Paint.setXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+                //Paint.setXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
             }
         }
 
