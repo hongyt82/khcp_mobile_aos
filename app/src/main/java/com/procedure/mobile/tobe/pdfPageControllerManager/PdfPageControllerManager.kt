@@ -58,8 +58,9 @@ object PdfPageControllerManager {
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int, containerSize:Size?=null){
         overlayContainer.removeAllViews()
         remove(pageNo)
-
+        if (!TemplateManager.isInitialized) return
         val template = TemplateManager.require()
+
         var pageTpl: PageTpl? = null
 
         for(tpt in template.pages) {

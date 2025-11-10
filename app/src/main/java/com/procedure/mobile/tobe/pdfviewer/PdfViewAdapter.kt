@@ -54,7 +54,7 @@ internal class PdfViewAdapter(
     fun reDrawing() { notifyDataSetChanged() }
 
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
-    override fun getItemCount(): Int = TemplateManager.getPageCount() //템플릿 json 페이지로 페이지 설정
+    override fun getItemCount(): Int = if(TemplateManager.isInitialized) TemplateManager.getPageCount() else renderer.getPageCount() //템플릿 json 페이지로 페이지 설정
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -89,13 +89,19 @@ internal class PdfViewAdapter(
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
 
-            TemplateManager.getPageTpl(position+1)?.let {
-                currentBoundPage = it.pdfPageNo-1
-                if (it.pdfPageNo > 0) {
-                    loadPage(it.pdfPageNo - 1)
+            val pageTpl = TemplateManager.getPageTpl(position+1)
+
+            if(pageTpl!=null && pageTpl.pdfPageNo > 0){
+                currentBoundPage = pageTpl.pdfPageNo-1
+                if (pageTpl.pdfPageNo > 0) {
+                    loadPage(pageTpl.pdfPageNo - 1)
                 }
                 //loadControllersOnPage(itemBinding.overlayContainer, position)
+            }else{
+                currentBoundPage = position
+                loadPage(position)
             }
+
 
             initDrawingController()
         }

@@ -116,6 +116,12 @@ class PdfHostDRActivity : AppCompatActivity() {
     }
 
     private fun initDrawingTools(){
+        if (TemplateManager.isInitialized) {
+            binding.btndrawing.visibility = View.VISIBLE
+        } else {
+            binding.btndrawing.visibility = View.GONE
+        }
+
         binding.btndrawing.setOnClickListener {
             //binding.drawingToolbar.visibility = View.VISIBLE
             //binding.btndrawing.visibility = View.GONE
