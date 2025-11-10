@@ -41,6 +41,54 @@
 
     <!-- 진행 영역 (다운로드 중에만 표시) -->
     <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvPDFPath"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btnPDFPathLoad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="pdf LOAD" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvJsonPath"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <Button
+                android:id="@+id/btnJsonPathLoad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Json Load" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnOpenLocalPdf"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="로컬 PDF 파일 열기" />
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/progressArea"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -104,5 +152,6 @@
                 android:visibility="gone" />
         </LinearLayout>
     </LinearLayout>
+
 </LinearLayout>
 

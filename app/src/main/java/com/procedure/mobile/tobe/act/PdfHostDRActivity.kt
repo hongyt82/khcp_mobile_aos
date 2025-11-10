@@ -80,18 +80,18 @@ class PdfHostDRActivity : AppCompatActivity() {
         }
         initViewerBySource(mode, data)
         // 바로 호출해서 결과 확인
-        template = try {
-            //loadAndValidateTemplate("template.json").also {
-            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-10-27_overlays_1.json").also {
-            //loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
-                Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
-                    .show()
-            }
-        } catch (e: Exception) {
-            Toast.makeText(this, "Template error: ${e.message}", Toast.LENGTH_LONG).show()
-            finish() // 치명적이면 액티비티 종료(선택)
-            return
-        }
+//        template = try {
+//            //loadAndValidateTemplate("template.json").also {
+//            loadAndValidateTemplate("formatted_sample_document_analyzer_2025-10-27_overlays_1.json").also {
+//            //loadAndValidateTemplate("formatted_origin_case_2025-10-22_overlays.json").also {
+//                Toast.makeText(this, "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
+//                    .show()
+//            }
+//        } catch (e: Exception) {
+//            Toast.makeText(this, "Template error: ${e.message}", Toast.LENGTH_LONG).show()
+//            finish() // 치명적이면 액티비티 종료(선택)
+//            return
+//        }
 
         val constraintsDocName = ""
         if (constraintsDocName.isNotBlank()) {

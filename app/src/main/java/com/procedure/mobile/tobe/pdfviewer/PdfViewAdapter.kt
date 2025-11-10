@@ -94,7 +94,7 @@ internal class PdfViewAdapter(
                 if (it.pdfPageNo > 0) {
                     loadPage(it.pdfPageNo - 1)
                 }
-                loadControllersOnPage(itemBinding.overlayContainer, position)
+                //loadControllersOnPage(itemBinding.overlayContainer, position)
             }
 
             initDrawingController()
@@ -108,6 +108,7 @@ internal class PdfViewAdapter(
                     if (currentBoundPage != position) return@getPageDimensionsAsync
 
                     TemplateManager.setPageInfo(PdfPageInfo(position, size))
+                    loadControllersOnPage(itemBinding.overlayContainer, position)
 
                     itemBinding.pageView.post {
                         val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
@@ -124,7 +125,6 @@ internal class PdfViewAdapter(
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            //loadControllersOnPage(itemBinding.overlayContainer, position)
                         } else {
                             renderAndApplyBitmap(position, actualWidth, height)
                         }

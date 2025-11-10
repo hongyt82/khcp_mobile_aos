@@ -1,19 +1,25 @@
 package com.procedure.mobile
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.provider.OpenableColumns
 import android.util.Log
 import android.view.View
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.gson.Gson
 import com.procedure.mobile.databinding.ActivityPdfTestEntryBinding
 import com.procedure.mobile.tobe.act.PdfHostDRActivity
+import com.procedure.mobile.tobe.instance.TemplateManager
+import com.procedure.mobile.tobe.instance.model.Template
 import com.procedure.mobile.tobe.pdfviewer.util.NetworkUtil
 import com.procedure.mobile.tobe.proto.fragments.PasswordDialogFragment
 import com.tom_roush.pdfbox.io.MemoryUsageSetting
@@ -28,6 +34,7 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -59,11 +66,21 @@ class TestPDFEntryActivity : AppCompatActivity() {
     private lateinit var btnOpenAssetNormal: Button
     private lateinit var btnOpenRemoteNormal: Button
 
+    private lateinit var tvPdfPath: TextView
+    private lateinit var tvJsonPath: TextView
+    private lateinit var btnPdfPathLoad: Button
+    private lateinit var btnJsonPathLoad: Button
+    private lateinit var btnOpenLocalPdf: Button
+
     // 다운로드 제어용
     private var downloadJob: Job? = null
     private var currentCall: Call? = null
     private val isCancelled = AtomicBoolean(false)
     private val MAX_RETRY = 3
+
+    private var localPdfUri: Uri? = null
+    private var localJsonUri: Uri? = null
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,7 +102,19 @@ class TestPDFEntryActivity : AppCompatActivity() {
         btnOpenRemote = findViewById(R.id.btnOpenRemote)
         btnOpenRemoteNormal = findViewById(R.id.btnOpenRemoteNormal)
 
+        tvJsonPath = findViewById(R.id.tvJsonPath)
+        tvPdfPath = findViewById(R.id.tvPDFPath)
+        btnPdfPathLoad = findViewById(R.id.btnPDFPathLoad)
+        btnJsonPathLoad = findViewById(R.id.btnJsonPathLoad)
+        btnOpenLocalPdf = findViewById(R.id.btnOpenLocalPdf)
+
+
         btnOpenAssetNormal.setOnClickListener {
+            TemplateManager.clear()
+
+            val json = assets.open("formatted_sample_document_analyzer_2025-10-27_overlays_1.json").bufferedReader().use { it.readText() }
+            TemplateManager.loadFromJson(json)
+
             startOpenFlow(
                 mode = "asset",
                 //data = "sample_document_origin.pdf",
@@ -98,6 +127,7 @@ class TestPDFEntryActivity : AppCompatActivity() {
         }
 
         btnOpenAsset.setOnClickListener {
+            TemplateManager.clear()
             // 예) asset 케이스
             // startOpenFlow(mode = "asset", data = "test_35_page.pdf", presetPassword = null)
 
@@ -122,6 +152,7 @@ class TestPDFEntryActivity : AppCompatActivity() {
         }
 
         btnOpenRemote.setOnClickListener {
+            TemplateManager.clear()
             if (NetworkUtil.checkInternetConnection(this)) {
                 startOpenFlow(
                     mode = "remote_url",
@@ -138,6 +169,7 @@ class TestPDFEntryActivity : AppCompatActivity() {
         }
 
         btnOpenRemoteNormal.setOnClickListener {
+            TemplateManager.clear()
             if (NetworkUtil.checkInternetConnection(this)) {
                 startOpenFlow(
                     mode = "remote_url",
@@ -165,6 +197,103 @@ class TestPDFEntryActivity : AppCompatActivity() {
             btnRetry.visibility = View.GONE
             toast("다시 '열기'를 눌러 재시도하세요.")
         }
+
+        btnPdfPathLoad.setOnClickListener {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "application/pdf"
+            }
+            pdfPickerLauncher.launch(intent)
+        }
+
+        btnJsonPathLoad.setOnClickListener {
+            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                //addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"  // ✅ 모든 파일 표시
+                putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+            }
+            jsonPickerLauncher.launch(intent)
+        }
+
+        btnOpenLocalPdf.setOnClickListener {
+            TemplateManager.clear()
+
+            localJsonUri?.let{ uri ->
+                val json = contentResolver.openInputStream(uri)?.bufferedReader().use { it?.readText() }
+                json?.let {
+                    TemplateManager.loadFromJson(json)
+                }
+            }
+
+            localPdfUri?.let { uri ->
+                handlePdfUri(uri)
+            }
+        }
+    }
+
+    private val pdfPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.data ?: return@registerForActivityResult
+            tvPdfPath.text = getFileNameFromUri(uri)
+            localPdfUri = uri
+        }
+    }
+
+    private val jsonPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val uri = result.data?.data ?: return@registerForActivityResult
+            tvJsonPath.text = getFileNameFromUri(uri)
+            localJsonUri = uri
+        }
+    }
+
+    private fun handlePdfUri(uri: Uri) {
+        val fileName = getFileNameFromUri(uri) ?: "temp.pdf"
+        val file = File(cacheDir, fileName)
+
+        try {
+            contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(file).use { output ->
+                    input.copyTo(output)
+                }
+            }
+            Log.d("PDF", "로컬 PDF 복사 완료: ${file.absolutePath}")
+
+            openPdfHost(
+                file = file,
+                password = null,
+                mode = "cached_file",
+                data = file.absolutePath
+            )
+
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(this, "PDF 파일 복사 실패", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun getFileNameFromUri(uri: Uri): String? {
+        var name: String? = null
+        val cursor = contentResolver.query(uri, null, null, null, null)
+        cursor?.use {
+            if (it.moveToFirst()) {
+                val nameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (nameIndex != -1) {
+                    name = it.getString(nameIndex)
+                }
+            }
+        }
+
+        // 만약 DISPLAY_NAME이 null이면, URI 경로의 마지막 segment 사용
+        if (name == null) {
+            name = uri.lastPathSegment?.substringAfterLast('/')
+        }
+
+        return name
     }
 
     /** 암호 여부 판별 → 필요 시 복호화 작업본(비번 제거) 생성 */
@@ -485,6 +614,8 @@ class TestPDFEntryActivity : AppCompatActivity() {
 //                openFlow(mode, data, pw)
 //            }
 //        }
+
+
 }
 
 // 결과/예외 타입
