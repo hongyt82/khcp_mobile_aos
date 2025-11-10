@@ -1,4 +1,4 @@
-package com.procedure.mobile.common
+package com.procedure.mobile.common.pdfviewer
 
 import android.animation.ValueAnimator
 import android.content.Context
@@ -15,8 +15,8 @@ import android.widget.ImageView
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.procedure.mobile.common.OverlayControllerView
 import com.procedure.mobile.data.PdfPageControllerManager
-import com.procedure.mobile.common.pdfviewer.ZoomableLinearLayoutManager
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -324,9 +324,10 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
         for (i in 0 until childCount) {
             val frame = getChildAt(i) as? FrameLayout ?: continue
             val imageView = frame.getChildAt(0) as? ImageView ?: continue
-            val overlay = frame.getChildAt(1) as? FrameLayout ?: continue
+            val overlay = frame.getChildAt(1) as? OverlayControllerView ?: continue
 
-            PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
+            overlay.updateControls(imageView.imageMatrix)
+            //PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
         }
     }
 

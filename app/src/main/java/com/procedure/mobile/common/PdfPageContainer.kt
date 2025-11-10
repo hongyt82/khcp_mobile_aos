@@ -10,7 +10,7 @@ import android.widget.ImageView
 import androidx.core.view.doOnLayout
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.common.DrawingControllerView
-import com.procedure.mobile.common.OverlayContainer
+import com.procedure.mobile.common.OverlayControllerView
 
 class PdfPageContainer @JvmOverloads constructor(
     context: Context,
@@ -56,7 +56,7 @@ class PdfPageContainer @JvmOverloads constructor(
 
     fun getPageView(): ImageView = binding.pageView
 
-    fun getOverlayContainer() : OverlayContainer = binding.overlayContainer
+    fun getOverlayContainer() : OverlayControllerView = binding.overlayContainer
 
     /** 내부 적용: pageView + DrawingControllerView + overlayView */
     private fun applyMatrix() {

@@ -171,7 +171,7 @@ class TestPDFEntryActivity : AppCompatActivity() {
     /** 암호 여부 판별 → 필요 시 복호화 작업본(비번 제거) 생성 */
     private fun ensureDecryptedIfNeeded(src: File, password: String?): DecryptResult {
         val mem = MemoryUsageSetting.setupTempFileOnly().apply {
-            MemoryUsageSetting.setTempDir = File(cacheDir, "pdfbox_scratch").apply { mkdirs() }
+            tempDir = File(cacheDir, "pdfbox_scratch").apply { mkdirs() }
         }
 
         // 1) 비번 없이 열어봄 (암호 없으면 바로 통과)

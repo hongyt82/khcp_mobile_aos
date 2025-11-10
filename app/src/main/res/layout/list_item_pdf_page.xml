@@ -15,7 +15,7 @@
         android:padding="0dp"
         android:scaleType="fitCenter" />
 
-    <com.procedure.mobile.common.OverlayContainer
+    <com.procedure.mobile.common.OverlayControllerView
         android:id="@+id/overlayContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"

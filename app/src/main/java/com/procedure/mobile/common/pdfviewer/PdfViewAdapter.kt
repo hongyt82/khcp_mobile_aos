@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +18,6 @@ import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
-import com.procedure.mobile.data.PdfPageControllerManager
 import kotlinx.coroutines.*
 
 class PdfViewAdapter(
@@ -93,7 +93,6 @@ class PdfViewAdapter(
                 if (it.pdfPageNo > 0) {
                     loadPage(it.pdfPageNo - 1)
                 }
-                loadControllersOnPage(itemBinding.overlayContainer, position)
             }
 
             initDrawingController()
@@ -123,7 +122,7 @@ class PdfViewAdapter(
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            //loadControllersOnPage(itemBinding.overlayContainer, position)
+                            itemBinding.overlayContainer.loadControlleresOnPage(position)
                         } else {
                             renderAndApplyBitmap(position, actualWidth, height)
                         }
@@ -219,16 +218,12 @@ class PdfViewAdapter(
                         hasRealBitmap = true
                         applyFadeInAnimation(itemBinding.pageView)
                         itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                        //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
+                        //loadControllersOnPage(currentBoundPage)
                     } else {
                         CommonUtils.Companion.BitmapPool.recycleBitmap(retryBitmap)
                     }
                 }
             }
-        }
-
-        private fun loadControllersOnPage(overlayContainer: FrameLayout, pageNo: Int) {
-            PdfPageControllerManager.loadControlleresOnPage(context, overlayContainer, pageNo)
         }
 
         private fun startPersistentFallbackRender(page: Int, retries: Int = 10, delayMs: Long = 200L) {

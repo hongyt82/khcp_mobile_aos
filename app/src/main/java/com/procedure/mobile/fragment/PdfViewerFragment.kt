@@ -16,6 +16,8 @@ import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.ConstraintsForTemplate
 import com.procedure.mobile.data.Template
+import java.io.File
+import java.io.FileOutputStream
 
 class PdfViewerFragment : Fragment() {
     private lateinit var binding : FragmentPdfViewerBinding
@@ -39,10 +41,14 @@ class PdfViewerFragment : Fragment() {
     }
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
-        model.loadPdfFile(pdfFilePath, pdfPassword, controlsJsonPath, constraintsJsonPath)
-        model.pdfFile?.let {
-            binding.pdfRenderView.initWithFile(it)
+        copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
+            model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+            model.pdfFile?.let {
+                binding.pdfRenderView.initWithFile(it)
+            }
         }
+
+
 
         model.controlsJsonPath?.let {
             loadAndValidateTemplate(it).also {
@@ -151,5 +157,23 @@ class PdfViewerFragment : Fragment() {
         val constraintsForTemplate = ConstraintsManager.loadFromJson(json)
         Log.i(TAG, "constraints :  '$constraintsForTemplate")
         return tpl
+    }
+
+    fun copyPdfFromAssetsToCache(assetFileName: String): File? {
+        return try {
+            val inputStream = this.requireContext().assets.open(assetFileName)
+            val outFile = File(this.requireContext().cacheDir, assetFileName)
+
+            inputStream.use { input ->
+                FileOutputStream(outFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+
+            outFile  // 성공 시 File 반환
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 }

@@ -24,7 +24,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
-import com.procedure.mobile.common.PinchZoomRecyclerView2
+import com.procedure.mobile.common.pdfviewer.PinchZoomRecyclerView2
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.TemplateManager

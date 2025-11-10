@@ -27,4 +27,10 @@ class PdfViewerViewModel : ViewModel() {
         this.constraintsJsonPath = constraintsJsonPath
     }
 
+    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null) {
+        this.pdfFile = pdfFile
+        this.pdfPassword = pdfPassword
+        this.controlsJsonPath = controlsJsonPath
+        this.constraintsJsonPath = constraintsJsonPath
+    }
 }

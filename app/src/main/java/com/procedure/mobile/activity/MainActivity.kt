@@ -24,11 +24,15 @@ class MainActivity : AppCompatActivity(){
     }
 
     fun loadDocument(){
-        val pdfViewerFragment = binding.pdfViewerFragment as PdfViewerFragment
-        pdfViewerFragment.loadPdfFile(model.pdfPath,
-            model.pdfPassword,
-            model.controlsJsonPath,
-            model.constraintsJsonPath)
+        val pdfViewerFragment = supportFragmentManager.findFragmentById(R.id.pdfViewerFragment) as PdfViewerFragment
 
+        pdfViewerFragment.viewLifecycleOwnerLiveData.observe(this) { viewLifecycleOwner ->
+            if (viewLifecycleOwner != null) {
+                pdfViewerFragment.loadPdfFile(model.pdfPath,
+                    model.pdfPassword,
+                    model.controlsJsonPath,
+                    model.constraintsJsonPath)
+            }
+        }
     }
 }

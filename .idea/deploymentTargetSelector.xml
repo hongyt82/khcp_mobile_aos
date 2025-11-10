@@ -4,10 +4,10 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-03-04T05:09:48.465045Z">
+        <DropdownSelection timestamp="2025-11-10T00:17:33.011340400Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=2c238f988e0b7ece" />
+              <DeviceId pluginId="LocalEmulator" identifier="path=C:\Users\didew\.android\avd\Pixel_Tablet.avd" />
             </handle>
           </Target>
         </DropdownSelection>

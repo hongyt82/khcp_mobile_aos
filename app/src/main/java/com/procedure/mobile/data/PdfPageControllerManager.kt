@@ -32,7 +32,7 @@ import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
 
 object PdfPageControllerManager {
-    private var ppcManager = ArrayList<PdfPageController>()
+    private var ppcManager = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
     val pointEvent = MutableLiveData<Pair<Float, Float>>()
@@ -478,7 +478,7 @@ object PdfPageControllerManager {
                     type: ControllerType,
                     controller: View,
                     overlayContainer: FrameLayout
-    ):PdfPageController {
+    ):PdfOverlayControl {
         controller.apply {
 
             val containerWidth = sizeContainer.width.toDouble()
@@ -501,7 +501,7 @@ object PdfPageControllerManager {
             tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
         }
         overlayContainer.addView(controller)
-        val ppc = PdfPageController(pageNo, field.id, type, controller);
+        val ppc = PdfOverlayControl(pageNo, field.id, type, controller);
         ppcManager.add(ppc)
         return ppc
     }
@@ -565,7 +565,7 @@ object PdfPageControllerManager {
         }
     }
 
-    private fun findController(id:String):PdfPageController?{
+    private fun findController(id:String):PdfOverlayControl?{
         for (ppc in ppcManager){
             if(ppc.id == id) return ppc
         }
@@ -601,7 +601,7 @@ object PdfPageControllerManager {
     }
 
     private fun remove(pageNo:Int){
-        val removelist = ArrayList<PdfPageController>()
+        val removelist = ArrayList<PdfOverlayControl>()
         for (ppc in ppcManager){
             if(ppc.pageNo == pageNo) {
                 removelist.add(ppc)
@@ -723,6 +723,4 @@ object PdfPageControllerManager {
         // ByteArray → Bitmap
         return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
     }
-
-    data class ControlInfo(val id: String, val x: Float, val y: Float, val width: Float, val height: Float, val pageNo: Int)
 }
