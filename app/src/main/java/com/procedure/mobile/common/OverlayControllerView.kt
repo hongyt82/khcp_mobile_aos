@@ -48,6 +48,7 @@ class OverlayControllerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
+    private var templateManager = TemplateManager()
     private var ppcManager = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
@@ -55,6 +56,8 @@ class OverlayControllerView @JvmOverloads constructor(
     val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
+
+
 
     fun loadControlleresOnPage(pageNo: Int, containerSize: Size?=null){
         removeAllViews()

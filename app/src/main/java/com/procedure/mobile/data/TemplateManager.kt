@@ -22,7 +22,7 @@ import com.google.gson.Gson
  *        해당 부분을 위한 부분은 염두해 두고 있음
  *
  */
-object TemplateManager {
+class TemplateManager {
 
     @Volatile
     private var cached: Template? = null

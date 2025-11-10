@@ -58,6 +58,8 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
+    private var templateManager: TemplateManager? = null
+
     // region State
     private var positionToUseForState: Int = NO_POSITION
     private var restoredScrollPosition: Int = NO_POSITION
@@ -92,7 +94,10 @@ class PdfRendererView @JvmOverloads constructor(
     val totalPageCount: Int
         get() {
             //return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
-            return TemplateManager.getPageCount()
+            templateManager?.let{
+                return it.getPageCount()
+            }
+            return 0
         }
 
     /**

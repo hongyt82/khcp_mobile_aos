@@ -48,12 +48,11 @@ class PdfViewerFragment : Fragment() {
             }
         }
 
-
-
         model.controlsJsonPath?.let {
             loadAndValidateTemplate(it).also {
                 Toast.makeText(requireContext(), "Template OK (${it.pages.size} pages)", Toast.LENGTH_SHORT)
                     .show()
+                binding.pdfRenderView.setTemplate(it)
             }
         }
 
@@ -78,21 +77,20 @@ class PdfViewerFragment : Fragment() {
 
         val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
         Log.i(TAG, "Reading '$assetName' (${json.length} bytes)")
-        // 현재 객체는 확인용 으로만
-        val tpl = Gson().fromJson(json, Template::class.java)
+
         // 실제 싱글턴 매니져 설정
-        val template = TemplateManager.loadFromJson(json)
+        val template = model.templateManager.loadFromJson(json)
         Log.i(TAG, "Template :  '$template")
 
         // 메타 검증
         check(
-            tpl.pages.size >= 3,
-            "pages >= 3 (${tpl.pages.size})",
-            "Template must have at least 3 pages (found ${tpl.pages.size})."
+            template.pages.size >= 3,
+            "pages >= 3 (${template.pages.size})",
+            "Template must have at least 3 pages (found ${template.pages.size})."
         )
 
         // 페이지/필드 검증
-        tpl.pages.forEach { p ->
+        template.pages.forEach { p ->
             Log.d(
                 TAG,
                 "Page ${p.page}: sizePt=(${p.width},${p.height}), isChange=${p.isChange}"
@@ -135,8 +133,8 @@ class PdfViewerFragment : Fragment() {
             }
         }
 
-        Log.i(TAG, "Template OK: ${tpl.pages.size} pages")
-        return tpl
+        Log.i(TAG, "Template OK: ${template.pages.size} pages")
+        return template
     }
 
     private fun loadAndValidateConstraints(assetName: String): ConstraintsForTemplate {

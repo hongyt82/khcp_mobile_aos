@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.procedure.mobile.common.pdfviewer.PdfRendererCore
 import com.procedure.mobile.common.pdfviewer.PdfViewAdapter
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,6 +20,10 @@ class PdfViewerViewModel : ViewModel() {
     var pdfPassword: String? = null
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
+    var templateManager: TemplateManager = TemplateManager()
+
+    private val viewModelJob = SupervisorJob()
+    private val viewModelScope = CoroutineScope(Dispatchers.Main + viewModelJob)
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)
