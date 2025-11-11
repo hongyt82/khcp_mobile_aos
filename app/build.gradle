@@ -1,12 +1,15 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
     id 'kotlin-parcelize'
+    id 'kotlin-kapt'
 }
 
 android {
-    compileSdk 34
-    buildToolsVersion "30.0.3"
+    namespace "com.procedure.mobile"
+    compileSdk 36
+    buildToolsVersion "36.0.0"
     compileOptions.encoding = 'UTF-8'
 
     buildFeatures {
@@ -16,9 +19,9 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.procedure.mobile2"
+        applicationId "com.procedure.mobile"
         minSdkVersion 28
-        targetSdkVersion 35
+        targetSdkVersion 36
         versionCode 31
         versionName "1.2.47"
 
@@ -33,6 +36,8 @@ android {
         }
     }
 
+
+
     buildTypes {
         debug {
             debuggable true
@@ -46,16 +51,20 @@ android {
 
     composeOptions {
         // Kotlin 1.8.0과 호환되는 Compose Compiler
-        kotlinCompilerExtensionVersion = "1.4.1"
+        kotlinCompilerExtensionVersion = "1.5.3"
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
     }
 
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
+    }
+
+    kotlin {
+        jvmToolchain(17)
     }
 
     packagingOptions {
@@ -112,8 +121,6 @@ dependencies {
 //    androidTestImplementation platform('androidx.compose:compose-bom:2023.08.00')
 
     implementation("com.github.bumptech.glide:glide:4.16.0")
-    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
-    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
-    implementation 'androidx.work:work-runtime-ktx:2.9.1'
-
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
+    implementation 'androidx.work:work-runtime-ktx:2.11.0'
 }

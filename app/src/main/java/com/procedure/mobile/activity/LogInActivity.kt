@@ -16,13 +16,13 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.procedure.mobile.R
 import com.procedure.mobile.adapter.AccountAdapter
-import com.procedure.mobile.databinding.ActivityLoginBinding
 import com.procedure.mobile.grantExternalStoragePermission
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.onRequestPermissionsResultCustom
+import com.procedure.mobile.R
+import com.procedure.mobile.databinding.ActivityLoginBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

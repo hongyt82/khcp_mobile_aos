@@ -37,6 +37,8 @@ class PdfViewerFragment : Fragment() {
         binding.viewModel = model
         binding.lifecycleOwner = viewLifecycleOwner
 
+        binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
+
         return binding.root
     }
 
