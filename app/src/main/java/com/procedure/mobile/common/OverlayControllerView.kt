@@ -48,7 +48,8 @@ class OverlayControllerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
-    private var templateManager = TemplateManager()
+    var templateManager: TemplateManager? = null
+    var constraintsManager: ConstraintsManager? = null
     private var ppcManager = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
@@ -57,61 +58,60 @@ class OverlayControllerView @JvmOverloads constructor(
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
 
-
-
     fun loadControlleresOnPage(pageNo: Int, containerSize: Size?=null){
         removeAllViews()
         remove(pageNo)
 
-        val template = TemplateManager.require()
-        var pageTpl: PageTpl? = null
-
-        for(tpt in template.pages) {
-            if (tpt.page-1 == pageNo) {
-                pageTpl = tpt
-                break
-            }
-        }
-
-        val constraintsCtrlInPage = ConstraintsManager.getPageInfo(pageNo+1)
-
-        if (pageTpl == null) return
-
-        val listCtrl = pageTpl.components
-        val pagesize = SizePt(pageTpl.width, pageTpl.height)
-
-        //if((sizeContainer.width == 0 || sizeContainer.height == 0)) {
-        sizeContainer = if(containerSize!=null && containerSize.width>0) {
-            Size(containerSize.width, containerSize.height)
-        }else{
-            Size(width, height)
-        }
-
-        // }
-
-
-
-        for (ctrlInfo in listCtrl) {
-            var constraints : ConstraintsInComponent?=null
-            if(constraintsCtrlInPage != null) {
-                constraints = constraintsCtrlInPage.components.find { it.id == ctrlInfo.id }
+        val template = templateManager?.require()
+        template?.let{ template ->
+            var pageTpl: PageTpl? = null
+            for(tpt in template.pages) {
+                if (tpt.page-1 == pageNo) {
+                    pageTpl = tpt
+                    break
+                }
             }
 
-            when(ctrlInfo.type){
-                "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize,  constraints)
-                "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                else -> continue
-            }
-        }
+            val constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
 
-        pageTpl.attachments?.let {
-            for(attachment in it) {
-                when (attachment.type) {
-                    "text" -> addTextboxOnOverlay(context, attachment, pageNo, pagesize)
+            if (pageTpl == null) return
+
+            val listCtrl = pageTpl.components
+            val pagesize = SizePt(pageTpl.width, pageTpl.height)
+
+            //if((sizeContainer.width == 0 || sizeContainer.height == 0)) {
+            sizeContainer = if(containerSize!=null && containerSize.width>0) {
+                Size(containerSize.width, containerSize.height)
+            }else{
+                Size(width, height)
+            }
+
+            // }
+
+
+
+            for (ctrlInfo in listCtrl) {
+                var constraints : ConstraintsInComponent?=null
+                if(constraintsCtrlInPage != null) {
+                    constraints = constraintsCtrlInPage.components.find { it.id == ctrlInfo.id }
+                }
+
+                when(ctrlInfo.type){
+                    "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize,  constraints)
+                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    else -> continue
+                }
+            }
+
+            pageTpl.attachments?.let {
+                for(attachment in it) {
+                    when (attachment.type) {
+                        "text" -> addTextboxOnOverlay(context, attachment, pageNo, pagesize)
+                    }
                 }
             }
         }

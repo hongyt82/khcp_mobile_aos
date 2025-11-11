@@ -39,12 +39,17 @@ object PdfPageControllerManager {
     val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
+    var templateManager: TemplateManager? = null
+    var constraintsManager: ConstraintsManager? = null
+
 
     fun loadControlleresOnPage(context: Context, overlayContainer: FrameLayout, pageNo: Int, containerSize: Size?=null){
         overlayContainer.removeAllViews()
         remove(pageNo)
 
-        val template = TemplateManager.require()
+        if (templateManager==null) return
+
+        val template = templateManager!!.require()
         var pageTpl: PageTpl? = null
 
         for(tpt in template.pages) {
@@ -54,7 +59,7 @@ object PdfPageControllerManager {
             }
         }
 
-        val constraintsCtrlInPage = ConstraintsManager.getPageInfo(pageNo+1)
+        val constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
 
         if (pageTpl == null) return
 

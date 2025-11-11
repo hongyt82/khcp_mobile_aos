@@ -15,6 +15,7 @@ import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
+import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
@@ -25,7 +26,9 @@ class PdfViewAdapter(
     private val renderer: PdfRendererCore,
     private val parentView: PdfRendererView,
     private val pageSpacing: Rect,
-    private val enableLoadingForPages: Boolean
+    private val enableLoadingForPages: Boolean,
+    private val templateManager: TemplateManager,
+    private val constraintsManager: ConstraintsManager
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     var enableDrawing = false
@@ -53,7 +56,7 @@ class PdfViewAdapter(
     fun reDrawing() { notifyDataSetChanged() }
 
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
-    override fun getItemCount(): Int = TemplateManager.getPageCount() //템플릿 json 페이지로 페이지 설정
+    override fun getItemCount(): Int = if(templateManager.isInitialized)templateManager.getPageCount() else renderer.getPageCount()//템플릿 json 페이지로 페이지 설정
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -87,8 +90,10 @@ class PdfViewAdapter(
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
+            itemBinding.overlayContainer.templateManager = templateManager
+            itemBinding.overlayContainer.constraintsManager = constraintsManager
 
-            TemplateManager.getPageTpl(position+1)?.let {
+            templateManager.getPageTpl(position+1)?.let {
                 currentBoundPage = it.pdfPageNo-1
                 if (it.pdfPageNo > 0) {
                     loadPage(it.pdfPageNo - 1)
@@ -174,10 +179,10 @@ class PdfViewAdapter(
         }
 
         private fun setDrawingControllerWithPageNo(pageNo: Int) {
-            val paths = TemplateManager.getPaths(pageNo)
-            val redoPaths = TemplateManager.getRedoPaths(pageNo)
+            val paths = templateManager.getPaths(pageNo)
+            val redoPaths = templateManager.getRedoPaths(pageNo)
             itemBinding.drawControllerView.setPathsAndRedoPaths(paths, redoPaths)
-            val pageTpl:PageTpl? = TemplateManager.getPageTpl(pageNo)
+            val pageTpl:PageTpl? = templateManager.getPageTpl(pageNo)
             pageTpl?.let{
                 itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
             }

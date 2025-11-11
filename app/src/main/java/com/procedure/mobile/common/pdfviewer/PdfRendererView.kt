@@ -27,6 +27,7 @@ import com.procedure.mobile.R
 import com.procedure.mobile.common.pdfviewer.PinchZoomRecyclerView2
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,10 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
-    private var templateManager: TemplateManager? = null
+    private var templateManager = TemplateManager()
+    private var constraintsManager = ConstraintsManager()
+
+
 
     // region State
     private var positionToUseForState: Int = NO_POSITION
@@ -93,11 +97,10 @@ class PdfRendererView @JvmOverloads constructor(
 
     val totalPageCount: Int
         get() {
-            //return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
-            templateManager?.let{
-                return it.getPageCount()
+            if (templateManager.isInitialized) {
+                return templateManager.getPageCount()
             }
-            return 0
+            return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
         }
 
     /**
@@ -239,7 +242,9 @@ class PdfRendererView @JvmOverloads constructor(
             pdfRendererCore,
             this,
             pageMargin,
-            enableLoadingForPages
+            enableLoadingForPages,
+            templateManager,
+            constraintsManager
         )
 
         recyclerView.apply {
@@ -289,6 +294,17 @@ class PdfRendererView @JvmOverloads constructor(
         // Start preloading cache into memory immediately after setting up adapter and RecyclerView
         preloadCacheIntoMemory()
     }
+
+    fun loadAssetTemplate(assetName:String){
+        val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
+        templateManager.loadFromJson(json)
+    }
+
+    fun loadAssetConstraints(assetName:String){
+        val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
+        constraintsManager.loadFromJson(json)
+    }
+
 
     /**
      * Scrolls the RecyclerView to the specified PDF page.

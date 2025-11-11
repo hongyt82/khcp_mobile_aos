@@ -3,7 +3,7 @@ package com.procedure.mobile.data
 import android.util.Log
 import com.google.gson.Gson
 
-object ConstraintsManager {
+class ConstraintsManager {
     @Volatile
     private var cached: ConstraintsForTemplate? = null
 

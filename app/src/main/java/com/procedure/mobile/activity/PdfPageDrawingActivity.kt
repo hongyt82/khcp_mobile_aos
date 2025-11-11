@@ -30,6 +30,8 @@ class PdfPageDrawingActivity : AppCompatActivity() {
 
     private var pdfPageSize: SizeF? = null
 
+    var templateManager: TemplateManager? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityPdfPageDrawingBinding.inflate(layoutInflater)
@@ -59,7 +61,8 @@ class PdfPageDrawingActivity : AppCompatActivity() {
     }
 
     private fun initPageBaseSize() {
-        val pageTpl: PageTpl? = TemplateManager.getPageTpl(currentPage + 1)
+        if (templateManager==null) return
+        val pageTpl: PageTpl? = templateManager!!.getPageTpl(currentPage + 1)
         pageTpl?.let {
             val baseWith: Float = it.width.toFloat()
             val baseHeight: Float = it.height.toFloat()
@@ -176,22 +179,24 @@ class PdfPageDrawingActivity : AppCompatActivity() {
 
 
     private fun jsonFromDrawingPath():String {
+        if (templateManager==null) return ""
         val paths = binding.pdfPageContainer.getDrawingController().getPaths()
         val redoPaths = binding.pdfPageContainer.getDrawingController().getRedoPaths()
-        return TemplateManager.jsonStringFromPathsAndRedos(paths, redoPaths, clearedDrawing)
+        return templateManager!!.jsonStringFromPathsAndRedos(paths, redoPaths, clearedDrawing)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         val saved = saveDrawPaths()
         if (saved){
-            TemplateManager.templateChangedEvent.postValue(Unit)
+            templateManager?.templateChangedEvent?.postValue(Unit)
         }
     }
 
     private fun loadDrawPaths() {
-        val paths = TemplateManager.getPaths(currentPage+1)
-        val redoPaths = TemplateManager.getRedoPaths(currentPage+1)
+        if (templateManager==null) return
+        val paths = templateManager!!.getPaths(currentPage+1)
+        val redoPaths = templateManager!!.getRedoPaths(currentPage+1)
 
         binding.pdfPageContainer.getDrawingController().setPathsAndRedoPaths(paths, redoPaths)
     }
@@ -202,8 +207,8 @@ class PdfPageDrawingActivity : AppCompatActivity() {
         val paths = binding.pdfPageContainer.getDrawingController().getPaths()
         val redoPaths = binding.pdfPageContainer.getDrawingController().getRedoPaths()
 
-        TemplateManager.setPagePath(currentPage+1, paths)
-        TemplateManager.setPageRedoPath(currentPage+1, redoPaths)
+        templateManager?.setPagePath(currentPage+1, paths)
+        templateManager?.setPageRedoPath(currentPage+1, redoPaths)
 
         return true
     }

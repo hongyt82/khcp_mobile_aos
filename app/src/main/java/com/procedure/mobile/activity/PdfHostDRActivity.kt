@@ -92,20 +92,7 @@ class PdfHostDRActivity : AppCompatActivity() {
 
         val constraintsDocName = ""
         if (constraintsDocName.isNotBlank()) {
-            constraints = try {
-                loadAndValidateConstraints(constraintsDocName).also {
-                    Toast.makeText(
-                        this,
-                        "Constraints OK (${it.pages.size} pages)",
-                        Toast.LENGTH_SHORT
-                    )
-                        .show()
-                }
-            } catch (e: Exception) {
-                Toast.makeText(this, "Constraints error: ${e.message}", Toast.LENGTH_LONG).show()
-                finish() // 치명적이면 액티비티 종료(선택)
-                return
-            }
+            pdfView.loadAssetConstraints(constraintsDocName)
         }
 
         initDrawingTools()
@@ -202,9 +189,10 @@ class PdfHostDRActivity : AppCompatActivity() {
             pdfView.setEnableDrawing(false)
         }
 
-        TemplateManager.templateChangedEvent.observe(this) {
-            pdfView.reDrawing()
-        }
+
+//        TemplateManager.templateChangedEvent.observe(this) {
+//            pdfView.reDrawing()
+//        }
     }
 
     private fun initTvDisplayInfo(){
@@ -253,11 +241,11 @@ class PdfHostDRActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        runCatching {
-            pd?.close()
-            // 이전에 저장된 사항 초기화 후 다시 설정
-            TemplateManager.clear()
-        }
+//        runCatching {
+//            pd?.close()
+//            // 이전에 저장된 사항 초기화 후 다시 설정
+//            TemplateManager.clear()
+//        }
     }
 
     // onCreate 내부: 로드 + 검증 + 상세 로그
@@ -276,7 +264,7 @@ class PdfHostDRActivity : AppCompatActivity() {
         // 현재 객체는 확인용 으로만
         val tpl = Gson().fromJson(json, Template::class.java)
         // 실제 싱글턴 매니져 설정
-        val template = TemplateManager.loadFromJson(json)
+        //val template = TemplateManager.loadFromJson(json)
         Log.i(TAG, "Template :  '$template")
 
         // 메타 검증
@@ -346,25 +334,6 @@ class PdfHostDRActivity : AppCompatActivity() {
         return tpl
     }
 
-    fun loadAndValidateConstraints(assetName: String): ConstraintsForTemplate {
-        fun check(cond: Boolean, okMsg: String, errMsg: String) {
-            if (cond) {
-                Log.d(TAG, "OK  | $okMsg")
-            } else {
-                Log.e(TAG, "FAIL| $errMsg")
-                throw IllegalArgumentException(errMsg)
-            }
-        }
-
-        val json = assets.open(assetName).bufferedReader().use { it.readText() }
-        Log.i(TAG, "Reading '$assetName' (${json.length} bytes)")
-        // 현재 객체는 확인용 으로만
-        val tpl = Gson().fromJson(json, ConstraintsForTemplate::class.java)
-        // 실제 싱글턴 매니져 설정
-        val constraintsForTemplate = ConstraintsManager.loadFromJson(json)
-        Log.i(TAG, "constraints :  '$constraintsForTemplate")
-        return tpl
-    }
 
     /** Source 처리: cached_file(권장) 기반으로 Viewer/PDFBox 초기화 */
     private fun initViewerBySource(mode: String, data: String) {
@@ -575,27 +544,27 @@ class PdfHostDRActivity : AppCompatActivity() {
 //    }
 
     private fun changeTemplateFromControllerEvent(ctrlLog: CtrlLog){
-        val template = TemplateManager.require()
-        var pageTpl: PageTpl? = null
-
-        for(tpt in template.pages) {
-            if (tpt.page == ctrlLog.doc.pageNo+1) {
-                pageTpl = tpt
-                break
-            }
-        }
-
-        if (pageTpl == null) return
-
-        var field: Field? = null
-
-        for(fi in pageTpl.components){
-            if(fi.id == ctrlLog.ctrl.id){
-                field = fi
-                break
-            }
-        }
-        if (field == null) return
-        field.value = ctrlLog.value
+//        val template = TemplateManager.require()
+//        var pageTpl: PageTpl? = null
+//
+//        for(tpt in template.pages) {
+//            if (tpt.page == ctrlLog.doc.pageNo+1) {
+//                pageTpl = tpt
+//                break
+//            }
+//        }
+//
+//        if (pageTpl == null) return
+//
+//        var field: Field? = null
+//
+//        for(fi in pageTpl.components){
+//            if(fi.id == ctrlLog.ctrl.id){
+//                field = fi
+//                break
+//            }
+//        }
+//        if (field == null) return
+//        field.value = ctrlLog.value
     }
 }

@@ -11,7 +11,6 @@ import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 
 /**
- * Template 싱글턴 매니저.
  *
  * - Gson으로 파싱한 Template를 메모리에 보관
  * - 어디서든 즉시 참조 가능
