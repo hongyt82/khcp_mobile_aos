@@ -12,12 +12,14 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleObserver
+import androidx.lifecycle.MutableLiveData
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -48,7 +50,8 @@ class PdfRendererView @JvmOverloads constructor(
     // region Core rendering
     private lateinit var pdfRendererCore: PdfRendererCore
     private lateinit var pdfViewAdapter: PdfViewAdapter
-    private var pdfRendererCoreInitialised = false
+    var pdfRendererCoreInitialised = false
+        private set
     private var cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE
     // endregion
 
@@ -102,6 +105,8 @@ class PdfRendererView @JvmOverloads constructor(
             }
             return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
         }
+
+    val eventInitedRenderCore = MutableLiveData<Unit>()
 
     /**
      * Clears the cache directory of the application.
@@ -235,6 +240,7 @@ class PdfRendererView @JvmOverloads constructor(
         // Now that layout is added, find RecyclerView and other views
         recyclerView = findViewById(R.id.recyclerView)
         pageNo = findViewById(R.id.pageNumber)
+        pageNo.visibility = View.GONE
 
         // Now it's safe to create the adapter and assign it
         pdfViewAdapter = PdfViewAdapter(
@@ -293,6 +299,7 @@ class PdfRendererView @JvmOverloads constructor(
 
         // Start preloading cache into memory immediately after setting up adapter and RecyclerView
         preloadCacheIntoMemory()
+        eventInitedRenderCore.postValue(Unit)
     }
 
     fun loadAssetTemplate(assetName:String){
@@ -354,7 +361,7 @@ class PdfRendererView @JvmOverloads constructor(
     private fun updatePageNumberDisplay(position: Int) {
         if (position != NO_POSITION) {
             pageNo.text = context.getString(R.string.pdfView_page_no, position + 1, totalPageCount)
-            pageNo.visibility = VISIBLE
+            //pageNo.visibility = VISIBLE
             if (position == 0) {
                 pageNo.postDelayed({ pageNo.visibility = GONE }, 3000)
             }

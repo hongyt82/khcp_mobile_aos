@@ -48,7 +48,7 @@ internal class PdfPageScrollListener(
             pageNoTextView.text = pageNoTextView.context.getString(
                 R.string.pdfView_page_no, pageToShow + 1, totalPageCount()
             )
-            pageNoTextView.visibility = TextView.VISIBLE
+            //pageNoTextView.visibility = TextView.VISIBLE
 
             pageNoTextView.removeCallbacks(hideRunnable)
             pageNoTextView.postDelayed(hideRunnable, 3000)

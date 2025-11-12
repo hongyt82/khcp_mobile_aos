@@ -5,25 +5,22 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import com.google.gson.Gson
 import com.procedure.mobile.R
+import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
-import com.procedure.mobile.data.ConstraintsManager
-import com.procedure.mobile.data.TemplateManager
-import com.procedure.mobile.data.ConstraintsForTemplate
-import com.procedure.mobile.data.Template
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.abs
 
 class PdfViewerFragment : Fragment() {
     private lateinit var binding : FragmentPdfViewerBinding
     private lateinit var model: PdfViewerViewModel
 
     private val TAG: String = "PdfViewerFragment"
+    private var curPageNumber = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,8 +35,64 @@ class PdfViewerFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
+        initMenuBarView()
+        initPdfRenderView()
 
         return binding.root
+    }
+
+    private fun initMenuBarView(){
+        binding.menuBarView.viewModel.eventPageNumChange.observe(viewLifecycleOwner) { pageNumber ->
+            if(binding.pdfRenderView.pdfRendererCoreInitialised) {
+                var smoothScroll = true
+                if(abs(curPageNumber-pageNumber) > 3) smoothScroll = false
+
+                curPageNumber = pageNumber.toInt()-1
+                binding.pdfRenderView.jumpToPage(curPageNumber, smoothScroll)
+            }
+        }
+
+        binding.menuBarView.viewModel.drawingMode.observe(viewLifecycleOwner) { drawingMode ->
+            if(binding.pdfRenderView.pdfRendererCoreInitialised) {
+                binding.pdfRenderView.setEnableDrawing(drawingMode)
+            }
+        }
+    }
+
+    private fun initPdfRenderView() {
+        binding.pdfRenderView.eventInitedRenderCore.observe(viewLifecycleOwner) {
+            binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+        }
+
+        binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
+            override fun onPdfRenderSuccess() {
+
+            }
+
+            override fun onError(error: Throwable) {
+                // PDF 렌더 에러
+                Log.e(TAG, "======= ${error.message}")
+            }
+
+            override fun onPdfLoadStart() {
+                // PDF 렌더 스타트
+            }
+
+            override fun onPdfLoadProgress(
+                progress: Int,
+                downloadedBytes: Long,
+                totalBytes: Long?
+            ) {
+                // PDF 로드 진행 상황 관련
+                //
+            }
+
+            override fun onPdfLoadSuccess(absolutePath: String) {}
+            override fun onPdfRenderStart() {}
+            override fun onPageChanged(currentPage: Int, totalPage: Int) {
+                binding.menuBarView.setCurrentPageNumber("$currentPage")
+            }
+        }
     }
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
