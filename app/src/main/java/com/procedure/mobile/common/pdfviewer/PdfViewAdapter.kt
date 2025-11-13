@@ -83,11 +83,16 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
-            templateManager.getPageTpl(position+1)?.let {
-                currentBoundPage = it.pdfPageNo-1
-                if (it.pdfPageNo > 0) {
-                    loadPage(it.pdfPageNo - 1)
+            val pageTpl:PageTpl? = if(templateManager.isInitialized) templateManager.getPageTpl(position+1) else null
+
+            if(pageTpl!=null){
+                currentBoundPage = pageTpl.pdfPageNo-1
+                if (pageTpl.pdfPageNo > 0) {
+                    loadPage(pageTpl.pdfPageNo - 1)
                 }
+            }else{
+                currentBoundPage = position
+                loadPage(position)
             }
 
             initDrawingController()
@@ -164,7 +169,6 @@ class PdfViewAdapter(
                 val pageNo = pair.first
                 val paths = pair.second
                 templateManager.setPagePath(pageNo, paths)
-                Log.d("drawing", "save paths pageNo=$pageNo paths=$paths")
             }
         }
 
@@ -175,7 +179,6 @@ class PdfViewAdapter(
             pageTpl?.let{
                 itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
             }
-            Log.d("drawing", "load paths pageNo=$pageNo paths=$paths")
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {

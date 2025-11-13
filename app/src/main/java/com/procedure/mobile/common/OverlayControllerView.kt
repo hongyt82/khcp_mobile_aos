@@ -40,6 +40,7 @@ import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
 import com.procedure.mobile.data.ResultInfo
 import com.procedure.mobile.data.SizePt
+import com.procedure.mobile.data.Template
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
@@ -62,8 +63,11 @@ class OverlayControllerView @JvmOverloads constructor(
         removeAllViews()
         remove(pageNo)
 
-        val template = templateManager?.require()
-        template?.let{ template ->
+        var templateTemp: Template? = null
+        if(templateManager!=null && templateManager!!.isInitialized) {
+            templateTemp = templateManager!!.require()
+        }
+        templateTemp?.let{ template ->
             var pageTpl: PageTpl? = null
             for(tpt in template.pages) {
                 if (tpt.page-1 == pageNo) {
