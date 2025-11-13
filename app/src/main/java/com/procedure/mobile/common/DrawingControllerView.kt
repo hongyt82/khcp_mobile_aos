@@ -5,7 +5,11 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelStoreOwner
 import com.procedure.mobile.data.DRAW_MODE
+import com.procedure.mobile.data.GlobalDrawingInfo
 
 class DrawingControllerView @JvmOverloads constructor(
     context: Context,
@@ -21,6 +25,10 @@ class DrawingControllerView @JvmOverloads constructor(
     private var basePageHeight:Float = 0f //공통 기준 크기
 
     private var transformMatrix: Matrix? = null // 외부 Matrix 적용용
+    private var pageNo:Int = 0
+
+    private lateinit var globalDrawingInfo: GlobalDrawingInfo
+    val eventChangePaths:MutableLiveData<Pair<Int, List<Pair<Path, Paint>>>> = MutableLiveData()
 
     var doEditing:Boolean = false
         private set(value) {
@@ -30,6 +38,25 @@ class DrawingControllerView @JvmOverloads constructor(
     init {
         setupPaint()
         setLayerType(LAYER_TYPE_HARDWARE, null)
+    }
+
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, drawingInfo: GlobalDrawingInfo, pageNo:Int) {
+        this.pageNo = pageNo
+        globalDrawingInfo = drawingInfo
+        globalDrawingInfo.enableDrawing.observe(lifecycleOwner) { enable ->
+            isEnabled = enable
+        }
+        globalDrawingInfo.drawingMode.observe(lifecycleOwner) { drawingMode ->
+            setDrawingMode(drawingMode)
+            setThickness(globalDrawingInfo.thickness.value!!)
+            setColor(globalDrawingInfo.color.value!!)
+        }
+        globalDrawingInfo.thickness.observe(lifecycleOwner) { thickness ->
+            setThickness(thickness)
+        }
+        globalDrawingInfo.color.observe(lifecycleOwner) { color ->
+            setColor(color)
+        }
     }
 
     fun setBasePageSize(width:Float, height:Float){
@@ -48,7 +75,7 @@ class DrawingControllerView @JvmOverloads constructor(
         }
     }
 
-    fun setColor(color: Int) {
+    private fun setColor(color: Int) {
         if (drawingMode == DRAW_MODE.pen)
             currentPaint.color = (color and 0x00FFFFFF) or 0xFF000000.toInt()
         else if (drawingMode == DRAW_MODE.highlighter){
@@ -58,18 +85,16 @@ class DrawingControllerView @JvmOverloads constructor(
         currentPaint.xfermode = null
     }
 
-    fun setThickness(thickness: Float) {
+    private fun setThickness(thickness: Float) {
         baseThickness = thickness
         if (drawingMode == DRAW_MODE.pen)
             currentPaint.strokeWidth = thickness
         else if (drawingMode == DRAW_MODE.highlighter)
-            currentPaint.strokeWidth = thickness*5
+            currentPaint.strokeWidth = (thickness+6)*5
     }
 
-    fun setDrawingMode(mode: DRAW_MODE) {
+    private fun setDrawingMode(mode: DRAW_MODE) {
         drawingMode = mode
-        setColor(currentPaint.color)
-        setThickness(baseThickness)
     }
 
     fun clearCanvas():Boolean {
@@ -82,15 +107,14 @@ class DrawingControllerView @JvmOverloads constructor(
         return false
     }
 
-    fun setPathsAndRedoPaths(paths: List<Pair<Path, Paint>>?){
+    fun setPaths(paths: List<Pair<Path, Paint>>?){
         this.pathsBase.clear()
         this.paths.clear()
         if (paths!=null) {
             this.pathsBase.addAll(paths)
             this.paths.addAll(paths.toView())
+            invalidate()
         }
-
-        if (paths != null) invalidate()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -190,6 +214,10 @@ class DrawingControllerView @JvmOverloads constructor(
                     erasingDrawLines(touchPoint[0], touchPoint[1])
                 }
             }
+            MotionEvent.ACTION_UP -> {
+                if (doEditing) eventChangePaths.postValue(Pair(pageNo, getPaths()))
+                doEditing = false
+            }
         }
         invalidate()
         return true
@@ -202,18 +230,17 @@ class DrawingControllerView @JvmOverloads constructor(
         }
     }
 
-    fun erasingDrawLines(x:Float, y:Float){
+    fun erasingDrawLines(x: Float, y: Float) {
         val eraseRadius = baseThickness * 2
 
-        // 삭제할 Paths를 모아두는 리스트
-        val pathsToRemove = mutableListOf<Pair<Path, Paint>>()
-
-        paths.forEach { (path, paint) ->
+        // 처음 맞닿은 Path만 삭제하고 종료
+        val iterator = paths.iterator()
+        while (iterator.hasNext()) {
+            val (path, paint) = iterator.next()
             val measure = PathMeasure(path, false)
             val coords = FloatArray(2)
             var distance = 0f
             val step = 5f
-            var shouldRemove = false
 
             while (distance < measure.length) {
                 measure.getPosTan(distance, coords, null)
@@ -221,20 +248,13 @@ class DrawingControllerView @JvmOverloads constructor(
                 val dy = coords[1] - y
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble())
                 if (dist <= eraseRadius) {
-                    shouldRemove = true
-                    break
+                    iterator.remove()  // 해당 Path만 삭제
+                    doEditing = true
+                    invalidate()
+                    return  // 첫 번째 매칭된 Path만 지우고 종료
                 }
                 distance += step
             }
-
-            if (shouldRemove) pathsToRemove.add(path to paint)
-        }
-
-        // 실제 삭제
-        if (pathsToRemove.isNotEmpty()) {
-            paths.removeAll(pathsToRemove)
-            doEditing = true
-            invalidate()
         }
     }
 }

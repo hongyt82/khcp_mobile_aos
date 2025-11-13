@@ -13,10 +13,13 @@ import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.DRAW_MODE
+import com.procedure.mobile.data.GlobalDrawingInfo
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
@@ -24,25 +27,16 @@ import kotlinx.coroutines.*
 
 class PdfViewAdapter(
     private val context: Context,
+    private val owner: ViewModelStoreOwner,
+    private val lifecycleOwner: LifecycleOwner,
     private val renderer: PdfRendererCore,
     private val parentView: PdfRendererView,
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean,
     private val templateManager: TemplateManager,
-    private val constraintsManager: ConstraintsManager
+    private val constraintsManager: ConstraintsManager,
+    private val drawingInfo: GlobalDrawingInfo
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
-
-    var enableDrawing = false
-        set(value) {field = value}
-
-    var drawingColor = Color.BLACK
-        set(value) { field = value}
-
-    var drawingThickness = 5f
-        set(value) { field = value }
-
-    var drawingMode = DRAW_MODE.pen
-        set(value) { field = value}
 
     private var doClearDraw = false
 
@@ -87,6 +81,7 @@ class PdfViewAdapter(
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
             itemBinding.overlayContainer.templateManager = templateManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
+            itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
             templateManager.getPageTpl(position+1)?.let {
                 currentBoundPage = it.pdfPageNo-1
@@ -157,26 +152,30 @@ class PdfViewAdapter(
         }
 
         private fun initDrawingController() {
-            itemBinding.drawControllerView.isEnabled = enableDrawing
-            itemBinding.drawControllerView.setColor(drawingColor)
-            itemBinding.drawControllerView.setThickness(drawingThickness)
             itemBinding.drawControllerView.matrix = itemBinding.pageView.matrix
-            itemBinding.drawControllerView.setDrawingMode(drawingMode)
 
             when {
                 doClearDraw -> { doClearDraw=false; itemBinding.drawControllerView.clearCanvas() }
             }
 
             setDrawingControllerWithPageNo(currentBoundPage + 1)
+
+            itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { pair ->
+                val pageNo = pair.first
+                val paths = pair.second
+                templateManager.setPagePath(pageNo, paths)
+                Log.d("drawing", "save paths pageNo=$pageNo paths=$paths")
+            }
         }
 
         private fun setDrawingControllerWithPageNo(pageNo: Int) {
             val paths = templateManager.getPaths(pageNo)
-            itemBinding.drawControllerView.setPathsAndRedoPaths(paths)
+            itemBinding.drawControllerView.setPaths(paths)
             val pageTpl:PageTpl? = templateManager.getPageTpl(pageNo)
             pageTpl?.let{
                 itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
             }
+            Log.d("drawing", "load paths pageNo=$pageNo paths=$paths")
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {
@@ -263,22 +262,6 @@ class PdfViewAdapter(
                 interpolator = LinearInterpolator()
                 duration = 300
             })
-        }
-
-        fun updateDrawingEnabled(enable: Boolean) {
-            itemBinding.drawControllerView.isEnabled = enable
-        }
-
-        fun updateDrawingColor(color: Int) {
-            itemBinding.drawControllerView.setColor(color)
-        }
-
-        fun updateDrawingThickness(thickness: Float) {
-            itemBinding.drawControllerView.setThickness(thickness)
-        }
-
-        fun updateDrawingMode(mode: DRAW_MODE) {
-            itemBinding.drawControllerView.setDrawingMode(mode)
         }
     }
 }

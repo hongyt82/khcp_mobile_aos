@@ -9,7 +9,9 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
+import com.procedure.mobile.common.DrawingControllerView
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
+import com.procedure.mobile.data.GlobalDrawingInfo
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import java.io.File
 import java.io.FileOutputStream
@@ -36,6 +38,7 @@ class PdfViewerFragment : Fragment() {
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
+        binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
         initMenuBarView()
         initPdfRenderView()
@@ -101,15 +104,16 @@ class PdfViewerFragment : Fragment() {
 
     private fun initFloatingDrawingToolbox() {
         binding.floatingDrawingToolbox.viewModel.drawMode.observe(viewLifecycleOwner) { mode ->
-            binding.pdfRenderView.setDrawingMode(mode)
+            binding.pdfRenderView.drawingInfo.drawingMode.postValue(mode)
         }
 
         binding.floatingDrawingToolbox.viewModel.penColor.observe(viewLifecycleOwner) { color ->
-            binding.pdfRenderView.setDrawingColor(color)
+            binding.pdfRenderView.drawingInfo.color.postValue(color)
         }
 
         binding.floatingDrawingToolbox.viewModel.penThickness.observe(viewLifecycleOwner) { thickness ->
-            binding.pdfRenderView.setDrawingThickness(thickness.toFloat())
+            binding.pdfRenderView.drawingInfo.thickness.postValue(thickness.toFloat())
+
         }
     }
 

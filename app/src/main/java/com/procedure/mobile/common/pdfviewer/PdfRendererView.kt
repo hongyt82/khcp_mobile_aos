@@ -20,7 +20,9 @@ import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -33,6 +35,7 @@ import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.DRAW_MODE
+import com.procedure.mobile.data.GlobalDrawingInfo
 import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +52,9 @@ import java.io.File
 class PdfRendererView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr), LifecycleObserver {
+
+    private lateinit var viewModelStoreOwner: ViewModelStoreOwner
+    private lateinit var lifecycleOwner: LifecycleOwner
 
     // region Core rendering
     private lateinit var pdfRendererCore: PdfRendererCore
@@ -90,6 +96,8 @@ class PdfRendererView @JvmOverloads constructor(
     private val viewScope = CoroutineScope(viewJob + Dispatchers.IO)
     // endregion
 
+    val drawingInfo = GlobalDrawingInfo()
+
     var zoomListener: ZoomListener? = null
     var statusListener: StatusCallBack? = null
 
@@ -122,6 +130,11 @@ class PdfRendererView @JvmOverloads constructor(
 
     init {
         getAttrs(attrs, defStyleAttr)
+    }
+
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
+        viewModelStoreOwner = owner
+        this.lifecycleOwner = lifecycleOwner
     }
 
     /**
@@ -248,12 +261,15 @@ class PdfRendererView @JvmOverloads constructor(
         // Now it's safe to create the adapter and assign it
         pdfViewAdapter = PdfViewAdapter(
             context,
+            viewModelStoreOwner,
+            lifecycleOwner,
             pdfRendererCore,
             this,
             pageMargin,
             enableLoadingForPages,
             templateManager,
-            constraintsManager
+            constraintsManager,
+            drawingInfo
         )
 
         recyclerView.apply {
@@ -530,47 +546,9 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun setEnableDrawing(isEnabled: Boolean) {
-        pdfViewAdapter.enableDrawing = isEnabled
         //recyclerView.snapToNearestPage()
         recyclerView.setScrollEnabled(!isEnabled)
-
-        for (i in 0 until pdfViewAdapter.itemCount) {
-            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
-                (holder as PdfPageViewHolder).updateDrawingEnabled(isEnabled)
-            }
-        }
-
-    }
-
-
-    fun setDrawingColor(color: Int) {
-        pdfViewAdapter.drawingColor = color
-
-        for (i in 0 until pdfViewAdapter.itemCount) {
-            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
-                (holder as PdfPageViewHolder).updateDrawingColor(color)
-            }
-        }
-    }
-
-    fun setDrawingThickness(thickness: Float) {
-        pdfViewAdapter.drawingThickness = thickness
-
-        for (i in 0 until pdfViewAdapter.itemCount) {
-            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
-                (holder as PdfPageViewHolder).updateDrawingThickness(thickness)
-            }
-        }
-    }
-
-    fun setDrawingMode(mode: DRAW_MODE) {
-        pdfViewAdapter.drawingMode = mode
-
-        for (i in 0 until pdfViewAdapter.itemCount) {
-            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
-                (holder as PdfPageViewHolder).updateDrawingMode(mode)
-            }
-        }
+        drawingInfo.enableDrawing.postValue(isEnabled)
     }
 
     fun clearDrawing(){

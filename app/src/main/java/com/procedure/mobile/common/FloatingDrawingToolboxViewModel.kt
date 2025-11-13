@@ -9,7 +9,7 @@ import com.procedure.mobile.data.DRAW_MODE
 
 
 class FloatingDrawingToolboxViewModel : ViewModel() {
-    val isExpanded = MutableLiveData(false)
+    val isExpanded = MutableLiveData(true)
     val drawMode = MutableLiveData(DRAW_MODE.pen)
     val penColor = MutableLiveData(Color.BLACK)
     val penThickness = MutableLiveData(5)
