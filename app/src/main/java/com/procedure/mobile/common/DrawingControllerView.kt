@@ -5,18 +5,18 @@ import android.graphics.*
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import com.procedure.mobile.data.DRAW_MODE
 
 class DrawingControllerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
-
+    private var drawingMode = DRAW_MODE.pen
+    private var baseThickness = 5f
     private var currentPath = Path()
     private var currentPaint = Paint()
     private val pathsBase = mutableListOf<Pair<Path, Paint>>()
-    private val redoPathsBase = mutableListOf<Pair<Path, Paint>>()
     private val paths = mutableListOf<Pair<Path, Paint>>()
-    private val redoPaths = mutableListOf<Pair<Path, Paint>>()
     private var basePageWidth:Float = 0f  //공통 기준 크기
     private var basePageHeight:Float = 0f //공통 기준 크기
 
@@ -40,7 +40,7 @@ class DrawingControllerView @JvmOverloads constructor(
     private fun setupPaint() {
         currentPaint = Paint().apply {
             color = Color.BLACK
-            strokeWidth = 5f
+            strokeWidth = baseThickness
             style = Paint.Style.STROKE
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
@@ -49,69 +49,48 @@ class DrawingControllerView @JvmOverloads constructor(
     }
 
     fun setColor(color: Int) {
-        currentPaint.color = color
+        if (drawingMode == DRAW_MODE.pen)
+            currentPaint.color = (color and 0x00FFFFFF) or 0xFF000000.toInt()
+        else if (drawingMode == DRAW_MODE.highlighter){
+            currentPaint.color = (color and 0x00FFFFFF) or 0x66000000.toInt()
+        }
+
         currentPaint.xfermode = null
     }
 
     fun setThickness(thickness: Float) {
-        currentPaint.strokeWidth = thickness
+        baseThickness = thickness
+        if (drawingMode == DRAW_MODE.pen)
+            currentPaint.strokeWidth = thickness
+        else if (drawingMode == DRAW_MODE.highlighter)
+            currentPaint.strokeWidth = thickness*5
     }
 
-    fun useEraser() {
-        currentPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-    }
-
-    fun usePen() {
-        currentPaint.xfermode = null
+    fun setDrawingMode(mode: DRAW_MODE) {
+        drawingMode = mode
+        setColor(currentPaint.color)
+        setThickness(baseThickness)
     }
 
     fun clearCanvas():Boolean {
-        if (paths.isNotEmpty() || redoPaths.isNotEmpty()) {
+        if (paths.isNotEmpty()) {
             doEditing = true
             paths.clear()
-            redoPaths.clear()
             invalidate()
             return true
         }
         return false
     }
 
-    fun undo():Boolean {
-        if (paths.isNotEmpty()) {
-            doEditing = true
-            redoPaths.add(paths.removeLast())
-            invalidate()
-            return  true
-        }
-        return false
-    }
-
-    fun redo():Boolean {
-        if (redoPaths.isNotEmpty()) {
-            doEditing = true
-            paths.add(redoPaths.removeLast())
-            invalidate()
-            return  true
-        }
-        return false
-    }
-
-    fun setPathsAndRedoPaths(paths: List<Pair<Path, Paint>>?, redoPaths: List<Pair<Path, Paint>>?){
+    fun setPathsAndRedoPaths(paths: List<Pair<Path, Paint>>?){
         this.pathsBase.clear()
-        this.redoPathsBase.clear()
-        this.redoPaths.clear()
         this.paths.clear()
         if (paths!=null) {
             this.pathsBase.addAll(paths)
             this.paths.addAll(paths.toView())
         }
 
-        if (redoPaths!=null) {
-            this.redoPaths.addAll(redoPaths)
-            this.redoPaths.addAll(redoPaths.toView())
-        }
-
-        if (paths != null || redoPaths != null) invalidate()
+        if (paths != null) invalidate()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -121,18 +100,11 @@ class DrawingControllerView @JvmOverloads constructor(
             if (pathsBase.isNotEmpty() && paths.isEmpty()) {
                 paths.addAll(pathsBase.toView())
             }
-            if (redoPathsBase.isNotEmpty() && redoPaths.isEmpty()) {
-                redoPaths.addAll(redoPathsBase.toView())
-            }
         }
     }
 
     fun getPaths():List<Pair<Path, Paint>>{
         return paths.toModel()
-    }
-
-    fun getRedoPaths():List<Pair<Path, Paint>>{
-        return redoPaths.toModel()
     }
 
     private fun List<Pair<Path, Paint>>.toView():List<Pair<Path, Paint>>{
@@ -206,12 +178,17 @@ class DrawingControllerView @JvmOverloads constructor(
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
-                redoPaths.clear()
-                currentPath = Path().apply { moveTo(touchPoint[0], touchPoint[1]) }
-                paths.add(Pair(currentPath, Paint(currentPaint)))
+                if (drawingMode != DRAW_MODE.eraser) {
+                    currentPath = Path().apply { moveTo(touchPoint[0], touchPoint[1]) }
+                    paths.add(Pair(currentPath, Paint(currentPaint)))
+                }
             }
             MotionEvent.ACTION_MOVE -> {
-                currentPath.lineTo(touchPoint[0], touchPoint[1])
+                if (drawingMode != DRAW_MODE.eraser) {
+                    currentPath.lineTo(touchPoint[0], touchPoint[1])
+                } else {
+                    erasingDrawLines(touchPoint[0], touchPoint[1])
+                }
             }
         }
         invalidate()
@@ -222,6 +199,42 @@ class DrawingControllerView @JvmOverloads constructor(
         transformMatrix?.let { canvas.concat(it) }
         paths.forEach { (path, paint) ->
             canvas.drawPath(path, paint)
+        }
+    }
+
+    fun erasingDrawLines(x:Float, y:Float){
+        val eraseRadius = baseThickness * 2
+
+        // 삭제할 Paths를 모아두는 리스트
+        val pathsToRemove = mutableListOf<Pair<Path, Paint>>()
+
+        paths.forEach { (path, paint) ->
+            val measure = PathMeasure(path, false)
+            val coords = FloatArray(2)
+            var distance = 0f
+            val step = 5f
+            var shouldRemove = false
+
+            while (distance < measure.length) {
+                measure.getPosTan(distance, coords, null)
+                val dx = coords[0] - x
+                val dy = coords[1] - y
+                val dist = Math.hypot(dx.toDouble(), dy.toDouble())
+                if (dist <= eraseRadius) {
+                    shouldRemove = true
+                    break
+                }
+                distance += step
+            }
+
+            if (shouldRemove) pathsToRemove.add(path to paint)
+        }
+
+        // 실제 삭제
+        if (pathsToRemove.isNotEmpty()) {
+            paths.removeAll(pathsToRemove)
+            doEditing = true
+            invalidate()
         }
     }
 }

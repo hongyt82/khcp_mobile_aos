@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.DRAW_MODE
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
@@ -32,27 +33,21 @@ class PdfViewAdapter(
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     var enableDrawing = false
-        set(value) { field = value; notifyDataSetChanged() }
+        set(value) {field = value}
 
     var drawingColor = Color.BLACK
-        set(value) { field = value; notifyDataSetChanged() }
+        set(value) { field = value}
 
     var drawingThickness = 5f
-        set(value) { field = value; notifyDataSetChanged() }
+        set(value) { field = value }
 
-    var usingPen = true
-        set(value) { field = value; notifyDataSetChanged() }
-
-    var usingEraser = false
-        set(value) { field = value; notifyDataSetChanged() }
+    var drawingMode = DRAW_MODE.pen
+        set(value) { field = value}
 
     private var doClearDraw = false
-    private var doUndoDraw = false
-    private var doRedoDraw = false
 
     fun clearDrawing() { doClearDraw = true; notifyDataSetChanged() }
-    fun undoDrawing() { doUndoDraw = true; notifyDataSetChanged() }
-    fun redoDrawing() { doRedoDraw = true; notifyDataSetChanged() }
+
     fun reDrawing() { notifyDataSetChanged() }
 
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
@@ -166,13 +161,10 @@ class PdfViewAdapter(
             itemBinding.drawControllerView.setColor(drawingColor)
             itemBinding.drawControllerView.setThickness(drawingThickness)
             itemBinding.drawControllerView.matrix = itemBinding.pageView.matrix
+            itemBinding.drawControllerView.setDrawingMode(drawingMode)
 
             when {
                 doClearDraw -> { doClearDraw=false; itemBinding.drawControllerView.clearCanvas() }
-                doUndoDraw  -> { doUndoDraw=false; itemBinding.drawControllerView.undo() }
-                doRedoDraw  -> { doRedoDraw=false; itemBinding.drawControllerView.redo() }
-                usingPen    -> itemBinding.drawControllerView.usePen()
-                usingEraser -> itemBinding.drawControllerView.useEraser()
             }
 
             setDrawingControllerWithPageNo(currentBoundPage + 1)
@@ -180,8 +172,7 @@ class PdfViewAdapter(
 
         private fun setDrawingControllerWithPageNo(pageNo: Int) {
             val paths = templateManager.getPaths(pageNo)
-            val redoPaths = templateManager.getRedoPaths(pageNo)
-            itemBinding.drawControllerView.setPathsAndRedoPaths(paths, redoPaths)
+            itemBinding.drawControllerView.setPathsAndRedoPaths(paths)
             val pageTpl:PageTpl? = templateManager.getPageTpl(pageNo)
             pageTpl?.let{
                 itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
@@ -272,6 +263,22 @@ class PdfViewAdapter(
                 interpolator = LinearInterpolator()
                 duration = 300
             })
+        }
+
+        fun updateDrawingEnabled(enable: Boolean) {
+            itemBinding.drawControllerView.isEnabled = enable
+        }
+
+        fun updateDrawingColor(color: Int) {
+            itemBinding.drawControllerView.setColor(color)
+        }
+
+        fun updateDrawingThickness(thickness: Float) {
+            itemBinding.drawControllerView.setThickness(thickness)
+        }
+
+        fun updateDrawingMode(mode: DRAW_MODE) {
+            itemBinding.drawControllerView.setDrawingMode(mode)
         }
     }
 }

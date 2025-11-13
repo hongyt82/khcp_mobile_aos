@@ -1,0 +1,41 @@
+package com.procedure.mobile.common
+
+import android.graphics.Color
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.map
+import com.procedure.mobile.data.DRAW_MODE
+
+
+class FloatingDrawingToolboxViewModel : ViewModel() {
+    val isExpanded = MutableLiveData(false)
+    val drawMode = MutableLiveData(DRAW_MODE.pen)
+    val penColor = MutableLiveData(Color.BLACK)
+    val penThickness = MutableLiveData(5)
+
+    val showColorThicknessPanel: LiveData<Boolean> = drawMode.map {
+        it == DRAW_MODE.pen || it == DRAW_MODE.highlighter
+    }
+
+    val isPenMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.pen }
+    val isHighlighterMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.highlighter }
+    val isEraserMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.eraser }
+
+    fun toggleExpand() {
+        isExpanded.value = !(isExpanded.value ?: false)
+    }
+
+    fun selectMode(smode: String) {
+        when{
+            smode.equals("pen",true) -> drawMode.value = DRAW_MODE.pen
+            smode.equals("highlighter",true) -> drawMode.value = DRAW_MODE.highlighter
+            smode.equals("eraser",true) -> drawMode.value = DRAW_MODE.eraser
+        }
+    }
+
+    fun onColorSelected(position: Int) {
+        val colors = listOf(Color.BLACK, Color.RED, Color.BLUE, Color.GREEN, Color.YELLOW)
+        penColor.value = colors.getOrElse(position) { Color.BLACK }
+    }
+}

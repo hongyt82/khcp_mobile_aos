@@ -1,6 +1,7 @@
 package com.procedure.mobile.adapter
 
 import android.view.View
+import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.annotation.DrawableRes
@@ -9,6 +10,7 @@ import androidx.databinding.BindingAdapter
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.findViewTreeLifecycleOwner
 
 object BindingAdapters {
 
@@ -31,7 +33,7 @@ object BindingAdapters {
     }
 
     @JvmStatic
-    @BindingAdapter("visiableIf")
+    @BindingAdapter("visibleIf")
     fun setVisibleIf(view: View, visible: Boolean?) {
         view.visibility = if (visible == true) View.VISIBLE else View.GONE
     }
@@ -49,5 +51,31 @@ object BindingAdapters {
     @BindingAdapter("visibleElse")
     fun setVisibleElse(view: View, visible: Boolean?) {
         view.visibility = if (visible == false) View.VISIBLE else View.GONE
+    }
+
+//    @JvmStatic
+//    @BindingAdapter("visibleIf")
+//    fun View.setVisibleIf(value: Boolean?) {
+//        this.visibility = if (value == true) View.VISIBLE else View.GONE
+//    }
+//
+//    @JvmStatic
+//    @BindingAdapter("visibleElse")
+//    fun View.setVisibleElse(value: Boolean?) {
+//        this.visibility = if (value == false) View.VISIBLE else View.GONE
+//    }
+
+    @JvmStatic
+    @BindingAdapter("penColorBinding", "buttonColor", requireAll = true)
+    fun bindPenColor(button: Button, liveData: MutableLiveData<Int>?, color: Int) {
+        val lifecycleOwner = button.findViewTreeLifecycleOwner() ?: return
+
+        liveData?.observe(lifecycleOwner) { selectedColor ->
+            button.isSelected = (selectedColor == color)
+        }
+
+        button.setOnClickListener {
+            liveData?.value = color
+        }
     }
 }

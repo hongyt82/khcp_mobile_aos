@@ -69,7 +69,7 @@
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnQRCode()}"
             android:src="@drawable/baseline_qr_code_24"
-            app:visiableIf="@{viewModel.showBtnQRCode}"/>
+            app:visibleIf="@{viewModel.showBtnQRCode}"/>
 
         <ImageButton
             android:id="@+id/btnShowGroupBox"
@@ -79,7 +79,7 @@
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnShowGroupBox()}"
             app:srcCompat="@drawable/baseline_3691o_overall"
-            app:visiableIf="@{viewModel.showBtnShowGroupBox}"/>
+            app:visibleIf="@{viewModel.showBtnShowGroupBox}"/>
 
         <Space
             android:layout_width="wrap_content"
@@ -105,7 +105,7 @@
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
             android:orientation="horizontal"
-            app:visiableIf="@{viewModel.networkSyncMode}">
+            app:visibleIf="@{viewModel.networkSyncMode}">
 
             <CheckBox
                 android:id="@+id/cbSyncScroll"

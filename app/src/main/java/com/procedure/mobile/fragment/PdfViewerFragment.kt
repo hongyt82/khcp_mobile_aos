@@ -35,6 +35,8 @@ class PdfViewerFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
+        binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
+
         initMenuBarView()
         initPdfRenderView()
 
@@ -55,6 +57,7 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.drawingMode.observe(viewLifecycleOwner) { drawingMode ->
             if(binding.pdfRenderView.pdfRendererCoreInitialised) {
                 binding.pdfRenderView.setEnableDrawing(drawingMode)
+                binding.floatingDrawingToolbox.visibility = if(drawingMode) View.VISIBLE else View.GONE
             }
         }
     }
@@ -62,6 +65,7 @@ class PdfViewerFragment : Fragment() {
     private fun initPdfRenderView() {
         binding.pdfRenderView.eventInitedRenderCore.observe(viewLifecycleOwner) {
             binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+            initFloatingDrawingToolbox()
         }
 
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
@@ -92,6 +96,20 @@ class PdfViewerFragment : Fragment() {
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 binding.menuBarView.setCurrentPageNumber("$currentPage")
             }
+        }
+    }
+
+    private fun initFloatingDrawingToolbox() {
+        binding.floatingDrawingToolbox.viewModel.drawMode.observe(viewLifecycleOwner) { mode ->
+            binding.pdfRenderView.setDrawingMode(mode)
+        }
+
+        binding.floatingDrawingToolbox.viewModel.penColor.observe(viewLifecycleOwner) { color ->
+            binding.pdfRenderView.setDrawingColor(color)
+        }
+
+        binding.floatingDrawingToolbox.viewModel.penThickness.observe(viewLifecycleOwner) { thickness ->
+            binding.pdfRenderView.setDrawingThickness(thickness.toFloat())
         }
     }
 

@@ -59,35 +59,11 @@
         </activity>
 
         <activity
-            android:name=".activity.TestPDFEntryActivity"
-            android:screenOrientation="portrait"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize">
-            <!-- <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter> -->
-        </activity>
-
-        <activity
-            android:name=".activity.PdfHostDRActivity"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
-
-
-        <activity
             android:name=".activity.webview.WebViewActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial" />
 
-        <activity
-            android:name=".activity.PdfPageDrawingActivity"
-            android:theme="@style/AppThemeMaterial"
-            android:configChanges="orientation|screenSize|keyboardHidden"/>
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -2,6 +2,7 @@ package com.procedure.mobile.common.pdfviewer
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.content.res.TypedArray
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -26,10 +27,12 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
+import com.procedure.mobile.common.pdfviewer.PdfViewAdapter.PdfPageViewHolder
 import com.procedure.mobile.common.pdfviewer.PinchZoomRecyclerView2
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.DRAW_MODE
 import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -530,36 +533,48 @@ class PdfRendererView @JvmOverloads constructor(
         pdfViewAdapter.enableDrawing = isEnabled
         //recyclerView.snapToNearestPage()
         recyclerView.setScrollEnabled(!isEnabled)
+
+        for (i in 0 until pdfViewAdapter.itemCount) {
+            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
+                (holder as PdfPageViewHolder).updateDrawingEnabled(isEnabled)
+            }
+        }
+
     }
+
 
     fun setDrawingColor(color: Int) {
         pdfViewAdapter.drawingColor = color
+
+        for (i in 0 until pdfViewAdapter.itemCount) {
+            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
+                (holder as PdfPageViewHolder).updateDrawingColor(color)
+            }
+        }
     }
 
     fun setDrawingThickness(thickness: Float) {
         pdfViewAdapter.drawingThickness = thickness
+
+        for (i in 0 until pdfViewAdapter.itemCount) {
+            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
+                (holder as PdfPageViewHolder).updateDrawingThickness(thickness)
+            }
+        }
     }
 
-    fun usePen(){
-        pdfViewAdapter.usingPen = true
-        pdfViewAdapter.usingEraser = false
-    }
+    fun setDrawingMode(mode: DRAW_MODE) {
+        pdfViewAdapter.drawingMode = mode
 
-    fun useEraser(){
-        pdfViewAdapter.usingPen = false
-        pdfViewAdapter.usingEraser = true
+        for (i in 0 until pdfViewAdapter.itemCount) {
+            recyclerView.findViewHolderForAdapterPosition(i)?.let { holder ->
+                (holder as PdfPageViewHolder).updateDrawingMode(mode)
+            }
+        }
     }
 
     fun clearDrawing(){
         pdfViewAdapter.clearDrawing()
-    }
-
-    fun redoDrawing(){
-        pdfViewAdapter.redoDrawing()
-    }
-
-    fun undoDrawing(){
-        pdfViewAdapter.undoDrawing()
     }
 
     fun reDrawing(){
@@ -570,5 +585,10 @@ class PdfRendererView @JvmOverloads constructor(
     suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
         if(!pdfRendererCore.getIsRenderOpen()) return null
         return pdfRendererCore.getBitmapFromCache(pageNo)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration?) {
+        super.onConfigurationChanged(newConfig)
+        pdfViewAdapter.notifyDataSetChanged()
     }
 }
