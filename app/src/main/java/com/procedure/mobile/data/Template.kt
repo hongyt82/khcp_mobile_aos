@@ -129,6 +129,7 @@ data class PathsAndRedos(
 )
 
 data class Attachment(
+    var id:String,
     var type:String,
     var url:String?,
     var text:String?,

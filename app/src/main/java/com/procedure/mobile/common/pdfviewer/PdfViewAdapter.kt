@@ -85,6 +85,14 @@ class PdfViewAdapter(
                     currentBoundPage = pageTpl.pdfPageNo - 1
                     if (pageTpl.pdfPageNo > 0) {
                         loadPage(pageTpl.pdfPageNo - 1)
+                    }else{
+                        itemBinding.pageView.post {
+                            val actualWidth = context.resources.displayMetrics.widthPixels
+                            val aspectRatio = pageTpl.width.toFloat() / pageTpl.height.toFloat()
+                            val height = (actualWidth / aspectRatio).toInt()
+
+                            itemBinding.updateLayoutParams(height)
+                        }
                     }
                 }
             }else{

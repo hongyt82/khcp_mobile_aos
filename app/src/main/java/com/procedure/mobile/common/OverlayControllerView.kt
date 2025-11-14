@@ -86,13 +86,98 @@ class OverlayControllerView @JvmOverloads constructor(
         constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
 
 
-        if (width > 0 && height > 0) loadControls(width, height)
+        loadControls(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        setSizeChangedControls(w, h)
+    }
 
-        loadControls(w, h)
+    private fun setSizeChangedControls(layoutWidth:Int, layoutHeight:Int){
+        curPageTpl?.let { pageTpl ->
+            val listCtrl = pageTpl.components
+            val pagesize = SizePt(pageTpl.width, pageTpl.height)
+
+            sizeContainer = Size(layoutWidth, layoutHeight)
+            var isChangeSized = false
+            for (ctrlInfo in listCtrl) {
+                findControllerWithControlId(ctrlInfo.id)?.let { ctrl ->
+                    setSizeChangedControl(ctrlInfo, pagesize, ctrl)
+                    isChangeSized = true
+                }
+            }
+
+            pageTpl.attachments?.let {
+                for(attachment in it) {
+                    findControllerWithControlId(attachment.id)?.let { ctrl ->
+                        setSizeChangedControl(attachment, pagesize, ctrl)
+                        isChangeSized = true
+                    }
+                }
+            }
+            if (isChangeSized) invalidate()
+        }
+    }
+
+    private fun findControllerWithControlId(controlId: String) : View?{
+        for(ctrl in children){
+            val curCI = ctrl.tag as ControlInfo
+            if(curCI.id == controlId) return ctrl
+        }
+        return null
+    }
+
+    private fun setSizeChangedControl(field: Field,
+                                      pageSize: SizePt,
+                                      controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, field.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, field.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, field.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, field.height)
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+        }
+    }
+
+    private fun setSizeChangedControl(attachment: Attachment,
+                                      pageSize: SizePt,
+                                      controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            Log.d("test", "attachment id:${attachment.id} xpos:${attachment.x} ypos:${attachment.y} width:${attachment.width} height:${attachment.height}")
+            Log.d("test", "attachment containerWidth:${containerWidth} containerHeight:${containerHeight} pageSize(${pageSize.w}, ${pageSize.h})")
+            Log.d("test", "attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+
+            layoutParams = params
+        }
     }
 
     private fun loadControls(layoutWidth:Int, layoutHeight:Int){
@@ -217,7 +302,10 @@ class OverlayControllerView @JvmOverloads constructor(
 
             layoutParams = params
 
-            tag = ControlInfo("${pageNo}0000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
         }
 
         addView(ctrl)
@@ -500,7 +588,6 @@ class OverlayControllerView @JvmOverloads constructor(
                     controller: View
     ):PdfOverlayControl {
         controller.apply {
-
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
