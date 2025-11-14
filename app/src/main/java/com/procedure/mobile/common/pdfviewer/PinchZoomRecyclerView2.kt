@@ -326,7 +326,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
             val imageView = frame.getChildAt(0) as? ImageView ?: continue
             val overlay = frame.getChildAt(1) as? OverlayControllerView ?: continue
 
-            overlay.updateControls(imageView.imageMatrix)
+            //overlay.updateControls(imageView.imageMatrix)
             //PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
         }
     }

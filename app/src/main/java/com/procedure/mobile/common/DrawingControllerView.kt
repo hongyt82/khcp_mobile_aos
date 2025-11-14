@@ -3,6 +3,7 @@ package com.procedure.mobile.common
 import android.content.Context
 import android.graphics.*
 import android.util.AttributeSet
+import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
@@ -19,7 +20,7 @@ class DrawingControllerView @JvmOverloads constructor(
     private var baseThickness = 5f
     private var currentPath = Path()
     private var currentPaint = Paint()
-    private val pathsBase = mutableListOf<Pair<Path, Paint>>()
+    private val originPaths = mutableListOf<Pair<Path, Paint>>()
     private val paths = mutableListOf<Pair<Path, Paint>>()
     private var basePageWidth:Float = 0f  //공통 기준 크기
     private var basePageHeight:Float = 0f //공통 기준 크기
@@ -59,9 +60,18 @@ class DrawingControllerView @JvmOverloads constructor(
         }
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        paths.clear()
+        paths.addAll(originPaths.toView())
+        invalidate()
+    }
+
     fun setBasePageSize(width:Float, height:Float){
         basePageWidth = width
         basePageHeight = height
+
+        Log.d("size", "setBasePageSize width:${width} height:${height}")
     }
 
     private fun setupPaint() {
@@ -100,6 +110,7 @@ class DrawingControllerView @JvmOverloads constructor(
     fun clearCanvas():Boolean {
         if (paths.isNotEmpty()) {
             doEditing = true
+            originPaths.clear()
             paths.clear()
             invalidate()
             return true
@@ -107,23 +118,13 @@ class DrawingControllerView @JvmOverloads constructor(
         return false
     }
 
-    fun setPaths(paths: List<Pair<Path, Paint>>?){
-        this.pathsBase.clear()
-        this.paths.clear()
-        if (paths!=null) {
-            this.pathsBase.addAll(paths)
-            this.paths.addAll(paths.toView())
+    fun setPaths(inpaths: List<Pair<Path, Paint>>?){
+        originPaths.clear()
+        paths.clear()
+        if (inpaths!=null) {
+            originPaths.addAll(inpaths)
+            paths.addAll(inpaths.toView())
             invalidate()
-        }
-    }
-
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        super.onSizeChanged(w, h, oldw, oldh)
-
-        if (w > 0 && h > 0) {
-            if (pathsBase.isNotEmpty() && paths.isEmpty()) {
-                paths.addAll(pathsBase.toView())
-            }
         }
     }
 
@@ -215,6 +216,8 @@ class DrawingControllerView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP -> {
+                originPaths.clear()
+                originPaths.addAll(getPaths())
                 if (doEditing) eventChangePaths.postValue(Pair(pageNo, getPaths()))
                 doEditing = false
             }

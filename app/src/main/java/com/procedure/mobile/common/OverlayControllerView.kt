@@ -21,6 +21,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
@@ -90,10 +91,6 @@ class OverlayControllerView @JvmOverloads constructor(
                 Size(width, height)
             }
 
-            // }
-
-
-
             for (ctrlInfo in listCtrl) {
                 var constraints : ConstraintsInComponent?=null
                 if(constraintsCtrlInPage != null) {
@@ -121,25 +118,25 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    fun updateControls(matrix: Matrix) {
-        for (control in children) {
-            val info = control.tag as ControlInfo
-            val src = floatArrayOf(
-                info.x, info.y,
-                info.x + info.width, info.y + info.height
-            )
-            matrix.mapPoints(src)
-
-            val lp = control.layoutParams as FrameLayout.LayoutParams
-            lp.leftMargin = src[0].toInt()
-            lp.topMargin = src[1].toInt()
-            lp.width = (src[2] - src[0]).toInt()
-            lp.height = (src[3] - src[1]).toInt()
-            control.layoutParams = lp
-        }
-        //requestLayout()
-        invalidate()
-    }
+//    fun updateControls(matrix: Matrix) {
+//        for (control in children) {
+//            val info = control.tag as ControlInfo
+//            val src = floatArrayOf(
+//                info.x, info.y,
+//                info.x + info.width, info.y + info.height
+//            )
+//            matrix.mapPoints(src)
+//
+//            val lp = control.layoutParams as FrameLayout.LayoutParams
+//            lp.leftMargin = src[0].toInt()
+//            lp.topMargin = src[1].toInt()
+//            lp.width = (src[2] - src[0]).toInt()
+//            lp.height = (src[3] - src[1]).toInt()
+//            control.layoutParams = lp
+//        }
+//        //requestLayout()
+//        invalidate()
+//    }
 
 
 
