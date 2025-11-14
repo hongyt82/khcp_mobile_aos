@@ -21,6 +21,9 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
     val isPenMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.pen }
     val isHighlighterMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.highlighter }
     val isEraserMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.eraser }
+    val seekbarMin: LiveData<Int> = drawMode.map { 5 }
+    val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 60 else 30 }
+
 
     fun toggleExpand() {
         isExpanded.value = !(isExpanded.value ?: false)

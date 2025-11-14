@@ -84,19 +84,23 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
+
+
+        if (width > 0 && height > 0) loadControls(width, height)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
 
+        loadControls(w, h)
+    }
+
+    private fun loadControls(layoutWidth:Int, layoutHeight:Int){
         curPageTpl?.let { pageTpl ->
             val listCtrl = pageTpl.components
             val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
-            //if((sizeContainer.width == 0 || sizeContainer.height == 0)) {
-            sizeContainer = Size(w, h)
-
-
+            sizeContainer = Size(layoutWidth, layoutHeight)
             for (ctrlInfo in listCtrl) {
                 var constraints : ConstraintsInComponent?=null
                 constraintsCtrlInPage?.let { constraintsCtrl ->
@@ -123,6 +127,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
     }
+
 //    fun updateControls(matrix: Matrix) {
 //        for (control in children) {
 //            val info = control.tag as ControlInfo
@@ -142,8 +147,6 @@ class OverlayControllerView @JvmOverloads constructor(
 //        //requestLayout()
 //        invalidate()
 //    }
-
-
 
     private fun addCheckboxOnOverlay(context: Context,
                                      field: Field,

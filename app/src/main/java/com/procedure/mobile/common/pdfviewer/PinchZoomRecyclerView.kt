@@ -14,7 +14,6 @@ import android.widget.ImageView
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.procedure.mobile.data.PdfPageControllerManager
 import kotlin.math.roundToInt
 
 class PinchZoomRecyclerView @JvmOverloads constructor(
@@ -73,8 +72,6 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
 
         gestureDetector.onTouchEvent(ev)
         scaleDetector.onTouchEvent(ev)
-
-        PdfPageControllerManager.pointEvent.postValue(Pair(ev.x, ev.y))
 
         if (isZoomingInProgress) {
             return true // Block RecyclerView scroll during zoom
@@ -313,7 +310,7 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
             val imageView = frame.getChildAt(0) as? ImageView ?: continue
             val overlay = frame.getChildAt(1) as? FrameLayout ?: continue
 
-            PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
+            //PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
         }
     }
 

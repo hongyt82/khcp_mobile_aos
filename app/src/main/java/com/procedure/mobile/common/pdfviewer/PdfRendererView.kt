@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -555,10 +556,12 @@ class PdfRendererView @JvmOverloads constructor(
     fun reDrawing(){
         if (!::pdfViewAdapter.isInitialized) return
         pdfViewAdapter.reDrawing()
+        Log.d("test","Pdf Rendee reDrawing")
     }
 
     suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
         if(!pdfRendererCore.getIsRenderOpen()) return null
+        Log.d("test","getBitmapFromPdfPage()")
         return pdfRendererCore.getBitmapFromCache(pageNo)
     }
 

@@ -87,13 +87,12 @@ class PdfViewAdapter(
                         loadPage(pageTpl.pdfPageNo - 1)
                     }
                 }
-
-                itemBinding.overlayContainer.loadControlleresOnPage(position)
             }else{
                 currentBoundPage = position
                 loadPage(position)
             }
 
+            itemBinding.overlayContainer.loadControlleresOnPage(position)
             initDrawingController(position)
         }
 
