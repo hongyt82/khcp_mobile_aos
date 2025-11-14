@@ -150,6 +150,7 @@ class TemplateManager {
 
             pageTpl.paths!!.clear()
             pageTpl.paths!!.addAll(paths.toPathDataList())
+            Log.d("test", "templateManager.setPagePath(pageNo=$no, paths=${pageTpl.paths})")
         }
     }
 
@@ -168,6 +169,7 @@ class TemplateManager {
     fun getPaths(no:Int):List<Pair<Path, Paint>>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
+            Log.d("test", "TempateManager pageNo=${no}, getPaths=${pageTpl.paths}")
             return pageTpl.paths?.toPathPaintList()
         }
         return null

@@ -10,7 +10,8 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import com.procedure.mobile.data.DRAW_MODE
-import com.procedure.mobile.data.GlobalDrawingInfo
+import com.procedure.mobile.data.DrawingSettings
+import com.procedure.mobile.data.PathData
 
 class DrawingControllerView @JvmOverloads constructor(
     context: Context,
@@ -28,7 +29,7 @@ class DrawingControllerView @JvmOverloads constructor(
     private var transformMatrix: Matrix? = null // 외부 Matrix 적용용
     private var pageNo:Int = 0
 
-    private lateinit var globalDrawingInfo: GlobalDrawingInfo
+    private lateinit var drawingSettings: DrawingSettings
     val eventChangePaths:MutableLiveData<Pair<Int, List<Pair<Path, Paint>>>> = MutableLiveData()
 
     var doEditing:Boolean = false
@@ -41,21 +42,21 @@ class DrawingControllerView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_HARDWARE, null)
     }
 
-    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, drawingInfo: GlobalDrawingInfo, pageNo:Int) {
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, inDrawingSettings: DrawingSettings, pageNo:Int) {
         this.pageNo = pageNo
-        globalDrawingInfo = drawingInfo
-        globalDrawingInfo.enableDrawing.observe(lifecycleOwner) { enable ->
+        drawingSettings = inDrawingSettings
+        drawingSettings.enableDrawing.observe(lifecycleOwner) { enable ->
             isEnabled = enable
         }
-        globalDrawingInfo.drawingMode.observe(lifecycleOwner) { drawingMode ->
+        drawingSettings.drawingMode.observe(lifecycleOwner) { drawingMode ->
             setDrawingMode(drawingMode)
-            setThickness(globalDrawingInfo.thickness.value!!)
-            setColor(globalDrawingInfo.color.value!!)
+            setThickness(drawingSettings.thickness.value!!)
+            setColor(drawingSettings.color.value!!)
         }
-        globalDrawingInfo.thickness.observe(lifecycleOwner) { thickness ->
+        drawingSettings.thickness.observe(lifecycleOwner) { thickness ->
             setThickness(thickness)
         }
-        globalDrawingInfo.color.observe(lifecycleOwner) { color ->
+        drawingSettings.color.observe(lifecycleOwner) { color ->
             setColor(color)
         }
     }
@@ -113,6 +114,7 @@ class DrawingControllerView @JvmOverloads constructor(
             originPaths.clear()
             paths.clear()
             invalidate()
+            Log.d("tset", "DrawingControllerView clearCanvas pageNo:${pageNo}")
             return true
         }
         return false
@@ -194,8 +196,6 @@ class DrawingControllerView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
 
-        doEditing = true
-
         val invMatrix = Matrix()
         transformMatrix?.invert(invMatrix)
         val touchPoint = floatArrayOf(event.x, event.y)
@@ -203,6 +203,7 @@ class DrawingControllerView @JvmOverloads constructor(
 
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
+                doEditing = true
                 if (drawingMode != DRAW_MODE.eraser) {
                     currentPath = Path().apply { moveTo(touchPoint[0], touchPoint[1]) }
                     paths.add(Pair(currentPath, Paint(currentPaint)))
@@ -216,9 +217,12 @@ class DrawingControllerView @JvmOverloads constructor(
                 }
             }
             MotionEvent.ACTION_UP -> {
-                originPaths.clear()
-                originPaths.addAll(getPaths())
-                if (doEditing) eventChangePaths.postValue(Pair(pageNo, getPaths()))
+                if (doEditing) {
+                    originPaths.clear()
+                    originPaths.addAll(getPaths())
+                    eventChangePaths.postValue(Pair(pageNo, getPaths()))
+                    Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pageNo},paths:${getPaths().toPathDataList()}")
+                }
                 doEditing = false
             }
         }
@@ -259,5 +263,63 @@ class DrawingControllerView @JvmOverloads constructor(
                 distance += step
             }
         }
+    }
+
+    private fun Pair<Path, Paint>.toPathData(): PathData {
+        val path = this.first
+        val paint = this.second
+
+        val points = mutableListOf<PointF>()
+        val pm = PathMeasure(path, false)
+
+        val coords = FloatArray(2)
+        val step = 5f // 점 간격 조절 (작을수록 정밀)
+
+        var distance = 0f
+        while (distance < pm.length) {
+            pm.getPosTan(distance, coords, null)
+            points.add(PointF(coords[0], coords[1]))
+            distance += step
+        }
+
+        val isEraser = paint.xfermode != null
+
+        return PathData(
+            points = points,
+            color = paint.color,
+            strokeWidth = paint.strokeWidth,
+            isEraser = isEraser
+        )
+    }
+
+    private fun List<Pair<Path, Paint>>.toPathDataList(): List<PathData> =
+        this.map { it.toPathData() }
+
+    private fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
+        this.map { it.toPair() }
+
+    private fun PathData.toPair(): Pair<Path, Paint> {
+        val path = Path().apply {
+            if (points.isNotEmpty()) {
+                moveTo(points[0].x, points[0].y)
+                for (i in 1 until points.size) {
+                    lineTo(points[i].x, points[i].y)
+                }
+            }
+        }
+
+        val paint = Paint().apply {
+            color = this@toPair.color
+            strokeWidth = this@toPair.strokeWidth
+            style = Paint.Style.STROKE
+            strokeJoin = Paint.Join.ROUND
+            strokeCap = Paint.Cap.ROUND
+            isAntiAlias = true
+            if (this@toPair.isEraser) {
+                //Paint.setXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
+            }
+        }
+
+        return Pair(path, paint)
     }
 }

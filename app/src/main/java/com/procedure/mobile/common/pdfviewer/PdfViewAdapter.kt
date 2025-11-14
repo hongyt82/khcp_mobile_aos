@@ -1,7 +1,6 @@
 package com.procedure.mobile.common.pdfviewer
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -12,14 +11,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
-import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.data.ConstraintsManager
-import com.procedure.mobile.data.DRAW_MODE
-import com.procedure.mobile.data.GlobalDrawingInfo
+import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
@@ -35,7 +32,7 @@ class PdfViewAdapter(
     private val enableLoadingForPages: Boolean,
     private val templateManager: TemplateManager,
     private val constraintsManager: ConstraintsManager,
-    private val drawingInfo: GlobalDrawingInfo
+    private val drawingInfo: DrawingSettings
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     private var doClearDraw = false
@@ -83,19 +80,21 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
-            val pageTpl:PageTpl? = if(templateManager.isInitialized) templateManager.getPageTpl(position+1) else null
-
-            if(pageTpl!=null){
-                currentBoundPage = pageTpl.pdfPageNo-1
-                if (pageTpl.pdfPageNo > 0) {
-                    loadPage(pageTpl.pdfPageNo - 1)
+            if(templateManager.isInitialized){
+                templateManager.getPageTpl(position+1)?.let { pageTpl ->
+                    currentBoundPage = pageTpl.pdfPageNo - 1
+                    if (pageTpl.pdfPageNo > 0) {
+                        loadPage(pageTpl.pdfPageNo - 1)
+                    }
                 }
+
+                itemBinding.overlayContainer.loadControlleresOnPage(position)
             }else{
                 currentBoundPage = position
                 loadPage(position)
             }
 
-            initDrawingController()
+            initDrawingController(position)
         }
 
         private fun loadPage(position: Int) {
@@ -122,7 +121,6 @@ class PdfViewAdapter(
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            itemBinding.overlayContainer.loadControlleresOnPage(position)
                         } else {
                             renderAndApplyBitmap(position, actualWidth, height)
                         }
@@ -156,19 +154,21 @@ class PdfViewAdapter(
             }
         }
 
-        private fun initDrawingController() {
+        private fun initDrawingController(position: Int) {
             itemBinding.drawControllerView.matrix = itemBinding.pageView.matrix
 
             when {
                 doClearDraw -> { doClearDraw=false; itemBinding.drawControllerView.clearCanvas() }
             }
 
-            setDrawingControllerWithPageNo(currentBoundPage + 1)
+            setDrawingControllerWithPageNo(position + 1)
 
             itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { pair ->
-                val pageNo = pair.first
-                val paths = pair.second
-                templateManager.setPagePath(pageNo, paths)
+                if(drawingInfo.enableDrawing.value == true) {
+                    val pageNo = pair.first
+                    val paths = pair.second
+                    templateManager.setPagePath(pageNo, paths)
+                }
             }
         }
 

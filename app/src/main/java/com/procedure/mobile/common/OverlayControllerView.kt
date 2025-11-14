@@ -30,6 +30,7 @@ import com.procedure.mobile.R
 import com.procedure.mobile.data.Attachment
 import com.procedure.mobile.data.ConstraintInfo
 import com.procedure.mobile.data.ConstraintsInComponent
+import com.procedure.mobile.data.ConstraintsInPage
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.ControlInfo
 import com.procedure.mobile.data.ControllerType
@@ -59,51 +60,56 @@ class OverlayControllerView @JvmOverloads constructor(
     val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
     val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
+    private var curPageTpl: PageTpl? = null
+    private var constraintsCtrlInPage: ConstraintsInPage? = null
+    private var curPageNum: Int = 0
 
     fun loadControlleresOnPage(pageNo: Int, containerSize: Size?=null){
         removeAllViews()
         remove(pageNo)
+
+        curPageNum = pageNo + 1
 
         var templateTemp: Template? = null
         if(templateManager!=null && templateManager!!.isInitialized) {
             templateTemp = templateManager!!.require()
         }
         templateTemp?.let{ template ->
-            var pageTpl: PageTpl? = null
             for(tpt in template.pages) {
                 if (tpt.page-1 == pageNo) {
-                    pageTpl = tpt
+                    curPageTpl = tpt
                     break
                 }
             }
+        }
 
-            val constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
+        constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
+    }
 
-            if (pageTpl == null) return
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
 
+        curPageTpl?.let { pageTpl ->
             val listCtrl = pageTpl.components
             val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
             //if((sizeContainer.width == 0 || sizeContainer.height == 0)) {
-            sizeContainer = if(containerSize!=null && containerSize.width>0) {
-                Size(containerSize.width, containerSize.height)
-            }else{
-                Size(width, height)
-            }
+            sizeContainer = Size(w, h)
+
 
             for (ctrlInfo in listCtrl) {
                 var constraints : ConstraintsInComponent?=null
-                if(constraintsCtrlInPage != null) {
-                    constraints = constraintsCtrlInPage.components.find { it.id == ctrlInfo.id }
+                constraintsCtrlInPage?.let { constraintsCtrl ->
+                    constraints = constraintsCtrl.components.find { it.id == ctrlInfo.id }
                 }
 
                 when(ctrlInfo.type){
-                    "textbox" -> addTextboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                    "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, pageNo, pagesize,  constraints)
-                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                    "calendar" -> addCalendarOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                    "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
-                    "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, pageNo, pagesize, constraints)
+                    "textbox" -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
+                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    "calendar" -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     else -> continue
                 }
             }
@@ -111,13 +117,12 @@ class OverlayControllerView @JvmOverloads constructor(
             pageTpl.attachments?.let {
                 for(attachment in it) {
                     when (attachment.type) {
-                        "text" -> addTextboxOnOverlay(context, attachment, pageNo, pagesize)
+                        "text" -> addTextboxOnOverlay(context, attachment, curPageNum, pagesize)
                     }
                 }
             }
         }
     }
-
 //    fun updateControls(matrix: Matrix) {
 //        for (control in children) {
 //            val info = control.tag as ControlInfo

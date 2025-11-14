@@ -29,13 +29,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
-import com.procedure.mobile.common.pdfviewer.PdfViewAdapter.PdfPageViewHolder
-import com.procedure.mobile.common.pdfviewer.PinchZoomRecyclerView2
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
-import com.procedure.mobile.data.DRAW_MODE
-import com.procedure.mobile.data.GlobalDrawingInfo
+import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,7 +93,7 @@ class PdfRendererView @JvmOverloads constructor(
     private val viewScope = CoroutineScope(viewJob + Dispatchers.IO)
     // endregion
 
-    val drawingInfo = GlobalDrawingInfo()
+    val drawingSettings = DrawingSettings()
 
     var zoomListener: ZoomListener? = null
     var statusListener: StatusCallBack? = null
@@ -269,7 +266,7 @@ class PdfRendererView @JvmOverloads constructor(
             enableLoadingForPages,
             templateManager,
             constraintsManager,
-            drawingInfo
+            drawingSettings
         )
 
         recyclerView.apply {
@@ -548,7 +545,7 @@ class PdfRendererView @JvmOverloads constructor(
     fun setEnableDrawing(isEnabled: Boolean) {
         //recyclerView.snapToNearestPage()
         recyclerView.setScrollEnabled(!isEnabled)
-        drawingInfo.enableDrawing.postValue(isEnabled)
+        drawingSettings.enableDrawing.postValue(isEnabled)
     }
 
     fun clearDrawing(){
