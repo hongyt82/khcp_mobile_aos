@@ -821,7 +821,7 @@ class CheckViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicat
         disable7105Items[7] = arrayOf(2, 4, 5)
         disable7105Items[8] = arrayOf(2, 4, 5)
         disable7105Items[9] = arrayOf(2, 4, 5)
-        disable7105Items[10] = arrayOf(2, 4, 5)
+        disable7105Items[10] = arrayOf(2, 3, 4, 5, 6, 7, 8)
         disable7105Items[11] = arrayOf(2, 4, 5)
         disable7105Items[12] = arrayOf(2, 4, 5)
         disable7105Items[13] = arrayOf(2, 4, 5)
