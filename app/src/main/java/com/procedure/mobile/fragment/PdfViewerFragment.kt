@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.procedure.mobile.R
 import com.procedure.mobile.common.PdfOCRParser
+import com.procedure.mobile.common.PdfTextExtractor
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import kotlinx.coroutines.launch
@@ -47,25 +48,33 @@ class PdfViewerFragment : Fragment() {
         initPdfRenderView()
 
         binding.btnLoadOCR.setOnClickListener {
-            model.pdfFile?.let{ file ->
-                val ocrParsor = PdfOCRParser(viewLifecycleOwner, file)
+//            model.pdfFile?.let{ file ->
+//                val ocrParsor = PdfOCRParser(viewLifecycleOwner, file)
+//
+//                ocrParsor.finishedPaserPage.observe(viewLifecycleOwner) {
+//                    parserPageNum++
+//
+//                    if (parserPageNum == ocrParsor.pdfCount) {
+//                        Log.d("OCR", "=== 파서 완료 ===")
+//                    }else {
+//                        lifecycleScope.launch {
+//                            ocrParsor.startParserPage(parserPageNum)
+//                        }
+//                    }
+//                }
+//
+//                parserPageNum = 0
+//                lifecycleScope.launch {
+//                    ocrParsor.startParserPage(parserPageNum)
+//                }
+//            }
 
-                ocrParsor.finishedPaserPage.observe(viewLifecycleOwner) {
-                    parserPageNum++
-
-                    if (parserPageNum == ocrParsor.pdfCount) {
-                        Log.d("OCR", "=== 파서 완료 ===")
-                    }else {
-                        lifecycleScope.launch {
-                            ocrParsor.startParserPage(parserPageNum)
-                        }
-                    }
-                }
-
-                parserPageNum = 0
-                lifecycleScope.launch {
-                    ocrParsor.startParserPage(parserPageNum)
-                }
+            lifecycleScope.launch {
+                val pdfTextExtractor = PdfTextExtractor(model.context)
+                val pages = pdfTextExtractor.extractTextFromAsset("origin_case.pdf")
+                //for (page in pages) {
+                    Log.d("OCR", "=== $pages ===")
+                //}
             }
 
         }
