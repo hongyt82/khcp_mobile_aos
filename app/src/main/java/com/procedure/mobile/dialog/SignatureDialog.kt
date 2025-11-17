@@ -1,4 +1,4 @@
-package com.procedure.mobile.common
+package com.procedure.mobile.dialog
 
 import android.graphics.Bitmap
 import android.os.Bundle
@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
+import com.procedure.mobile.common.SignatureView
 
 class SignatureDialog(
     private val onSaved: (Bitmap?) -> Unit

@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.procedure.mobile.R
+import com.procedure.mobile.dialog.SignatureDialog
 
 class SignatureBox @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null

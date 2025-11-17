@@ -8,9 +8,12 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.procedure.mobile.R
+import com.procedure.mobile.common.PdfOCRParser
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -21,6 +24,8 @@ class PdfViewerFragment : Fragment() {
 
     private val TAG: String = "PdfViewerFragment"
     private var curPageNumber = 0
+
+    private var parserPageNum = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,6 +45,30 @@ class PdfViewerFragment : Fragment() {
 
         initMenuBarView()
         initPdfRenderView()
+
+        binding.btnLoadOCR.setOnClickListener {
+            model.pdfFile?.let{ file ->
+                val ocrParsor = PdfOCRParser(viewLifecycleOwner, file)
+
+                ocrParsor.finishedPaserPage.observe(viewLifecycleOwner) {
+                    parserPageNum++
+
+                    if (parserPageNum == ocrParsor.pdfCount) {
+                        Log.d("OCR", "=== 파서 완료 ===")
+                    }else {
+                        lifecycleScope.launch {
+                            ocrParsor.startParserPage(parserPageNum)
+                        }
+                    }
+                }
+
+                parserPageNum = 0
+                lifecycleScope.launch {
+                    ocrParsor.startParserPage(parserPageNum)
+                }
+            }
+
+        }
 
         return binding.root
     }
