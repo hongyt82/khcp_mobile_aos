@@ -10,8 +10,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.procedure.mobile.R
-import com.procedure.mobile.common.PdfOCRParser
-import com.procedure.mobile.common.PdfTextExtractor
+import com.procedure.mobile.data.PdfTextExtractor
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import kotlinx.coroutines.launch
@@ -68,17 +67,33 @@ class PdfViewerFragment : Fragment() {
 //                    ocrParsor.startParserPage(parserPageNum)
 //                }
 //            }
-
+///*
             lifecycleScope.launch {
                 val pdfTextExtractor = PdfTextExtractor(model.context)
-                val pages = pdfTextExtractor.extractTextFromAsset("origin_case.pdf")
-                //for (page in pages) {
-                    Log.d("OCR", "=== $pages ===")
-                //}
+                val lines = pdfTextExtractor.extractLinesAndChars("origin_case.pdf")
+
+                for (line in lines) {
+                    Log.d("WORD", "page=${line.page}, word=${line.lineText}, x=${line.x}, y=${line.y}, width=${line.width}, height=${line.height}")
+                }
             }
+//*/
+/*
+            lifecycleScope.launch {
+                val pdfTextExtractor = PdfTextExtractor(model.context)
+                val pages = pdfTextExtractor.extractAllPages("origin_case.pdf")
+
+                for (page in pages) {
+                    Log.d("WORD", "=== page=${page.pageIndex} ===")
+                    val chars = page.chars
+                    for (charinfo in chars){
+                        Log.d("WORD", "char=${charinfo.char}, x=${charinfo.x}, y=${charinfo.y}, width=${charinfo.width}, height=${charinfo.height}")
+                    }
+
+                }
+            }
+ */
 
         }
-
         return binding.root
     }
 
