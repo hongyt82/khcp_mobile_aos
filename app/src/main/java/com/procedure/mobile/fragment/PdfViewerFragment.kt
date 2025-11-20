@@ -20,8 +20,8 @@ class PdfViewerFragment : Fragment() {
     private lateinit var model: PdfViewerViewModel
 
     private val TAG: String = "PdfViewerFragment"
+    private var oldJumpToPageNumber = 0
     private var curPageNumber = 0
-
     private var parserPageNum = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,10 +52,10 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.eventPageNumChange.observe(viewLifecycleOwner) { pageNumber ->
             if(binding.pdfRenderView.pdfRendererCoreInitialised) {
                 var smoothScroll = true
-                if(abs(curPageNumber-pageNumber) > 3) smoothScroll = false
+                if(abs(oldJumpToPageNumber-pageNumber) > 3) smoothScroll = false
 
-                curPageNumber = pageNumber.toInt()-1
-                binding.pdfRenderView.jumpToPage(curPageNumber, smoothScroll)
+                oldJumpToPageNumber = pageNumber.toInt()-1
+                binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
             }
         }
 
@@ -110,6 +110,10 @@ class PdfViewerFragment : Fragment() {
             initFloatingDrawingToolbox()
         }
 
+        binding.pdfRenderView.eventGotoSearchResultIndex.observe(viewLifecycleOwner){ curSearchResultNum ->
+            model.curSearchResultNum = curSearchResultNum
+        }
+
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
             override fun onPdfRenderSuccess() {
                 Thread {
@@ -139,6 +143,7 @@ class PdfViewerFragment : Fragment() {
             }
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
+                curPageNumber = currentPage
                 binding.menuBarView.setCurrentPageNumber("$currentPage")
             }
         }
@@ -198,13 +203,15 @@ class PdfViewerFragment : Fragment() {
     private fun curSearchResultInCurPage(): Boolean{
         val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
         if (model.templateManager.isInitialized) {
-            val pagPtl = model.templateManager.getPageTpl(curPageNumber + 1)
+            val pagPtl = model.templateManager.getPageTpl(curPageNumber)
             if (curSearchResult != null && pagPtl != null) {
+                Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
                 if (curSearchResult.page != pagPtl.pdfPageNo) return false
             }
         }else{
             if (curSearchResult != null){
-                if (curSearchResult.page != curPageNumber + 1) return false
+                Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
+                if (curSearchResult.page != curPageNumber) return false
             }
         }
 

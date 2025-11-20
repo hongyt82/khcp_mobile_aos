@@ -12,6 +12,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/tab_background"
         android:minWidth="80dp"
         android:padding="10dp">
 
@@ -70,7 +71,7 @@
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnQRCode()}"
             android:src="@drawable/baseline_qr_code_24"
-            app:visibleIf="@{viewModel.showBtnQRCode}"/>
+            app:visibleIf="@{viewModel.showBtnQRCode}" />
 
         <ImageButton
             android:id="@+id/btnShowGroupBox"
@@ -80,7 +81,7 @@
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnShowGroupBox()}"
             app:srcCompat="@drawable/baseline_3691o_overall"
-            app:visibleIf="@{viewModel.showBtnShowGroupBox}"/>
+            app:visibleIf="@{viewModel.showBtnShowGroupBox}" />
 
         <ImageButton
             android:id="@+id/btnSearch"
@@ -88,8 +89,8 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
-            app:srcCompat="@android:drawable/ic_menu_search"
-            android:onClick="@{()->viewModel.onClickedBtnSearch()}"/>
+            android:onClick="@{()->viewModel.onClickedBtnSearch()}"
+            app:srcCompat="@android:drawable/ic_menu_search" />
 
         <Space
             android:layout_width="wrap_content"
@@ -141,6 +142,7 @@
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
             android:orientation="horizontal">
+
             <ImageButton
                 android:id="@+id/btnDrawingMode"
                 android:layout_width="wrap_content"
@@ -155,7 +157,7 @@
                 android:layout_height="wrap_content"
                 android:onClick="@{()->viewModel.onClickedBtnEditingMode()}"
                 app:srcCompat="@drawable/baseline_keyboard_24"
-                app:visibleIf="@{viewModel.drawingMode}"/>
+                app:visibleIf="@{viewModel.drawingMode}" />
         </LinearLayout>
     </LinearLayout>
 </layout>

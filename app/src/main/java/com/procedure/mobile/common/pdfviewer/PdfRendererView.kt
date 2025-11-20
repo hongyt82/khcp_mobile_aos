@@ -13,11 +13,13 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.util.Log
+import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleObserver
@@ -73,8 +75,6 @@ class PdfRendererView @JvmOverloads constructor(
     private var templateManager = TemplateManager()
     private var constraintsManager = ConstraintsManager()
 
-
-
     // region State
     private var positionToUseForState: Int = NO_POSITION
     private var restoredScrollPosition: Int = NO_POSITION
@@ -100,6 +100,8 @@ class PdfRendererView @JvmOverloads constructor(
     var zoomListener: ZoomListener? = null
     var statusListener: StatusCallBack? = null
 
+    private var sizeView = Size(0, 0)
+
     //region Public APIs
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
     fun getZoomScale(): Float = if (this::recyclerView.isInitialized) recyclerView.getZoomScale() else 1f
@@ -117,6 +119,7 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
     val eventInitedRenderCore = MutableLiveData<Unit>()
+    val eventGotoSearchResultIndex = MutableLiveData<Int>()
 
     /**
      * Clears the cache directory of the application.
@@ -134,6 +137,22 @@ class PdfRendererView @JvmOverloads constructor(
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModelStoreOwner = owner
         this.lifecycleOwner = lifecycleOwner
+
+        // Inflate layout first — ensures RecyclerView references are valid
+        val v = LayoutInflater.from(context).inflate(R.layout.pdf_rendererview, this, false)
+        addView(v)
+
+        // Now that layout is added, find RecyclerView and other views
+        recyclerView = findViewById(R.id.recyclerView)
+        pageNo = findViewById(R.id.pageNumber)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (sizeView.width != w) {
+            sizeView = Size(w, h)
+            Log.d("WORD", "onSizeChanged() w=$w, h=$h")
+        }
     }
 
     /**
@@ -248,13 +267,6 @@ class PdfRendererView @JvmOverloads constructor(
         pdfRendererCore = renderer
         pdfRendererCoreInitialised = true
 
-        // Inflate layout first — ensures RecyclerView references are valid
-        val v = LayoutInflater.from(context).inflate(R.layout.pdf_rendererview, this, false)
-        addView(v)
-
-        // Now that layout is added, find RecyclerView and other views
-        recyclerView = findViewById(R.id.recyclerView)
-        pageNo = findViewById(R.id.pageNumber)
         pageNo.visibility = View.GONE
 
         // Now it's safe to create the adapter and assign it
@@ -584,7 +596,7 @@ class PdfRendererView @JvmOverloads constructor(
             var minDistance = Int.MAX_VALUE
 
             for ((index, result) in listSearchResult.withIndex()) {
-                val distance = kotlin.math.abs(result.page - curpageIndex)
+                val distance = kotlin.math.abs(result.page - index)
                 if (distance < minDistance) {
                     minDistance = distance
                     nearestIndex = index
@@ -598,31 +610,54 @@ class PdfRendererView @JvmOverloads constructor(
         return 0
     }
 
-    fun gotoSearchResult(index: Int){
-        Log.d("WORD", "goto searchindex = $index")
+    fun gotoSearchResult(index: Int) {
         if (!::pdfViewAdapter.isInitialized) return
-        if (index<0 || index >= pdfViewAdapter.listSearchResult.size) return
-        val searchLineInfo = pdfViewAdapter.listSearchResult[index]
+        if (index < 0 || index >= pdfViewAdapter.listSearchResult.size) return
 
-        recyclerView.post {
-            val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+        eventGotoSearchResultIndex.postValue(index)
+        val info = pdfViewAdapter.listSearchResult[index]
 
-            val screenCenterY = recyclerView.height / 2
+        val lm = recyclerView.layoutManager as LinearLayoutManager
+        val screenCenterY = sizeView.height / 2
 
-            // pdfY 비율로 페이지 내부 offset 계산
-            val offsetInItem = (searchLineInfo.y / searchLineInfo.pageHeight) * (recyclerView.width*searchLineInfo.pageHeight/searchLineInfo.pageWidth)
+        // 페이지가 recyclerView.width 기준으로 렌더되는 경우
+        val itemHeight =
+            sizeView.width.toFloat() * (info.pageHeight.toFloat() / info.pageWidth.toFloat())
 
-            // 중앙에 오도록 offset 계산
-            val finalOffset = offsetInItem.toInt() - screenCenterY
+        // 검색 좌표를 픽셀로 변환
+        val offsetInItem =
+            (info.y.toFloat() / info.pageHeight.toFloat()) * itemHeight
 
-            var targetPage = searchLineInfo.page-1
+        // 화면 중앙 기준 desired offset
+        val desiredOffset = screenCenterY - offsetInItem
 
-            if(templateManager.isInitialized) {
-                targetPage = templateManager.findPageNumber(searchLineInfo.page)
-            }
+        // ====== 페이지 넘김 방지 범위 ======
+        val minOffset = sizeView.height - itemHeight   // 너무 위로 못 올리게
+        val maxOffset = 0f                                 // 너무 아래로 못 내리게
 
-            Log.d("WORD", "go targetPage = ${targetPage+1}")
-            layoutManager.scrollToPositionWithOffset(targetPage, -finalOffset)
+        Log.d(
+            "WORD",
+            "sizeView.height=${sizeView.height}, itemHeight=$itemHeight, minOffset=$minOffset, maxOffset=$maxOffset, desiredOffset=$desiredOffset"
+        )
+        // 제한 적용
+        var finalOffset = 0
+
+        if(minOffset < maxOffset) {
+            finalOffset = desiredOffset.coerceIn(minOffset, maxOffset).toInt()
         }
+
+        // 페이지 인덱스
+        var targetPage = info.page - 1
+        if (templateManager.isInitialized) {
+            targetPage = templateManager.findPageNumber(info.page)
+        }
+
+        Log.d(
+            "WORD",
+            "go targetPage = ${targetPage + 1}, finalOffset=$finalOffset, sizeView.height=${sizeView.height}"
+        )
+
+        lm.scrollToPositionWithOffset(targetPage, finalOffset)
+
     }
 }
