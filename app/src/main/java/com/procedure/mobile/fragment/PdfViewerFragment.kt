@@ -8,12 +8,9 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import com.procedure.mobile.R
-import com.procedure.mobile.data.PdfTextExtractor
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
-import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -78,7 +75,7 @@ class PdfViewerFragment : Fragment() {
         binding.searchBarView.viewModel.eventSearch.observe(viewLifecycleOwner) { searchText ->
             model.doSearchLine(searchText)
             binding.searchBarView.setSearchCount(model.listSearchResult.size)
-            model.showSearchResultCount = binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+            model.curSearchResultNum = binding.pdfRenderView.setListSearchResult(model.listSearchResult)
         }
 
         binding.searchBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
@@ -89,13 +86,21 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.searchBarView.viewModel.eventBtnClickedPrevious.observe(viewLifecycleOwner) {
-            val index = model.previousSearchResult()
-            binding.pdfRenderView.showSearchResult(index)
+            if(curSearchResultInCurPage()) {
+                val index = model.previousSearchResult()
+                binding.pdfRenderView.gotoSearchResult(index)
+            }else{
+                binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
+            }
         }
 
         binding.searchBarView.viewModel.eventBtnClickedNext.observe(viewLifecycleOwner) {
-            val index = model.nextSearchResult()
-            binding.pdfRenderView.showSearchResult(index)
+            if(curSearchResultInCurPage()) {
+                val index = model.nextSearchResult()
+                binding.pdfRenderView.gotoSearchResult(index)
+            }else{
+                binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
+            }
         }
     }
 
@@ -187,5 +192,22 @@ class PdfViewerFragment : Fragment() {
             e.printStackTrace()
             null
         }
+    }
+
+    //현재 페이지에 현재 마킹된 검색결과가 있는 확인
+    private fun curSearchResultInCurPage(): Boolean{
+        val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
+        if (model.templateManager.isInitialized) {
+            val pagPtl = model.templateManager.getPageTpl(curPageNumber + 1)
+            if (curSearchResult != null && pagPtl != null) {
+                if (curSearchResult.page != pagPtl.pdfPageNo) return false
+            }
+        }else{
+            if (curSearchResult != null){
+                if (curSearchResult.page != curPageNumber + 1) return false
+            }
+        }
+
+        return true
     }
 }

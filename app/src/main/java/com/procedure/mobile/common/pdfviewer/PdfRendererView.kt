@@ -574,6 +574,10 @@ class PdfRendererView @JvmOverloads constructor(
     fun setListSearchResult(listSearchResult: List<SearchLineInfo>):Int{
         if (!::pdfViewAdapter.isInitialized) return 0
         pdfViewAdapter.setSearchResult(listSearchResult)
+        return gotoNearstSearchResult(listSearchResult)
+    }
+
+    fun gotoNearstSearchResult(listSearchResult: List<SearchLineInfo>):Int{
         if (listSearchResult.isNotEmpty()) {
             val curpageIndex = recyclerView.getCurrentPageIndex()
             var nearestIndex = -1
@@ -587,14 +591,14 @@ class PdfRendererView @JvmOverloads constructor(
                 }
             }
 
-            showSearchResult(nearestIndex)
+            gotoSearchResult(nearestIndex)
             return nearestIndex
         }
 
         return 0
     }
 
-    fun showSearchResult(index: Int){
+    fun gotoSearchResult(index: Int){
         Log.d("WORD", "goto searchindex = $index")
         if (!::pdfViewAdapter.isInitialized) return
         if (index<0 || index >= pdfViewAdapter.listSearchResult.size) return

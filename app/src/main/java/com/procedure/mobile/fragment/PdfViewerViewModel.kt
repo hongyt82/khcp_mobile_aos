@@ -24,7 +24,7 @@ class PdfViewerViewModel : ViewModel() {
     var listPdfCharInfo: List<PageTextInfo>? = null
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
-    var showSearchResultCount: Int = 0
+    var curSearchResultNum: Int = 0
 
     private val viewModelJob = SupervisorJob()
     private val viewModelScope = CoroutineScope(Dispatchers.Main + viewModelJob)
@@ -73,18 +73,18 @@ class PdfViewerViewModel : ViewModel() {
     }
 
     fun previousSearchResult():Int{
-        showSearchResultCount--
-        if (showSearchResultCount < 0) {
-            showSearchResultCount = 0
+        curSearchResultNum--
+        if (curSearchResultNum < 0) {
+            curSearchResultNum = 0
         }
-        return showSearchResultCount
+        return curSearchResultNum
     }
 
     fun nextSearchResult():Int{
-        showSearchResultCount++
-        if (showSearchResultCount >= listSearchResult.size) {
-            showSearchResultCount = listSearchResult.size - 1
+        curSearchResultNum++
+        if (curSearchResultNum >= listSearchResult.size) {
+            curSearchResultNum = listSearchResult.size - 1
         }
-        return showSearchResultCount
+        return curSearchResultNum
     }
 }
