@@ -6,6 +6,7 @@ import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
@@ -41,7 +42,7 @@ class MenuBarView  @JvmOverloads constructor(
         })
         binding.etCurrentPage.setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_DONE ||
-                actionId == EditorInfo.IME_ACTION_NEXT ||
+                actionId == EditorInfo.IME_ACTION_GO ||
                 (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
             ) {
                 if (v.text.isEmpty()) {
@@ -49,6 +50,10 @@ class MenuBarView  @JvmOverloads constructor(
                 } else {
                     viewModel.sendEventPageNumChange(v.text.toString().toInt())
                 }
+
+                val imm = binding.etCurrentPage.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.hideSoftInputFromWindow(binding.etCurrentPage.windowToken, 0)
+
                 true // 이벤트 소비
             } else {
                 false

@@ -15,6 +15,7 @@ class MenuBarViewModel : ViewModel() {
     val showBtnQRCode = MutableLiveData(false)
     val showBtnShowGroupBox = MutableLiveData(false)
     val eventPageNumChange = MutableLiveData<Int>()
+    val eventBtnSearch = MutableLiveData<Unit>()
 
     init {
         eventPageNumChange.value = 1
@@ -81,4 +82,7 @@ class MenuBarViewModel : ViewModel() {
         drawingMode.postValue(false)
     }
 
+    fun onClickedBtnSearch(){
+        eventBtnSearch.postValue(Unit)
+    }
 }

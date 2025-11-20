@@ -40,60 +40,14 @@ class PdfViewerFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
+        binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
         initMenuBarView()
+        initSearchBarView()
         initPdfRenderView()
 
-        binding.btnLoadOCR.setOnClickListener {
-//            model.pdfFile?.let{ file ->
-//                val ocrParsor = PdfOCRParser(viewLifecycleOwner, file)
-//
-//                ocrParsor.finishedPaserPage.observe(viewLifecycleOwner) {
-//                    parserPageNum++
-//
-//                    if (parserPageNum == ocrParsor.pdfCount) {
-//                        Log.d("OCR", "=== 파서 완료 ===")
-//                    }else {
-//                        lifecycleScope.launch {
-//                            ocrParsor.startParserPage(parserPageNum)
-//                        }
-//                    }
-//                }
-//
-//                parserPageNum = 0
-//                lifecycleScope.launch {
-//                    ocrParsor.startParserPage(parserPageNum)
-//                }
-//            }
-///*
-            lifecycleScope.launch {
-                val pdfTextExtractor = PdfTextExtractor(model.context)
-                val lines = pdfTextExtractor.extractLinesAndChars("origin_case.pdf")
-
-                for (line in lines) {
-                    Log.d("WORD", "page=${line.page}, word=${line.lineText}, x=${line.x}, y=${line.y}, width=${line.width}, height=${line.height}")
-                }
-            }
-//*/
-/*
-            lifecycleScope.launch {
-                val pdfTextExtractor = PdfTextExtractor(model.context)
-                val pages = pdfTextExtractor.extractAllPages("origin_case.pdf")
-
-                for (page in pages) {
-                    Log.d("WORD", "=== page=${page.pageIndex} ===")
-                    val chars = page.chars
-                    for (charinfo in chars){
-                        Log.d("WORD", "char=${charinfo.char}, x=${charinfo.x}, y=${charinfo.y}, width=${charinfo.width}, height=${charinfo.height}")
-                    }
-
-                }
-            }
- */
-
-        }
         return binding.root
     }
 
@@ -114,6 +68,35 @@ class PdfViewerFragment : Fragment() {
                 binding.floatingDrawingToolbox.visibility = if(drawingMode) View.VISIBLE else View.GONE
             }
         }
+
+        binding.menuBarView.viewModel.eventBtnSearch.observe(viewLifecycleOwner) {
+            binding.searchBarView.visibility = View.VISIBLE
+        }
+    }
+
+    private fun initSearchBarView() {
+        binding.searchBarView.viewModel.eventSearch.observe(viewLifecycleOwner) { searchText ->
+            model.doSearchLine(searchText)
+            binding.searchBarView.setSearchCount(model.listSearchResult.size)
+            model.showSearchResultCount = binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+        }
+
+        binding.searchBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
+            binding.searchBarView.visibility = View.GONE
+            binding.searchBarView.initSearching()
+            model.listSearchResult.clear()
+            binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+        }
+
+        binding.searchBarView.viewModel.eventBtnClickedPrevious.observe(viewLifecycleOwner) {
+            val index = model.previousSearchResult()
+            binding.pdfRenderView.showSearchResult(index)
+        }
+
+        binding.searchBarView.viewModel.eventBtnClickedNext.observe(viewLifecycleOwner) {
+            val index = model.nextSearchResult()
+            binding.pdfRenderView.showSearchResult(index)
+        }
     }
 
     private fun initPdfRenderView() {
@@ -124,7 +107,9 @@ class PdfViewerFragment : Fragment() {
 
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
             override fun onPdfRenderSuccess() {
-
+                Thread {
+                    model.extractTextPdfFile()
+                }.start()
             }
 
             override fun onError(error: Throwable) {
@@ -145,7 +130,8 @@ class PdfViewerFragment : Fragment() {
                 //
             }
 
-            override fun onPdfLoadSuccess(absolutePath: String) {}
+            override fun onPdfLoadSuccess(absolutePath: String) {
+            }
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 binding.menuBarView.setCurrentPageNumber("$currentPage")

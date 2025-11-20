@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.os.Build
 import android.text.InputType
 import android.util.AttributeSet
@@ -21,7 +20,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.MutableLiveData
@@ -38,6 +36,7 @@ import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.Field
+import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
 import com.procedure.mobile.data.ResultInfo
@@ -62,9 +61,12 @@ class OverlayControllerView @JvmOverloads constructor(
     var docId:String = "5455n"
     private var curPageTpl: PageTpl? = null
     private var constraintsCtrlInPage: ConstraintsInPage? = null
-    private var curPageNum: Int = 0
+    private var curPageNum: Int = 0 //현재 페이지 번호
+    var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
+    private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
+    private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
 
-    fun loadControlleresOnPage(pageNo: Int, containerSize: Size?=null){
+    fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
         removeAllViews()
         remove(pageNo)
 
@@ -85,8 +87,19 @@ class OverlayControllerView @JvmOverloads constructor(
 
         constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
 
+        setListSearchResult(listSearchResult)
 
         loadControls(width, height)
+    }
+
+    private fun setListSearchResult(listSearchResult:List<SearchLineInfo>){
+        this.listSearchResult.clear()
+        if(curPdfPageNum<=0) return
+        for (search in listSearchResult){
+            if (search.page == curPdfPageNum) {
+                this.listSearchResult.add(search)
+            }
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -95,11 +108,12 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun setSizeChangedControls(layoutWidth:Int, layoutHeight:Int){
+        sizeContainer = Size(layoutWidth, layoutHeight)
+
         curPageTpl?.let { pageTpl ->
             val listCtrl = pageTpl.components
             val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
-            sizeContainer = Size(layoutWidth, layoutHeight)
             var isChangeSized = false
             for (ctrlInfo in listCtrl) {
                 findControllerWithControlId(ctrlInfo.id)?.let { ctrl ->
@@ -117,6 +131,12 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
             if (isChangeSized) invalidate()
+        }
+
+        for (index in 0 until listSearchResult.size){
+            val ctrl = listSearchResultCtrl[index]
+            val searchLineInfo = listSearchResult[index]
+            setSizeChangedControl(searchLineInfo, ctrl)
         }
     }
 
@@ -152,6 +172,28 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    private fun setSizeChangedControl(searchLineInfo: SearchLineInfo, controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
+
+            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()-6)
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+        }
+    }
+
     private fun setSizeChangedControl(attachment: Attachment,
                                       pageSize: SizePt,
                                       controller: View){
@@ -172,20 +214,20 @@ class OverlayControllerView @JvmOverloads constructor(
             params.marginStart = xpos
             params.topMargin = ypos
 
-            Log.d("test", "attachment id:${attachment.id} xpos:${attachment.x} ypos:${attachment.y} width:${attachment.width} height:${attachment.height}")
-            Log.d("test", "attachment containerWidth:${containerWidth} containerHeight:${containerHeight} pageSize(${pageSize.w}, ${pageSize.h})")
-            Log.d("test", "attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+//            Log.d("test", "attachment id:${attachment.id} xpos:${attachment.x} ypos:${attachment.y} width:${attachment.width} height:${attachment.height}")
+//            Log.d("test", "attachment containerWidth:${containerWidth} containerHeight:${containerHeight} pageSize(${pageSize.w}, ${pageSize.h})")
+//            Log.d("test", "attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
 
             layoutParams = params
         }
     }
 
     private fun loadControls(layoutWidth:Int, layoutHeight:Int){
+        sizeContainer = Size(layoutWidth, layoutHeight)
         curPageTpl?.let { pageTpl ->
             val listCtrl = pageTpl.components
             val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
-            sizeContainer = Size(layoutWidth, layoutHeight)
             for (ctrlInfo in listCtrl) {
                 var constraints : ConstraintsInComponent?=null
                 constraintsCtrlInPage?.let { constraintsCtrl ->
@@ -211,6 +253,12 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
         }
+
+        listSearchResultCtrl.clear()
+        for (searchResult in listSearchResult) {
+            addSearchResultBoxOnOverlay(context, searchResult, curPageNum)
+        }
+        if (listSearchResult.isNotEmpty()) invalidate()
     }
 
 //    fun updateControls(matrix: Matrix) {
@@ -564,6 +612,33 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    private fun addSearchResultBoxOnOverlay(context: Context,
+                                            searchLineInfo: SearchLineInfo,
+                                            pageNo: Int){
+        val ctrl = DO_SearchResultBox(context).apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
+
+            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()-6)
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+            tag = ControlInfo("00000000000000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+        }
+        addView(ctrl)
+        listSearchResultCtrl.add(ctrl)
+    }
+
     fun sendDrawingEvent(pageNo: Int, jsonUndoRedo: String){
         val ctrlLog = CtrlLog(
             DocInfo(
@@ -668,6 +743,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 ControllerType.circleSlash -> {}
                 ControllerType.calendar -> {}
                 ControllerType.signaturebox -> {}
+                ControllerType.searchResultBox -> {}
             }
         }
     }
@@ -814,6 +890,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     }
                     Log.d("TAG", "SatisfactionBox -> state:${result}")
                 }
+                ControllerType.searchResultBox -> {}
             }
         }
         Log.d("TAG","======================================================================================================")

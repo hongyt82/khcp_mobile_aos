@@ -198,4 +198,14 @@ class TemplateManager {
         }
         return 0
     }
+
+    fun findPageNumber(pdfPageNum:Int):Int{
+        if (cached != null) {
+            for (i in 0 until cached!!.pages.size) {
+                if (cached!!.pages[i].pdfPageNo == pdfPageNum) return i
+            }
+        }
+
+        return 0
+    }
 }

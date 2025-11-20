@@ -15,5 +15,6 @@ enum class ControllerType {
     circleSlash,
     calendar,
     signaturebox,
-    satisfactionbox
+    satisfactionbox,
+    searchResultBox
 }

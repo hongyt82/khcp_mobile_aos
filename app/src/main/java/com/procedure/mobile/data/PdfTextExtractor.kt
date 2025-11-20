@@ -82,13 +82,23 @@ class PdfTextExtractor(private val context: Context) {
         return stripper.wordList
     }
 
-    fun extractLinesAndChars(assetFileName: String):List<LineInfo> {
+    fun extractLinesAndChars(assetFileName: String):List<SearchLineInfo> {
         val asset = context.assets.open(assetFileName)
         return extractLinesAndChars(asset.readBytes())
     }
 
-    private fun extractLinesAndChars(pdfBytes: ByteArray): List<LineInfo> {
+    fun extractLinesAndChars(pdfBytes: ByteArray): List<SearchLineInfo> {
         val doc = PDDocument.load(pdfBytes)
+        return extractLinesAndChars(doc)
+    }
+
+    fun extractLinesAndChars(pdffile: File): List<SearchLineInfo> {
+        val doc = PDDocument.load(pdffile)
+        return extractLinesAndChars(doc)
+    }
+
+
+    fun extractLinesAndChars(doc: PDDocument): List<SearchLineInfo> {
         val stripper = LineStripper()
 
         stripper.startPage = 1

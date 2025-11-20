@@ -12,13 +12,26 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <com.procedure.mobile.common.MenuBarView
-        android:id="@+id/menuBarView"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:id="@+id/layoutTopbar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.procedure.mobile.common.MenuBarView
+            android:id="@+id/menuBarView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <com.procedure.mobile.common.SearchBarView
+            android:id="@+id/searchBarView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <com.procedure.mobile.common.pdfviewer.PdfRendererView
         android:id="@+id/pdfRenderView"
@@ -27,7 +40,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
+        app:layout_constraintTop_toBottomOf="@+id/layoutTopbar" />
 
     <com.procedure.mobile.common.FloatingDrawingToolbox
         android:id="@+id/floatingDrawingToolbox"
@@ -37,16 +50,7 @@
         android:layout_marginEnd="20dp"
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
+        app:layout_constraintTop_toTopOf="@+id/pdfRenderView" />
 
-    <Button
-        android:id="@+id/btnLoadOCR"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="30dp"
-        android:layout_marginTop="60dp"
-        android:text="OCR"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

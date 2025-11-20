@@ -30,11 +30,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
-import com.procedure.mobile.common.PdfOCRParser
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.DrawingSettings
+import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.TemplateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -569,5 +569,56 @@ class PdfRendererView @JvmOverloads constructor(
     override fun onConfigurationChanged(newConfig: Configuration?) {
         super.onConfigurationChanged(newConfig)
         pdfViewAdapter.notifyDataSetChanged()
+    }
+
+    fun setListSearchResult(listSearchResult: List<SearchLineInfo>):Int{
+        if (!::pdfViewAdapter.isInitialized) return 0
+        pdfViewAdapter.setSearchResult(listSearchResult)
+        if (listSearchResult.isNotEmpty()) {
+            val curpageIndex = recyclerView.getCurrentPageIndex()
+            var nearestIndex = -1
+            var minDistance = Int.MAX_VALUE
+
+            for ((index, result) in listSearchResult.withIndex()) {
+                val distance = kotlin.math.abs(result.page - curpageIndex)
+                if (distance < minDistance) {
+                    minDistance = distance
+                    nearestIndex = index
+                }
+            }
+
+            showSearchResult(nearestIndex)
+            return nearestIndex
+        }
+
+        return 0
+    }
+
+    fun showSearchResult(index: Int){
+        Log.d("WORD", "goto searchindex = $index")
+        if (!::pdfViewAdapter.isInitialized) return
+        if (index<0 || index >= pdfViewAdapter.listSearchResult.size) return
+        val searchLineInfo = pdfViewAdapter.listSearchResult[index]
+
+        recyclerView.post {
+            val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+
+            val screenCenterY = recyclerView.height / 2
+
+            // pdfY 비율로 페이지 내부 offset 계산
+            val offsetInItem = (searchLineInfo.y / searchLineInfo.pageHeight) * (recyclerView.width*searchLineInfo.pageHeight/searchLineInfo.pageWidth)
+
+            // 중앙에 오도록 offset 계산
+            val finalOffset = offsetInItem.toInt() - screenCenterY
+
+            var targetPage = searchLineInfo.page-1
+
+            if(templateManager.isInitialized) {
+                targetPage = templateManager.findPageNumber(searchLineInfo.page)
+            }
+
+            Log.d("WORD", "go targetPage = ${targetPage+1}")
+            layoutManager.scrollToPositionWithOffset(targetPage, -finalOffset)
+        }
     }
 }

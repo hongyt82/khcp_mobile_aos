@@ -5,7 +5,6 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.DrawingSettings
+import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
@@ -35,6 +35,7 @@ class PdfViewAdapter(
     private val drawingInfo: DrawingSettings
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
+    val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
     private var doClearDraw = false
 
     fun clearDrawing() { doClearDraw = true; notifyDataSetChanged() }
@@ -59,6 +60,12 @@ class PdfViewAdapter(
         holder.cancelJobs()
     }
 
+    fun setSearchResult(searchResults:List<SearchLineInfo>) {
+        listSearchResult.clear()
+        listSearchResult.addAll(searchResults)
+        notifyDataSetChanged()
+    }
+
     inner class PdfPageViewHolder(private val itemBinding: ListItemPdfPageBinding) :
         RecyclerView.ViewHolder(itemBinding.root) {
 
@@ -81,8 +88,10 @@ class PdfViewAdapter(
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
             if(templateManager.isInitialized){
+                itemBinding.overlayContainer.curPdfPageNum = 0
                 templateManager.getPageTpl(position+1)?.let { pageTpl ->
                     currentBoundPage = pageTpl.pdfPageNo - 1
+                    itemBinding.overlayContainer.curPdfPageNum = pageTpl.pdfPageNo
                     if (pageTpl.pdfPageNo > 0) {
                         loadPage(pageTpl.pdfPageNo - 1)
                     }else{
@@ -97,10 +106,11 @@ class PdfViewAdapter(
                 }
             }else{
                 currentBoundPage = position
+                itemBinding.overlayContainer.curPdfPageNum = position + 1
                 loadPage(position)
             }
 
-            itemBinding.overlayContainer.loadControlleresOnPage(position)
+            itemBinding.overlayContainer.loadControlleresOnPage(position, listSearchResult)
             initDrawingController(position)
         }
 

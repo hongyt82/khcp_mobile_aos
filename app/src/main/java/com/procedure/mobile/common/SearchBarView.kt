@@ -1,0 +1,66 @@
+package com.procedure.mobile.common
+
+import android.content.Context
+import android.text.Editable
+import android.util.AttributeSet
+import android.view.LayoutInflater
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.LinearLayout
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStoreOwner
+import com.procedure.mobile.databinding.ViewSearchbarBinding
+
+class SearchBarView   @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : LinearLayout(context, attrs) {
+    private val binding = ViewSearchbarBinding.inflate(LayoutInflater.from(context), this, true)
+
+    lateinit var viewModel: SearchBarViewModel
+
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
+        viewModel = ViewModelProvider(owner)[SearchBarViewModel::class.java]
+        binding.viewModel = viewModel
+        binding.lifecycleOwner = lifecycleOwner
+        initControllers()
+    }
+
+    private fun initControllers(){
+        binding.etSearch.setOnEditorActionListener { v, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                viewModel.eventSearch.postValue(v.text.toString())
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.etSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                viewModel.searchCountText.value = "0"
+                binding.tvSearchCount.visibility = GONE
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                // 입력 끝난 후 이벤트
+            }
+        })
+    }
+
+    fun initSearching(){
+        viewModel.searchText.value = ""
+        viewModel.searchCountText.value = "0"
+        binding.tvSearchCount.visibility = GONE
+    }
+
+    fun setSearchCount(count: Int) {
+        binding.tvSearchCount.visibility = VISIBLE
+        val imm = binding.etSearch.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        imm.hideSoftInputFromWindow(binding.etSearch.windowToken, 0)
+        viewModel.searchCountText.value = count.toString()
+    }
+}
