@@ -553,6 +553,7 @@
       "pdfPageNo":-1,
       "attachments":[
         {
+            "id": "0000",
             "type":"text",
             "text":"추가페이지입니다.",
             "x":100.0,

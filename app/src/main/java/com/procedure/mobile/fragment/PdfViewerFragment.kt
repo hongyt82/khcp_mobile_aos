@@ -206,12 +206,12 @@ class PdfViewerFragment : Fragment() {
             val pagPtl = model.templateManager.getPageTpl(curPageNumber)
             if (curSearchResult != null && pagPtl != null) {
                 Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
-                if (curSearchResult.page != pagPtl.pdfPageNo) return false
+                if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false
             }
         }else{
             if (curSearchResult != null){
                 Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
-                if (curSearchResult.page != curPageNumber) return false
+                if (abs(curSearchResult.page - curPageNumber) > 1) return false
             }
         }
 

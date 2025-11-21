@@ -180,7 +180,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
             val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
             val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
-            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()-6)
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -622,7 +622,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
             val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
             val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
-            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()-6)
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
