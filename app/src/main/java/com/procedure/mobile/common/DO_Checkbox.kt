@@ -63,27 +63,18 @@ class DO_Checkbox @JvmOverloads constructor(
         val target = if (isChecked) checkedDrawable else uncheckedDrawable
         val draw = target?.let { wrapAndTint(it) }
 
+        // background 방식만 사용
         background = draw
 
-//        if (width>0 && draw != null) {
-//            draw.setBounds(0, 0, width, height)
-//            setCompoundDrawables(null, draw, null, null)
-//        }
+        // compound drawable 제거
+        setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
 
-        if (animated) {
-            // 페이드 애니메이션: 기존으로부터 투명 -> 불투명
-            val current = compoundDrawablesRelative.getOrNull(0)
-            if (current == draw) return
-            // 빠른 대체: 바로 set 후 알파 애니메이트
-            setCompoundDrawablesRelativeWithIntrinsicBounds(draw, null, null, null)
-            val animator = ObjectAnimator.ofFloat(this, "alpha", 0.6f, 1f)
-            animator.duration = 200
-            animator.interpolator = FastOutSlowInInterpolator()
-            animator.start()
-        } else {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(draw, null, null, null)
-            alpha = 1f
-        }
+//        if (animated) {
+//            alpha = 0f
+//            animate().alpha(1f).setDuration(200).start()
+//        } else {
+//            alpha = 1f
+//        }
     }
 
     private fun wrapAndTint(d: Drawable): Drawable {

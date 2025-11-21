@@ -22,11 +22,11 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.ViewModelStoreOwner
 import com.procedure.mobile.R
 import com.procedure.mobile.data.Attachment
-import com.procedure.mobile.data.ConstraintInfo
 import com.procedure.mobile.data.ConstraintsInComponent
 import com.procedure.mobile.data.ConstraintsInPage
 import com.procedure.mobile.data.ConstraintsManager
@@ -39,17 +39,18 @@ import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
-import com.procedure.mobile.data.ResultInfo
 import com.procedure.mobile.data.SizePt
 import com.procedure.mobile.data.Template
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
+import org.mariuszgromada.math.mxparser.*
 
 class OverlayControllerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
+    private lateinit var lifecycleOwner: LifecycleOwner
     var templateManager: TemplateManager? = null
     var constraintsManager: ConstraintsManager? = null
     private var ppcManager = ArrayList<PdfOverlayControl>()
@@ -57,7 +58,6 @@ class OverlayControllerView @JvmOverloads constructor(
     var sizeContainer: Size = Size(0, 0)
     val pointEvent = MutableLiveData<Pair<Float, Float>>()
     val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
-    val ctrlChangeStateEvent = MutableLiveData<Pair<Boolean, List<ResultInfo>>>()
     var docId:String = "5455n"
     private var curPageTpl: PageTpl? = null
     private var constraintsCtrlInPage: ConstraintsInPage? = null
@@ -65,6 +65,10 @@ class OverlayControllerView @JvmOverloads constructor(
     var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
+
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
+        this.lifecycleOwner = lifecycleOwner
+    }
 
     fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
         removeAllViews()
@@ -248,7 +252,7 @@ class OverlayControllerView @JvmOverloads constructor(
             pageTpl.attachments?.let {
                 for(attachment in it) {
                     when (attachment.type) {
-                        "text" -> addTextboxOnOverlay(context, attachment, curPageNum, pagesize)
+                        "text" -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
                     }
                 }
             }
@@ -293,7 +297,6 @@ class OverlayControllerView @JvmOverloads constructor(
 
             isChecked = (component.value == "y")
 
-            val lifecycleOwner = findViewTreeLifecycleOwner()
             lifecycleOwner?.let { owner ->
                 checkedLiveData.observe(owner) { newChecked ->
                     isChecked = newChecked
@@ -303,6 +306,7 @@ class OverlayControllerView @JvmOverloads constructor(
         add(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
+            if (checkRadioButtons(ctrlInfo, ctrl.isChecked)) return@setOnClickListener
             val value = if(ctrl.isChecked) "y" else "n"
             val ctrlLog = CtrlLog(
                 DocInfo(
@@ -321,10 +325,88 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    private fun addTextboxOnOverlay(context: Context,
-                                    attachment: Attachment,
-                                    pageNo: Int,
-                                    pageSize: SizePt
+    private fun checkRadioButtons(ctrlInfo: ControlInfo, isChecked: Boolean):Boolean{
+        constraintsCtrlInPage?.components?.let { components ->
+            var isRadio = false
+            var tartgetId:String? = null
+            var groups:MutableList<String> = mutableListOf()
+            //라디오버튼 그룹인지 확인
+            for (component in components) {
+                tartgetId=component.id
+                groups.clear()
+                if(component.groupby == null) continue
+                groups.add(tartgetId!!)
+                if (component.id == ctrlInfo.id) isRadio = true
+                for (item in component.groupby) {
+                    groups.add(item.id)
+                    if (item.id == ctrlInfo.id) isRadio = true
+                }
+                if (isRadio) break
+            }
+            //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
+            if (isRadio && tartgetId!=null) {
+                if (isChecked){
+                    var resultValue = ""
+                    for ((index, ctrlId) in groups.withIndex()) {
+                        if (ctrlId != ctrlInfo.id) setCheckButton(ctrlId, "n")
+                        else resultValue = (index).toString()
+                    }
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            docId,
+                            "20250930",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            tartgetId,
+                            "checkbox"
+                        ),
+                        "dide",
+                        resultValue
+                    )
+                    ppcEvent.postValue(ctrlLog)
+                }else{
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            docId,
+                            "20250930",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            tartgetId!!,
+                            "checkbox"
+                        ),
+                        "dide",
+                        ""
+                    )
+                    ppcEvent.postValue(ctrlLog)
+                }
+                return true
+            }
+        }
+
+        return false
+    }
+
+    private fun setCheckButton(ctrlId:String, value:String){
+        for (ctrl in children) {
+            val info = ctrl.tag as ControlInfo
+            if (info.id == ctrlId) {
+                val ctrl = ctrl as DO_Checkbox
+                if (value == "y") {
+                    ctrl.isChecked = true
+                }else{
+                    ctrl.isChecked = false
+                }
+                break
+            }
+        }
+    }
+
+    private fun addTextboxOnAttachment(context: Context,
+                                       attachment: Attachment,
+                                       pageNo: Int,
+                                       pageSize: SizePt
     ){
         val ctrl = TextView(context).apply {
             //setBackgroundColor(Color.GREEN)
@@ -370,6 +452,15 @@ class OverlayControllerView @JvmOverloads constructor(
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             text = component.value
+
+            component.option?.let{ option ->
+                when(option){
+                    "number" -> {
+                        inputType = InputType.TYPE_CLASS_NUMBER
+                    }
+                    else -> inputType = InputType.TYPE_CLASS_TEXT
+                }
+            }
         }
         add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
 
@@ -393,28 +484,60 @@ class OverlayControllerView @JvmOverloads constructor(
                 )
                 ppcEvent.postValue(ctrlLog)
 
-                var resultCheck:Boolean? = null
-                if (constraintsInfo != null) {
-                    resultCheck = checkConstraints(enteredText, constraintsInfo.constraints)
-                    if(resultCheck != null) {
-                        when(resultCheck){
-                            true -> {
-                                ctrl.setBackgroundResource(R.drawable.border_textview)
-                            }
-                            false -> {
-                                ctrl.setBackgroundResource(R.drawable.border_textview_red)
+                var status:String? = null
+                var resultValue: Double = 0.0
+                var defaultStatus: String? = null
+                constraintsInfo?.let { constraintsInfo ->
+                    constraintsInfo.constraints?.let { constraints ->
+                        for (constraint in constraints) {
+                            if (constraint.expression == "default") {
+                                defaultStatus = constraint.status
+                            }else {
+                                val valuemap: MutableMap<String, Double> = mutableMapOf()
+                                valuemap["value"] = enteredText.toDouble()
+                                val result = evalExpression(constraint.expression, valuemap)
+                                Log.d(
+                                    "ConstraintsForTemplate",
+                                    "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+                                )
+                                if (constraint.status == "calculated") {
+                                    status = constraint.status
+                                    resultValue = result
+                                    break
+                                } else if (result > 0) {
+                                    status = constraint.status
+                                    break
+                                }
                             }
                         }
 
-                        //sendResultTargetCtrl(resultCheck, constraintsInfo.results)
-                        ctrlChangeStateEvent.postValue(Pair(resultCheck, constraintsInfo.results))
+                        if (status == null) status = defaultStatus
+                    }
+
+                    Log.d("ConstraintsForTemplate", "status = ${status}")
+                    constraintsInfo.events?.let { events ->
+                        for (event in events) {
+                            if (event.onStatus == status) {
+                                if (status == "calculated") {
+                                    setLinkCtrlFromTextBox(event.targetId, resultValue.toString())
+                                } else {
+                                    setLinkCtrlFromTextBox(event.targetId, event.targetValue.toString())
+                                }
+                            }
+                        }
+                    }
+
+                    when(status) {
+                        "warning" -> {ctrl.setBackgroundResource(R.drawable.border_textview_yellow)}
+                        "error" -> {ctrl.setBackgroundResource(R.drawable.border_textview_red)}
+                        else -> {ctrl.setBackgroundResource(R.drawable.border_textview)}
                     }
                 }
             }
         }
 
 //        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
-//            val height = ctrl.height
+//            val height = sizeContainer.height
 //            if (height > 0) {
 //                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
 //                val textSize = height * 0.4f
@@ -422,6 +545,48 @@ class OverlayControllerView @JvmOverloads constructor(
 //            }
 //        }
     }
+
+    private fun setLinkCtrlFromTextBox(targetId:String, value:String){
+        for (ctrl in children) {
+            val info = ctrl.tag as ControlInfo
+            if (targetId != info.id)  continue
+
+            when(ctrl){
+                is DO_Checkbox -> setRadioGroup(targetId, value)
+            }
+
+            break
+        }
+    }
+
+    private fun setRadioGroup(ctrlId:String, value:String) {
+        constraintsCtrlInPage?.components?.let { components ->
+            var isRadio = false
+            var tartgetId:String? = null
+            var groups:MutableList<String> = mutableListOf()
+            //라디오버튼 그룹인지 확인
+            for (component in components) {
+                tartgetId=component.id
+                groups.clear()
+                if(component.groupby == null) continue
+                groups.add(tartgetId!!)
+                if (component.id == ctrlId) isRadio = true
+                for (item in component.groupby) {
+                    groups.add(item.id)
+                    if (item.id == ctrlId) isRadio = true
+                }
+                if (isRadio) break
+            }
+            //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
+            if (isRadio && tartgetId!=null) {
+                for ((index, itemId) in groups.withIndex()) {
+                    if (index == value.toInt()) setCheckButton(itemId, "y")
+                    else setCheckButton(itemId, "n")
+                }
+            }
+        }
+    }
+
 
     private fun addCircleSlashOnOverlay(context: Context,
                                         component: Component,
@@ -575,8 +740,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 else -> state = SatisfactionBox.State.NONE
             }
 
-            val lifecycleOwner = findViewTreeLifecycleOwner()
-            lifecycleOwner?.let { owner ->
+            lifecycleOwner.let { owner ->
                 stateLiveData.observe(owner) { newState ->
                     state = newState
                 }
@@ -686,66 +850,6 @@ class OverlayControllerView @JvmOverloads constructor(
         val ppc = PdfOverlayControl(pageNo, component.id, type, controller);
         ppcManager.add(ppc)
         return ppc
-    }
-
-    private fun checkConstraints(value:String, constraints:List<ConstraintInfo>):Boolean?{
-        if (constraints.isEmpty()) return null
-
-        for(constraint in constraints) {
-            when(constraint.type) {
-                ">" -> if(value.toDouble() <= constraint.value.toDouble()) return false
-                ">=" -> if(value.toDouble() < constraint.value.toDouble()) return false
-                "<" -> if(value.toDouble() >= constraint.value.toDouble()) return false
-                "<=" -> if(value.toDouble() > constraint.value.toDouble()) return false
-                "==" -> if(value != constraint.value) return false
-                "true" -> return true
-                "false" -> return false
-                else -> return null
-            }
-        }
-
-        return true
-    }
-
-    fun sendResultTargetCtrl(result:Boolean, resultInfos:List<ResultInfo>) {
-        for (resultInfo in resultInfos) {
-            val tempctrl = findController(resultInfo.sendId)
-            if(tempctrl == null) continue
-            when(tempctrl.type) {
-                ControllerType.satisfactionbox -> {
-                    val ctrl: SatisfactionBox = tempctrl.controller as SatisfactionBox
-                    if (result && resultInfo.result == "true") {
-                        ctrl.stateLiveData.postValue(SatisfactionBox.State.SATISFIED)
-                    } else if (!result && resultInfo.result == "false") {
-                        ctrl.stateLiveData.postValue(SatisfactionBox.State.DISSATISFIED)
-                    }
-                }
-                ControllerType.textbox -> {
-                }
-                ControllerType.checkbox -> {
-                    val ctrl: DO_Checkbox = tempctrl.controller as DO_Checkbox
-                    var ctrl2: DO_Checkbox? = null
-                    if (resultInfo.sendPairId != null)
-                        ctrl2 = findController(resultInfo.sendPairId)?.controller as DO_Checkbox
-
-                    if (result && resultInfo.result == "true") {
-                        ctrl.checkedLiveData.postValue(true)
-                        if (ctrl2 != null){ ctrl2.checkedLiveData.postValue(false) }
-
-                        Log.d("TAG", "ctrl1id:${ctrl.tag} ctrl2id:${ctrl2?.tag} value: ${resultInfo.result}")
-                    } else if (!result && resultInfo.result == "false") {
-                        ctrl.checkedLiveData.postValue(true)
-                        if (ctrl2 != null){ ctrl2.checkedLiveData.postValue(false) }
-
-                        Log.d("TAG", "ctrl1id:${ctrl.tag} ctrl2id:${ctrl2?.tag} value: ${resultInfo.result}")
-                    }
-                }
-                ControllerType.circleSlash -> {}
-                ControllerType.calendar -> {}
-                ControllerType.signaturebox -> {}
-                ControllerType.searchResultBox -> {}
-            }
-        }
     }
 
     private fun findController(id:String):PdfOverlayControl?{
@@ -916,4 +1020,16 @@ class OverlayControllerView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent?): Boolean {
         return isEnabled && super.onTouchEvent(event)
     }
+
+    fun evalExpression(expr: String, vars: Map<String, Double>): Double {
+        // Argument 리스트 생성
+        val arguments = vars.map { (name, value) -> Argument(name, value) }.toTypedArray()
+
+        // Expression 생성 시 Argument 포함
+        val expression = Expression(expr, *arguments)
+
+        // 계산
+        return expression.calculate()
+    }
 }
+

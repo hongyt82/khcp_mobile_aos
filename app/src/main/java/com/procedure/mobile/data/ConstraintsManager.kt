@@ -14,8 +14,16 @@ class ConstraintsManager {
     fun loadFromJson(json: String, gson: Gson = Gson()): ConstraintsForTemplate {
         try {
             val parsed = gson.fromJson(json, ConstraintsForTemplate::class.java)
-                ?: throw IllegalArgumentException("Parsed Template is null")
+                ?: throw IllegalArgumentException("Parsed Constraints is null")
             cached = parsed
+
+            for (page in parsed.pages) {
+                Log.d("ConstraintsForTemplate","=== page=${page.page} ===")
+                for (constraint in page.components) {
+                    Log.d("ConstraintsForTemplate","    constraint=${constraint.constraints}")
+                }
+            }
+
             return parsed
         } catch (e: Exception) {
             Log.d("ConstraintsForTemplate","${e.message}")
@@ -48,7 +56,7 @@ class ConstraintsManager {
         if(cached == null) return null
 
         for(pi in cached!!.pages) {
-            if(no == pi.pageNo) return pi
+            if(no == pi.page) return pi
         }
         return null
     }

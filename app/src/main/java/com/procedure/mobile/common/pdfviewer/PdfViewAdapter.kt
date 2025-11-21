@@ -83,6 +83,7 @@ class PdfViewAdapter(
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
+            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner)
             itemBinding.overlayContainer.templateManager = templateManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)

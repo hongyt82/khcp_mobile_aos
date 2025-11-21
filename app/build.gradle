@@ -124,4 +124,5 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
     implementation 'androidx.work:work-runtime-ktx:2.11.0'
     implementation "com.google.mlkit:text-recognition-korean:16.0.0"
+    implementation "org.mariuszgromada.math:MathParser.org-mXparser:6.1.0"
 }

@@ -1,38 +1,45 @@
 {
   "pages": [
     {
-      "pageNo": 2,
+      "page": 2,
       "components": [
+        {
+          "id": "00010201",
+          "groupby" : [
+            {"id":"00010202"}
+          ]
+        },
         {
           "id": "00010203",
           "constraints": [
             {
-              "type": "<",
-              "value": "1000"
+              "expression": "100<value && value<1000",
+              "status": "allow"
             },
             {
-              "type": ">",
-              "value": "100"
+              "expression": "90<value && value<1200",
+              "status": "warning"
+            },
+            {
+              "expression": "default",
+              "status": "error"
             }
           ],
-          "results" : [
+          "events" : [
             {
-              "result": "true",
-              "sendId": "00010204"
+              "onStatus": "allow",
+              "targetId": "00010201",
+              "targetValue": "0"
             },
             {
-              "result": "false",
-              "sendId": "00010204"
+              "onStatus": "warning",
+              "targetId": "00010201",
+              "targetValue": "0"
             },
             {
-              "result": "true",
-              "sendId": "00010201",
-              "sendPairId" : "00010202"
-            },
-            {
-              "result": "false",
-              "sendId": "00010202",
-              "sendPairId" : "00010201"
+              "onStatus": "error",
+              "targetId": "00010201",
+              "targetValue": "1"
             }
           ]
         }

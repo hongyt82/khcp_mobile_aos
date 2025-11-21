@@ -6,23 +6,30 @@ data class ConstraintsForTemplate (
 )
 
 data class ConstraintsInPage (
-    val pageNo: Int,
+    val page: Int,
     val components: List<ConstraintsInComponent>
 )
 
 data class ConstraintsInComponent (
-    val id: String,
-    val constraints: List<ConstraintInfo>,
-    val results: List<ResultInfo>
+    val id: String?,
+    val constraints: List<ConstraintInfo>?,
+    val events: List<EventInfo>?,
+    val groupby: List<ControllInfo>?,
+    val groupName: String?
 )
 
 data class ConstraintInfo(
-    val type: String,
-    val value: String
+    val expression: String,
+    val status: String
 )
 
-data class ResultInfo(
-    val result:String,
-    val sendId: String,
-    val sendPairId: String?
+data class EventInfo(
+    val onStatus:String,
+    val targetId: String,
+    val targetValue: String?
+)
+
+data class ControllInfo(
+    val id: String,
+    val title: String?
 )
