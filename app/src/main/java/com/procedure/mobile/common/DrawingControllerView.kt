@@ -287,8 +287,7 @@ class DrawingControllerView @JvmOverloads constructor(
         return PathData(
             points = points,
             color = paint.color,
-            strokeWidth = paint.strokeWidth,
-            isEraser = isEraser
+            strokeWidth = paint.strokeWidth
         )
     }
 
@@ -315,9 +314,6 @@ class DrawingControllerView @JvmOverloads constructor(
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
-            if (this@toPair.isEraser) {
-                //Paint.setXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-            }
         }
 
         return Pair(path, paint)

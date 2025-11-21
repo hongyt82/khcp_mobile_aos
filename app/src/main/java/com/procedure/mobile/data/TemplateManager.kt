@@ -105,8 +105,7 @@ class TemplateManager {
         return PathData(
             points = points,
             color = paint.color,
-            strokeWidth = paint.strokeWidth,
-            isEraser = isEraser
+            strokeWidth = paint.strokeWidth
         )
     }
 
@@ -130,9 +129,6 @@ class TemplateManager {
             strokeJoin = Paint.Join.ROUND
             strokeCap = Paint.Cap.ROUND
             isAntiAlias = true
-            if (this@toPair.isEraser) {
-                //Paint.setXfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
-            }
         }
 
         return Pair(path, paint)
@@ -144,52 +140,23 @@ class TemplateManager {
     fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>) {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
-            if (pageTpl.paths == null){
-                pageTpl.paths = mutableListOf()
+            if (pageTpl.pathData == null){
+                pageTpl.pathData = mutableListOf()
             }
 
-            pageTpl.paths!!.clear()
-            pageTpl.paths!!.addAll(paths.toPathDataList())
-            Log.d("test", "templateManager.setPagePath(pageNo=$no, paths=${pageTpl.paths})")
-        }
-    }
-
-    fun setPageRedoPath(no:Int, paths:List<Pair<Path, Paint>>) {
-        val pageTpl = getPageTpl(no)
-        if (pageTpl != null) {
-            if (pageTpl.redoPaths == null){
-                pageTpl.redoPaths = mutableListOf()
-            }
-
-            pageTpl.redoPaths!!.clear()
-            pageTpl.redoPaths!!.addAll(paths.toPathDataList())
+            pageTpl.pathData!!.clear()
+            pageTpl.pathData!!.addAll(paths.toPathDataList())
+            Log.d("test", "templateManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
         }
     }
 
     fun getPaths(no:Int):List<Pair<Path, Paint>>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
-            Log.d("test", "TempateManager pageNo=${no}, getPaths=${pageTpl.paths}")
-            return pageTpl.paths?.toPathPaintList()
+            Log.d("test", "TempateManager pageNo=${no}, getPaths=${pageTpl.pathData}")
+            return pageTpl.pathData?.toPathPaintList()
         }
         return null
-    }
-
-    fun getRedoPaths(no: Int):List<Pair<Path, Paint>>? {
-        val pageTpl = getPageTpl(no)
-        if (pageTpl != null) {
-            return pageTpl.redoPaths?.toPathPaintList()
-        }
-        return null
-    }
-
-    fun jsonStringFromPathsAndRedos(paths: List<Pair<Path, Paint>>, redos: List<Pair<Path, Paint>>, cleared:Boolean):String{
-        val pathsAndRedos = PathsAndRedos(
-            cleared,
-            paths = paths.toPathDataList() as MutableList<PathData>,
-            redoPaths = redos.toPathDataList() as MutableList<PathData>
-        )
-        return Gson().toJson(pathsAndRedos)
     }
 
     fun getPageCount():Int{

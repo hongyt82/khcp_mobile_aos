@@ -35,7 +35,7 @@ import com.procedure.mobile.data.ControllerType
 import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DocInfo
-import com.procedure.mobile.data.Field
+import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
@@ -148,17 +148,17 @@ class OverlayControllerView @JvmOverloads constructor(
         return null
     }
 
-    private fun setSizeChangedControl(field: Field,
+    private fun setSizeChangedControl(component: Component,
                                       pageSize: SizePt,
                                       controller: View){
         controller.apply {
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, field.x)
-            val ypos = comSizeScreen(pageSize.h, containerHeight, field.y)
-            val width = comSizeScreen(pageSize.w, containerWidth, field.width)
-            val height = comSizeScreen(pageSize.h, containerHeight, field.height)
+            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -282,7 +282,7 @@ class OverlayControllerView @JvmOverloads constructor(
 //    }
 
     private fun addCheckboxOnOverlay(context: Context,
-                                     field: Field,
+                                     component: Component,
                                      pageNo: Int,
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
@@ -291,7 +291,7 @@ class OverlayControllerView @JvmOverloads constructor(
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
             setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
-            isChecked = (field.value == "y")
+            isChecked = (component.value == "y")
 
             val lifecycleOwner = findViewTreeLifecycleOwner()
             lifecycleOwner?.let { owner ->
@@ -300,7 +300,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
         }
-        add(field, pageNo, pageSize, ControllerType.checkbox, ctrl)
+        add(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
             val value = if(ctrl.isChecked) "y" else "n"
@@ -361,7 +361,7 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun addTextboxOnOverlay(context: Context,
-                                    field: Field,
+                                    component: Component,
                                     pageNo: Int,
                                     pageSize: SizePt,
                                     constraintsInfo : ConstraintsInComponent?=null){
@@ -369,12 +369,12 @@ class OverlayControllerView @JvmOverloads constructor(
             //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
-            text = field.value
+            text = component.value
         }
-        add(field, pageNo, pageSize, ControllerType.textbox, ctrl)
+        add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
 
         ctrl.setOnClickListener {
-            showInputDialog(context, ctrl.text.toString(), field.option) { enteredText ->
+            showInputDialog(context, ctrl.text.toString(), component.option) { enteredText ->
                 ctrl.text = enteredText
 
                 val ctrlInfo = ctrl.tag as ControlInfo
@@ -424,19 +424,19 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun addCircleSlashOnOverlay(context: Context,
-                                        field: Field,
+                                        component: Component,
                                         pageNo: Int,
                                         pageSize: SizePt,
                                         constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_CircleSlash(context).apply {
-            when(field.value) {
+            when(component.value) {
                 "c" -> state = DO_CircleSlash.State.Cirecle
                 "cs" -> state = DO_CircleSlash.State.CircleSliash
                 "na" -> state = DO_CircleSlash.State.NA
                 else -> state = DO_CircleSlash.State.None
             }
         }
-        add(field, pageNo, pageSize, ControllerType.circleSlash, ctrl)
+        add(component, pageNo, pageSize, ControllerType.circleSlash, ctrl)
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
             var value = "none"
@@ -467,7 +467,7 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun addCalendarOnOverlay(context: Context,
-                                     field: Field,
+                                     component: Component,
                                      pageNo: Int,
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
@@ -475,10 +475,10 @@ class OverlayControllerView @JvmOverloads constructor(
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             hint = "0000.00.00 00:00"
-            text = field.value
+            text = component.value
             //setBackgroundColor(Color.YELLOW)
         }
-        add(field, pageNo, pageSize, ControllerType.calendar, ctrl)
+        add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
         ctrl.setOnClickListener {
 
             DateTimePickerDialog(
@@ -529,20 +529,20 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun addSignatureboxOnOverlay(context: Context,
-                                         field: Field,
+                                         component: Component,
                                          pageNo: Int,
                                          pageSize: SizePt,
                                          constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SignatureBox(context).apply {
             //setBackgroundColor(Color.CYAN)
-            if (field.value.contains("data:image/png;base64,")) {
-                val bitmap: Bitmap? = decodeBase64ToBitmap(field.value)
+            if (component.value.contains("data:image/png;base64,")) {
+                val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
                 if (bitmap != null) {
                     setImage(bitmap)
                 }
             }
         }
-        add(field, pageNo, pageSize, ControllerType.signaturebox, ctrl)
+        add(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
         ctrl.onSignatureSaved = { bitmap ->
             val value = "signature"
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -564,12 +564,12 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun addSatisfactionBoxOnOverlay(context: Context,
-                                            field: Field,
+                                            component: Component,
                                             pageNo: Int,
                                             pageSize: SizePt,
                                             constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SatisfactionBox(context).apply {
-            when(field.value){
+            when(component.value){
                 "good" -> state = SatisfactionBox.State.SATISFIED
                 "bad" -> state = SatisfactionBox.State.DISSATISFIED
                 else -> state = SatisfactionBox.State.NONE
@@ -583,7 +583,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        add(field, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
+        add(component, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
 
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -656,7 +656,7 @@ class OverlayControllerView @JvmOverloads constructor(
         ppcEvent.postValue(ctrlLog)
     }
 
-    private fun add(field: Field,
+    private fun add(component: Component,
                     pageNo: Int,
                     pageSize: SizePt,
                     type: ControllerType,
@@ -666,10 +666,10 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, field.x)
-            val ypos = comSizeScreen(pageSize.h, containerHeight, field.y)
-            val width = comSizeScreen(pageSize.w, containerWidth, field.width)
-            val height = comSizeScreen(pageSize.h, containerHeight, field.height)
+            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
 
             val params = FrameLayout.LayoutParams(
                 width, // width(px)
@@ -680,10 +680,10 @@ class OverlayControllerView @JvmOverloads constructor(
             params.topMargin = ypos
 
             layoutParams = params
-            tag = ControlInfo(field.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+            tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
         }
         addView(controller)
-        val ppc = PdfOverlayControl(pageNo, field.id, type, controller);
+        val ppc = PdfOverlayControl(pageNo, component.id, type, controller);
         ppcManager.add(ppc)
         return ppc
     }
