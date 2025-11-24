@@ -6,6 +6,7 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.util.Size
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -142,18 +143,12 @@ class PdfViewAdapter(
                 waitForLayout(itemBinding.pageView)
                 if (currentBoundPage != position) return@launch
 
-                val size = suspendCancellableCoroutine<android.util.Size?> { cont ->
-                    renderer.getPageDimensionsAsync(position) { s -> cont.resume(s) }
-                } ?: return@launch
-
-                if (currentBoundPage != position) return@launch
+                val size: Size = renderer.awaitPageDimensions(position) ?: return@launch
 
                 val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
                     ?: itemBinding.root.width.takeIf { it > 0 }
                     ?: context.resources.displayMetrics.widthPixels
-                val aspectRatio = size.width.toFloat() / size.height.toFloat()
-                val height = max(1, (actualWidth / aspectRatio).toInt())
-
+                val height = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
                 itemBinding.updateLayoutParams(height)
 
                 val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(position) }
@@ -165,17 +160,15 @@ class PdfViewAdapter(
                 val rendered = withContext(pdfDispatcher) {
                     renderer.renderPageAwait(position, actualWidth, height)
                 }
-
                 if (rendered != null && currentBoundPage == position) {
                     applyBitmap(position, rendered)
                     renderer.schedulePrefetch(position, actualWidth, height, parentView.getScrollDirection())
-                } else {
-                    retryRenderOnce(position, actualWidth, height)
-                }
+                } else retryRenderOnce(position, actualWidth, height)
             }
 
             startPersistentFallbackRender(position)
         }
+
 
         private fun applyBitmap(page: Int, bmp: Bitmap) {
             itemBinding.pageView.setImageBitmap(bmp)
@@ -187,19 +180,17 @@ class PdfViewAdapter(
         private fun retryRenderOnce(page: Int, width: Int, height: Int) {
             adapterScope.launch {
                 val rendered = withContext(pdfDispatcher) { renderer.renderPageAwait(page, width, height) }
-                if (rendered != null && page == currentBoundPage && !hasRealBitmap) {
-                    applyBitmap(page, rendered)
-                }
+                if (rendered != null && page == currentBoundPage && !hasRealBitmap) applyBitmap(page, rendered)
             }
         }
 
+
         private fun startPersistentFallbackRender(page: Int, retries: Int = 8, delayMs: Long = 250L) {
-            // 이전 fallback 취소
             fallbackRunnable?.let { fallbackHandler.removeCallbacks(it) }
-
             var attempt = 0
-            lateinit var task: Runnable
 
+            // task 변수를 먼저 선언
+            lateinit var task: Runnable
             task = object : Runnable {
                 override fun run() {
                     if (currentBoundPage != page || hasRealBitmap) return
@@ -208,11 +199,9 @@ class PdfViewAdapter(
                         val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(page) }
                         if (cached != null && currentBoundPage == page) {
                             applyBitmap(page, cached)
-                        } else {
-                            attempt++
-                            if (attempt < retries) {
-                                fallbackHandler.postDelayed(task, delayMs)
-                            }
+                        } else if (++attempt < retries) {
+                            // Runnable 변수 task를 사용
+                            fallbackHandler.postDelayed(task, delayMs)
                         }
                     }
                 }
@@ -222,15 +211,12 @@ class PdfViewAdapter(
             fallbackHandler.postDelayed(task, delayMs)
         }
 
+
         // waits until view has a width > 0 (one-shot)
         private suspend fun waitForLayout(view: View) {
             if (view.width > 0 && view.height > 0) return
             suspendCancellableCoroutine<Unit> { cont ->
-                val posted = Runnable {
-                    if (!cont.isCompleted) cont.resume(Unit)
-                }
-                view.post(posted)
-                cont.invokeOnCancellation { /* nothing */ }
+                view.post { cont.resume(Unit) }
             }
         }
 
@@ -239,49 +225,30 @@ class PdfViewAdapter(
             val page = currentBoundPage
             if (page < 0) return
             renderer.getPageDimensionsAsync(page) { size ->
-                if (currentBoundPage != page) return@getPageDimensionsAsync
                 itemBinding.pageView.post {
                     val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
                         ?: itemBinding.root.width.takeIf { it > 0 }
                         ?: context.resources.displayMetrics.widthPixels
-                    val aspectRatio = size.width.toFloat() / size.height.toFloat()
-                    val height = max(1, (actualWidth / aspectRatio).toInt())
-                    if (height != itemBinding.root.height) itemBinding.updateLayoutParams(height)
+                    val h = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
+                    if (h != itemBinding.root.height) itemBinding.updateLayoutParams(h)
                 }
             }
         }
 
         private fun initDrawingController(position: Int) {
             itemBinding.drawControllerView.matrix = itemBinding.pageView.matrix
-
-            when {
-                doClearDraw -> {
-                    doClearDraw = false
-                    itemBinding.drawControllerView.clearCanvas()
-                }
+            if (doClearDraw) {
+                doClearDraw = false
+                itemBinding.drawControllerView.clearCanvas()
             }
-
             setDrawingControllerWithPageNo(position + 1)
-
             itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { pair ->
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val paths = pair.second
                     val listPathData = templateManager.setPagePath(pageNo, paths)
-
-                    val ctrlLog = CtrlLog(
-                        DocInfo(
-                            docId,
-                            "20250930",
-                            pageNo
-                        ),
-                        CtrlInfo(
-                            "${pageNo}0000",
-                            "drawing"
-                        ),
-                        "dide",
-                        "${listPathData}"
-                    )
+                    val ctrlLog = CtrlLog(DocInfo(docId, "20250930", pageNo),
+                        CtrlInfo("${pageNo}0000","drawing"), "dide", "$listPathData")
                     ppcEvent.postValue(ctrlLog)
                 }
             }
