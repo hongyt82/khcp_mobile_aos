@@ -803,23 +803,6 @@ class OverlayControllerView @JvmOverloads constructor(
         listSearchResultCtrl.add(ctrl)
     }
 
-    fun sendDrawingEvent(pageNo: Int, jsonUndoRedo: String){
-        val ctrlLog = CtrlLog(
-            DocInfo(
-                docId,
-                "20250930",
-                pageNo
-            ),
-            CtrlInfo(
-                "${pageNo}0000",
-                "drawing"
-            ),
-            "dide",
-            jsonUndoRedo
-        )
-        ppcEvent.postValue(ctrlLog)
-    }
-
     private fun add(component: Component,
                     pageNo: Int,
                     pageSize: SizePt,

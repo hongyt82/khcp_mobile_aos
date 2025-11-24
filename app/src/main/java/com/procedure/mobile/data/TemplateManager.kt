@@ -137,7 +137,7 @@ class TemplateManager {
    private fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
         this.map { it.toPair() }
 
-    fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>) {
+    fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>):List<PathData>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
             if (pageTpl.pathData == null){
@@ -148,6 +148,7 @@ class TemplateManager {
             pageTpl.pathData!!.addAll(paths.toPathDataList())
             Log.d("test", "templateManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
         }
+        return pageTpl?.pathData
     }
 
     fun getPaths(no:Int):List<Pair<Path, Paint>>? {

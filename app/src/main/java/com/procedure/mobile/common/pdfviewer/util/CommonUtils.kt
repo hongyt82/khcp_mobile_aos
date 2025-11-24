@@ -7,7 +7,7 @@ class CommonUtils {
 
     companion object {
 
-        const val MAX_CACHED_PDFS = 5
+        const val MAX_CACHED_PDFS = 9
 
         object BitmapPool {
             private val pool = LinkedList<Bitmap>()

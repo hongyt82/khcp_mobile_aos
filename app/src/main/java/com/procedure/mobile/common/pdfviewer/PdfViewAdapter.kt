@@ -1,6 +1,8 @@
 package com.procedure.mobile.common.pdfviewer
 
 import android.content.Context
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
@@ -11,10 +13,14 @@ import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.common.pdfviewer.util.CommonUtils
 import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.CtrlInfo
+import com.procedure.mobile.data.CtrlLog
+import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
@@ -36,7 +42,9 @@ class PdfViewAdapter(
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
+    val ppcEvent = MutableLiveData<CtrlLog>()
     private var doClearDraw = false
+    var docId:String = "5455n"
 
     fun clearDrawing() { doClearDraw = true; notifyDataSetChanged() }
 
@@ -113,6 +121,10 @@ class PdfViewAdapter(
 
             itemBinding.overlayContainer.loadControlleresOnPage(position, listSearchResult)
             initDrawingController(position)
+
+            itemBinding.overlayContainer.ppcEvent.observe(lifecycleOwner) { ctrlLog ->
+                ppcEvent.postValue(ctrlLog)
+            }
         }
 
         private fun loadPage(position: Int) {
@@ -185,7 +197,22 @@ class PdfViewAdapter(
                 if(drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val paths = pair.second
-                    templateManager.setPagePath(pageNo, paths)
+                    val listPathData = templateManager.setPagePath(pageNo, paths)
+
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            docId,
+                            "20250930",
+                            pageNo
+                        ),
+                        CtrlInfo(
+                            "${pageNo}0000",
+                            "drawing"
+                        ),
+                        "dide",
+                        "${listPathData}"
+                    )
+                    ppcEvent.postValue(ctrlLog)
                 }
             }
         }

@@ -3,9 +3,8 @@ package com.procedure.mobile.activity
 import androidx.lifecycle.ViewModel
 
 class MainViewModel: ViewModel() {
-    var pdfPath:String = "origin_case.pdf"
+    var pdfPath:String = "1 절차서 case 모음_기능 샘플용(송부용, 수치조정).pdf"//"origin_case.pdf"
     var pdfPassword:String? = null
-    var controlsJsonPath: String? = "formatted_sample_document_analyzer_2025-10-27_overlays.json"
-    var constraintsJsonPath: String? = "formatted_sample_document_analyzer_2025-09-22_constraint.json"
-
+    var controlsJsonPath: String? = "template_2025-11-24.json"//"formatted_sample_document_analyzer_2025-10-27_overlays.json"
+    var constraintsJsonPath: String? = null//"formatted_sample_document_analyzer_2025-09-22_constraint.json"
 }

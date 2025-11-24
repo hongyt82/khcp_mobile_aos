@@ -9,7 +9,10 @@ import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
+import com.procedure.mobile.data.CtrlInfo
+import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DRAW_MODE
+import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.PathData
 

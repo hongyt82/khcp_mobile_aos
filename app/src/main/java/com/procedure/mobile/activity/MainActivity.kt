@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.ActivityMainBinding
 import com.procedure.mobile.fragment.PdfViewerFragment
+import com.procedure.mobile.network.SendQueueManager
 
 class MainActivity : AppCompatActivity(){
     private lateinit var binding : ActivityMainBinding
@@ -20,6 +21,8 @@ class MainActivity : AppCompatActivity(){
         model = ViewModelProvider(this).get(MainViewModel::class.java)
         binding.viewModel = model
         binding.lifecycleOwner = this
+
+        SendQueueManager.getInstance(this)
 
         loadDocument()
     }

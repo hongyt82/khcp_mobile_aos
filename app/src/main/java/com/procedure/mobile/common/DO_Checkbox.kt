@@ -30,11 +30,10 @@ class DO_Checkbox @JvmOverloads constructor(
             checkedDrawable = a.getDrawable(R.styleable.DO_Checkbox_checkedDrawable)
             uncheckedDrawable = a.getDrawable(R.styleable.DO_Checkbox_uncheckedDrawable)
             imageSize = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imageSize, 0)
-            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 3)
+            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 15)
         } finally {
             a.recycle()
         }
-
         // 기본 스타일 세팅
         buttonDrawable = null // 기본 체크아이콘 숨김 (필요 시)
         compoundDrawablePadding = imagePadding

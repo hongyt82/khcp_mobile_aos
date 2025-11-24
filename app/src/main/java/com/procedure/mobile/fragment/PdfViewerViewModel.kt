@@ -49,9 +49,9 @@ class PdfViewerViewModel : ViewModel() {
             //listPdfCharInfo = pdfTextExtractor.extractAllPages(pdfFile!!)
             listPdfLineInfo = pdfTextExtractor.extractLinesAndChars(pdfFile!!)
 
-            for (line in listPdfLineInfo!!) {
-                Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
-            }
+//            for (line in listPdfLineInfo!!) {
+//                Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
+//            }
         }
     }
 
@@ -66,10 +66,10 @@ class PdfViewerViewModel : ViewModel() {
             }
         }
 
-        for (line in listSearchResult) {
-            Log.d("WORD", "page: ${line.page}, word: ${line.lineText}")
-            Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
-        }
+//        for (line in listSearchResult) {
+//            Log.d("WORD", "page: ${line.page}, word: ${line.lineText}")
+//            Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
+//        }
     }
 
     fun previousSearchResult():Int{

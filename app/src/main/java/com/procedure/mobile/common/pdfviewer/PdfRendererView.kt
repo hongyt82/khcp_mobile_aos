@@ -19,7 +19,6 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
-import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleObserver
@@ -35,6 +34,7 @@ import com.procedure.mobile.R
 import com.procedure.mobile.common.pdfviewer.util.CacheManager
 import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.TemplateManager
@@ -67,7 +67,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     // region UI
     lateinit var recyclerView: PinchZoomRecyclerView2
-    private lateinit var pageNo: TextView
+    private lateinit var tvPageNo: TextView
     private var divider: Drawable? = null
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
@@ -101,6 +101,8 @@ class PdfRendererView @JvmOverloads constructor(
     var statusListener: StatusCallBack? = null
 
     private var sizeView = Size(0, 0)
+
+    val ppcEvent = MutableLiveData<CtrlLog>()
 
     //region Public APIs
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
@@ -144,7 +146,7 @@ class PdfRendererView @JvmOverloads constructor(
 
         // Now that layout is added, find RecyclerView and other views
         recyclerView = findViewById(R.id.recyclerView)
-        pageNo = findViewById(R.id.pageNumber)
+        tvPageNo = findViewById(R.id.pageNumber)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -267,7 +269,7 @@ class PdfRendererView @JvmOverloads constructor(
         pdfRendererCore = renderer
         pdfRendererCoreInitialised = true
 
-        pageNo.visibility = View.GONE
+        tvPageNo.visibility = View.GONE
 
         // Now it's safe to create the adapter and assign it
         pdfViewAdapter = PdfViewAdapter(
@@ -296,7 +298,7 @@ class PdfRendererView @JvmOverloads constructor(
 
         recyclerView.addOnScrollListener(
             PdfPageScrollListener(
-                pageNoTextView = pageNo,
+                pageNoTextView = tvPageNo,
                 totalPageCount = { totalPageCount },
                 updatePage = { updatePageNumberDisplay(it) },
                 schedulePrefetch = { page ->
@@ -330,6 +332,8 @@ class PdfRendererView @JvmOverloads constructor(
         // Start preloading cache into memory immediately after setting up adapter and RecyclerView
         preloadCacheIntoMemory()
         eventInitedRenderCore.postValue(Unit)
+
+        pdfViewAdapter.ppcEvent.observe(lifecycleOwner) { ppcEvent.postValue(it) }
     }
 
     fun loadAssetTemplate(assetName:String){
@@ -390,10 +394,10 @@ class PdfRendererView @JvmOverloads constructor(
 
     private fun updatePageNumberDisplay(position: Int) {
         if (position != NO_POSITION) {
-            pageNo.text = context.getString(R.string.pdfView_page_no, position + 1, totalPageCount)
+            tvPageNo.text = context.getString(R.string.pdfView_page_no, position + 1, totalPageCount)
             //pageNo.visibility = VISIBLE
             if (position == 0) {
-                pageNo.postDelayed({ pageNo.visibility = GONE }, 3000)
+                tvPageNo.postDelayed({ tvPageNo.visibility = GONE }, 3000)
             }
             statusListener?.onPageChanged(position + 1, totalPageCount)
         }

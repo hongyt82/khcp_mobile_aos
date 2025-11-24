@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.common.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
+import com.procedure.mobile.network.SendQueueManager
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -114,6 +115,10 @@ class PdfViewerFragment : Fragment() {
             model.curSearchResultNum = curSearchResultNum
         }
 
+        binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner){ ctrlLog ->
+            SendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+        }
+
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
             override fun onPdfRenderSuccess() {
                 Thread {
@@ -205,12 +210,12 @@ class PdfViewerFragment : Fragment() {
         if (model.templateManager.isInitialized) {
             val pagPtl = model.templateManager.getPageTpl(curPageNumber)
             if (curSearchResult != null && pagPtl != null) {
-                Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
+                //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
                 if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false
             }
         }else{
             if (curSearchResult != null){
-                Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
+                //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
                 if (abs(curSearchResult.page - curPageNumber) > 1) return false
             }
         }
