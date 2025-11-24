@@ -1,6 +1,7 @@
 package com.procedure.mobile.common.pdfviewer
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -27,6 +28,7 @@ import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.data.PageTpl
 import kotlinx.coroutines.*
+import java.util.concurrent.Executors
 
 class PdfViewAdapter(
     private val context: Context,
@@ -45,6 +47,15 @@ class PdfViewAdapter(
     val ppcEvent = MutableLiveData<CtrlLog>()
     private var doClearDraw = false
     var docId:String = "5455n"
+
+    // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
+    private val adapterJob = SupervisorJob()
+    private val adapterScope = CoroutineScope(adapterJob + Dispatchers.Main.immediate)
+
+    // 🟩 Single-thread dispatcher for PDF rendering to avoid concurrent renderer races
+    private val pdfDispatcher = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "pdf-render-thread").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
 
     fun clearDrawing() { doClearDraw = true; notifyDataSetChanged() }
 
@@ -80,13 +91,15 @@ class PdfViewAdapter(
         private var currentBoundPage = -1
         private var hasRealBitmap = false
         private val fallbackHandler = Handler(Looper.getMainLooper())
-        private var scope = MainScope()
+
+        var loadJob: Job? = null
+
         private val DEBUG_LOGS_ENABLED = true
 
         fun bind(position: Int) {
             cancelJobs()
             hasRealBitmap = false
-            scope = MainScope()
+            //scope = MainScope()
 
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
@@ -128,23 +141,27 @@ class PdfViewAdapter(
         }
 
         private fun loadPage(position: Int) {
-            scope.launch {
+            // 🟩 Use adapterScope to launch holder work; keep reference in loadJob
+            loadJob = adapterScope.launch {
                 val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(position) }
+
 
                 renderer.getPageDimensionsAsync(position) { size ->
                     if (currentBoundPage != position) return@getPageDimensionsAsync
 
-                    //TemplateManager.setPageInfo(PdfPageInfo(position, size))
 
                     itemBinding.pageView.post {
                         val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
                             ?: itemBinding.root.width.takeIf { it > 0 }
                             ?: context.resources.displayMetrics.widthPixels
 
+
                         val aspectRatio = size.width.toFloat() / size.height.toFloat()
                         val height = (actualWidth / aspectRatio).toInt()
 
+
                         itemBinding.updateLayoutParams(height)
+
 
                         if (cached != null && currentBoundPage == position) {
                             itemBinding.pageView.setImageBitmap(cached)
@@ -152,10 +169,12 @@ class PdfViewAdapter(
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
                         } else {
+// 🟩 Render in single-threaded pdfDispatcher to avoid race
                             renderAndApplyBitmap(position, actualWidth, height)
                         }
 
-                        Log.d("PdfViewAdapter", "page=$position size=$size → width=$actualWidth, height=$height (recalculated)")
+
+                        if (DEBUG_LOGS_ENABLED) Log.d("PdfViewAdapter", "page=$position size=$size → width=$actualWidth, height=$height (recalculated)")
                     }
                 }
             }
@@ -227,44 +246,86 @@ class PdfViewAdapter(
         }
 
         private fun renderAndApplyBitmap(page: Int, width: Int, height: Int) {
-            val bitmap = CommonUtils.Companion.BitmapPool.getBitmap(width, maxOf(1, height))
-            renderer.renderPage(page, bitmap) { success, pageNo, rendered ->
-                scope.launch {
-                    if (success && currentBoundPage == pageNo) {
-                        itemBinding.pageView.setImageBitmap(rendered ?: bitmap)
-                        hasRealBitmap = true
-                        applyFadeInAnimation(itemBinding.pageView)
-                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+            // cancel any previous job for safety
+            loadJob?.cancel()
 
-                        renderer.schedulePrefetch(
-                            currentPage = pageNo,
-                            width = width,
-                            height = height,
-                            direction = parentView.getScrollDirection()
-                        )
 
-                        //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
-                    } else {
-                        CommonUtils.Companion.BitmapPool.recycleBitmap(bitmap)
-                        retryRenderOnce(page, width, height)
+// create a fresh bitmap (avoid reusing pooled bitmaps)
+            val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+
+
+// launch rendering on pdfDispatcher
+            loadJob = adapterScope.launch {
+                val successBitmap: Bitmap? = withContext(pdfDispatcher) {
+                    try {
+// renderer.renderPage uses callback; wrap it
+                        suspendCancellableCoroutine<Bitmap?> { cont ->
+                            renderer.renderPage(page, bitmap) { success, pageNo, rendered ->
+                                if (cont.isActive) {
+                                    if (success) cont.resume(rendered ?: bitmap, null)
+                                    else cont.resume(null, null)
+                                }
+                            }
+                            cont.invokeOnCancellation {
+// no direct cancel to renderer, but we let caller ignore result
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("PdfViewAdapter", "render error", e)
+                        null
                     }
+                }
+
+
+                if (successBitmap != null && currentBoundPage == page) {
+                    itemBinding.pageView.setImageBitmap(successBitmap)
+                    hasRealBitmap = true
+                    applyFadeInAnimation(itemBinding.pageView)
+                    itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+
+
+                    renderer.schedulePrefetch(
+                        currentPage = page,
+                        width = width,
+                        height = height,
+                        direction = parentView.getScrollDirection()
+                    )
+                } else {
+// failed rendering -> release bitmap explicitly
+                    if (!bitmap.isRecycled) bitmap.recycle()
+// we can schedule a single retry attempt via retryRenderOnce
+                    retryRenderOnce(page, width, height)
                 }
             }
         }
 
         private fun retryRenderOnce(page: Int, width: Int, height: Int) {
-            val retryBitmap = CommonUtils.Companion.BitmapPool.getBitmap(width, height)
-            renderer.renderPage(page, retryBitmap) { success, retryPageNo, rendered ->
-                scope.launch {
-                    if (success && retryPageNo == currentBoundPage && !hasRealBitmap) {
-                        itemBinding.pageView.setImageBitmap(rendered ?: retryBitmap)
-                        hasRealBitmap = true
-                        applyFadeInAnimation(itemBinding.pageView)
-                        itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                        //loadControllersOnPage(currentBoundPage)
-                    } else {
-                        CommonUtils.Companion.BitmapPool.recycleBitmap(retryBitmap)
+            // simple single retry using pdfDispatcher
+            val retryBitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            adapterScope.launch {
+                val rendered = withContext(pdfDispatcher) {
+                    try {
+                        suspendCancellableCoroutine<Bitmap?> { cont ->
+                            renderer.renderPage(page, retryBitmap) { success, pageNo, bmp ->
+                                if (cont.isActive) {
+                                    if (success) cont.resume(bmp ?: retryBitmap, null)
+                                    else cont.resume(null, null)
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        null
                     }
+                }
+
+
+                if (rendered != null && page == currentBoundPage && !hasRealBitmap) {
+                    itemBinding.pageView.setImageBitmap(rendered)
+                    hasRealBitmap = true
+                    applyFadeInAnimation(itemBinding.pageView)
+                    itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
+                } else {
+                    if (!retryBitmap.isRecycled) retryBitmap.recycle()
                 }
             }
         }
@@ -275,14 +336,14 @@ class PdfViewAdapter(
             task = object : Runnable {
                 override fun run() {
                     if (currentBoundPage != page || hasRealBitmap) return
-                    scope.launch {
+// use adapterScope to check cache
+                    adapterScope.launch {
                         val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(page) }
                         if (cached != null && currentBoundPage == page) {
                             itemBinding.pageView.setImageBitmap(cached)
                             hasRealBitmap = true
                             applyFadeInAnimation(itemBinding.pageView)
                             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
-                            //loadControllersOnPage(itemBinding.overlayContainer, currentBoundPage)
                         } else {
                             attempt++
                             if (attempt < retries) fallbackHandler.postDelayed(task, delayMs)
@@ -303,7 +364,12 @@ class PdfViewAdapter(
             root.requestLayout()
         }
 
-        fun cancelJobs() = scope.cancel()
+        //fun cancelJobs() = scope.cancel()
+        fun cancelJobs() {
+// 🟩 Cancel holder job only; do NOT cancel adapterScope
+            loadJob?.cancel()
+            loadJob = null
+        }
 
         private fun applyFadeInAnimation(view: View) {
             view.startAnimation(AlphaAnimation(0F, 1F).apply {
@@ -311,5 +377,12 @@ class PdfViewAdapter(
                 duration = 300
             })
         }
+    }
+
+    // Clean up adapter scope when adapter is no longer used
+    fun clear() {
+        adapterJob.cancelChildren()
+        adapterJob.cancel()
+        pdfDispatcher.close()
     }
 }
