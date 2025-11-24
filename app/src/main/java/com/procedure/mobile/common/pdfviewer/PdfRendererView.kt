@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.os.Parcelable
 import android.util.AttributeSet
 import android.util.Log
@@ -56,6 +57,26 @@ class PdfRendererView @JvmOverloads constructor(
 
     private lateinit var viewModelStoreOwner: ViewModelStoreOwner
     private lateinit var lifecycleOwner: LifecycleOwner
+
+    companion object {
+        private const val LOG_TAG = "PdfRendererCore"
+
+        fun getFileDescriptor(file: File): ParcelFileDescriptor {
+            val safeFile = File(sanitizeFilePath(file.path))
+            return ParcelFileDescriptor.open(safeFile, ParcelFileDescriptor.MODE_READ_ONLY)
+        }
+
+        private fun sanitizeFilePath(filePath: String): String {
+            return try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    val path = java.nio.file.Paths.get(filePath)
+                    if (java.nio.file.Files.exists(path)) filePath else ""
+                } else filePath
+            } catch (e: Exception) {
+                ""
+            }
+        }
+    }
 
     // region Core rendering
     private lateinit var pdfRendererCore: PdfRendererCore
@@ -265,7 +286,7 @@ class PdfRendererView @JvmOverloads constructor(
             }
         }
 
-        PdfRendererCore.enableDebugMetrics = true
+        //PdfRendererCore.enableDebugMetrics = true
         pdfRendererCore = renderer
         pdfRendererCoreInitialised = true
 
