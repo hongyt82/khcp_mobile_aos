@@ -67,20 +67,16 @@ class PdfRendererCore private constructor(
         renderJobs.remove(pageNo)
     }
 
+    // 🟢 변경: BitmapPool 제거, 매번 새 Bitmap 생성
     suspend fun renderPageAwait(pageNo: Int, width: Int, height: Int): Bitmap? =
         suspendCancellableCoroutine { cont ->
-            val bitmap = CommonUtils.BitmapPool.getBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1))
+            val bitmap = Bitmap.createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1), Bitmap.Config.ARGB_8888)
             renderPage(pageNo, bitmap) { success, _, renderedBitmap ->
-                if (success) cont.resume(renderedBitmap ?: bitmap)
-                else {
-                    CommonUtils.BitmapPool.recycleBitmap(bitmap)
-                    cont.resume(null)
-                }
+                if (success) cont.resume(renderedBitmap)
+                else cont.resume(null)
             }
 
-            cont.invokeOnCancellation {
-                try { cancelRender(pageNo) } catch (_: Throwable) {}
-            }
+            cont.invokeOnCancellation { try { cancelRender(pageNo) } catch (_: Throwable) {} }
         }
 
     fun renderPage(
@@ -129,10 +125,11 @@ class PdfRendererCore private constructor(
         }
     }
 
-    suspend fun awaitPageDimensions(pageNo: Int): Size? =
-        suspendCancellableCoroutine { cont ->
-            getPageDimensionsAsync(pageNo) { cont.resume(it) {} }
-        }
+    // 🟢 변경: 코루틴 기반 안전한 페이지 사이즈 반환
+    suspend fun awaitPageDimensions(pageNo: Int): Size? = suspendCancellableCoroutine { cont ->
+        getPageDimensionsAsync(pageNo) { cont.resume(it) }
+    }
+
 
     private suspend fun <T> withPdfPage(pageNo: Int, block: (PdfRenderer.Page) -> T): T? =
         withContext(Dispatchers.IO) {
