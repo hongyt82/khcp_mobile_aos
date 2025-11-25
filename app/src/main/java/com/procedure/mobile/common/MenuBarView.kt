@@ -54,6 +54,8 @@ class MenuBarView  @JvmOverloads constructor(
                 val imm = binding.etCurrentPage.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.hideSoftInputFromWindow(binding.etCurrentPage.windowToken, 0)
 
+                v.clearFocus()
+
                 true // 이벤트 소비
             } else {
                 false

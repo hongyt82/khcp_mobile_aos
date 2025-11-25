@@ -53,7 +53,7 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.eventPageNumChange.observe(viewLifecycleOwner) { pageNumber ->
             if(binding.pdfRenderView.pdfRendererCoreInitialised) {
                 var smoothScroll = true
-                if(abs(oldJumpToPageNumber-pageNumber) > 3) smoothScroll = false
+                if(abs(curPageNumber-pageNumber) > 3) smoothScroll = false
 
                 oldJumpToPageNumber = pageNumber.toInt()-1
                 binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
