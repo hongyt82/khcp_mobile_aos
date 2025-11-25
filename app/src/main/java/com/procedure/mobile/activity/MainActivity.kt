@@ -6,13 +6,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
+import com.procedure.mobile.common.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
 import com.procedure.mobile.fragment.PdfViewerFragment
+import com.procedure.mobile.fragment.TabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager
 
 class MainActivity : AppCompatActivity(){
     private lateinit var binding : ActivityMainBinding
     private lateinit var model: MainViewModel
+    private lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,11 +27,23 @@ class MainActivity : AppCompatActivity(){
 
         SendQueueManager.getInstance(this)
 
-        loadDocument()
+        //loadDocument()
+        loadTabDocument()
+
+        networkMonitor = NetworkMonitor(this) { isConnected ->
+            updateNetworkStatusIcon(isConnected)
+        }
+
+        networkMonitor.register()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        networkMonitor.unregister()
     }
 
     fun loadDocument(){
-        val pdfViewerFragment = supportFragmentManager.findFragmentById(R.id.pdfViewerFragment) as PdfViewerFragment
+        val pdfViewerFragment = supportFragmentManager.findFragmentById(R.id.containerFragment) as PdfViewerFragment
 
         pdfViewerFragment.viewLifecycleOwnerLiveData.observe(this) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {
@@ -37,6 +52,24 @@ class MainActivity : AppCompatActivity(){
                     model.controlsJsonPath,
                     model.constraintsJsonPath)
             }
+        }
+    }
+
+    fun loadTabDocument(){
+        val tabFragment = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
+        tabFragment.viewModel.pdfPath = model.pdfPath
+        tabFragment.viewModel.pdfPassword = model.pdfPassword
+        tabFragment.viewModel.controlsJsonPath = model.controlsJsonPath
+        tabFragment.viewModel.constraintsJsonPath = model.constraintsJsonPath
+    }
+
+    private fun updateNetworkStatusIcon(isConnected: Boolean) {
+        if (isConnected) {
+            // 네트워크 연결됨 아이콘
+            //imgStatus.setImageResource(R.drawable.ic_network_ok)
+        } else {
+            // 네트워크 끊김 아이콘
+            //imgStatus.setImageResource(R.drawable.ic_network_error)
         }
     }
 }

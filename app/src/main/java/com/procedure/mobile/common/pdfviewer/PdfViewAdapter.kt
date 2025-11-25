@@ -130,12 +130,8 @@ class PdfViewAdapter(
                 loadPage(position)
             }
 
-            itemBinding.overlayContainer.loadControlleresOnPage(position, listSearchResult)
+            initOverlayController(position)
             initDrawingController(position)
-
-            itemBinding.overlayContainer.ppcEvent.observe(lifecycleOwner) { ctrlLog ->
-                ppcEvent.postValue(ctrlLog)
-            }
         }
 
         private fun loadPage(position: Int) {
@@ -251,6 +247,13 @@ class PdfViewAdapter(
                         CtrlInfo("${pageNo}0000","drawing"), "dide", "$listPathData")
                     ppcEvent.postValue(ctrlLog)
                 }
+            }
+        }
+
+        private fun initOverlayController(position: Int) {
+            itemBinding.overlayContainer.loadControlleresOnPage(position, listSearchResult)
+            itemBinding.overlayContainer.ppcEvent.observe(lifecycleOwner) { ctrlLog ->
+                ppcEvent.postValue(ctrlLog)
             }
         }
 
