@@ -11,24 +11,26 @@ import android.widget.LinearLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
+import com.procedure.mobile.R
+import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ViewMenubarBinding
+import com.procedure.mobile.network.SendQueueManager
 
 class MenuBarView  @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : LinearLayout(context, attrs) {
     private val binding = ViewMenubarBinding.inflate(LayoutInflater.from(context), this, true)
-
     lateinit var viewModel: MenuBarViewModel
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
         binding.viewModel = viewModel
         binding.lifecycleOwner = lifecycleOwner
-        initControllers()
+        initControllers(lifecycleOwner)
     }
 
-    fun initControllers(){
+    fun initControllers(lifecycleOwner: LifecycleOwner){
         binding.etCurrentPage.addTextChangedListener(object : android.text.TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
                 // 현재 값이 비어있지 않으면 그 값을 저장해둠
@@ -59,6 +61,31 @@ class MenuBarView  @JvmOverloads constructor(
                 true // 이벤트 소비
             } else {
                 false
+            }
+        }
+        NetworkMonitor.changeNetworkStatus.observe(lifecycleOwner) { status ->
+            when (status) {
+                NetworkMonitor.NETWORK_STATUS.connected -> {
+                    binding.ivNetworkStatus.setImageResource(0)
+                }
+                NetworkMonitor.NETWORK_STATUS.disconnected -> {
+                    binding.ivNetworkStatus.setImageResource(R.drawable.ic_disconnect)
+                }
+
+            }
+        }
+
+        SendQueueManager.chageSendQueueStatus.observe(lifecycleOwner) { status ->
+            when (status) {
+                SendQueueManager.SEND_QUEUE_STATUS.done ->{
+                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_send_complated)
+                }
+                SendQueueManager.SEND_QUEUE_STATUS.sending -> {
+                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_sending)
+                }
+                else -> {
+                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_notsend)
+                }
             }
         }
     }

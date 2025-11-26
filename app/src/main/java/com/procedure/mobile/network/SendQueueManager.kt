@@ -2,6 +2,7 @@ package com.procedure.mobile.network
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -18,6 +19,12 @@ import retrofit2.Response
 import java.util.concurrent.TimeUnit
 
 class SendQueueManager private constructor(private val context: Context) {
+    enum class SEND_QUEUE_STATUS {
+        done,
+        sending,
+        waiting,
+        error
+    }
 
     private val db = CtrlLogDbHelper(context.applicationContext)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -26,6 +33,8 @@ class SendQueueManager private constructor(private val context: Context) {
 
     companion object {
         @Volatile private var instance: SendQueueManager? = null
+
+        val chageSendQueueStatus = MutableLiveData<SEND_QUEUE_STATUS>(SEND_QUEUE_STATUS.done)
 
         fun getInstance(context: Context) =
             instance ?: synchronized(this) { instance ?: SendQueueManager(context).also { instance = it } }
@@ -81,6 +90,7 @@ class SendQueueManager private constructor(private val context: Context) {
     }
 
     private fun sendLog(id: Long, log: CtrlLog) {
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
         Log.d("SQN", "sendLog: ${log.ctrl.id}, ${log.value}")
         ApiClient.instance.sendLog(log)
             .enqueue(object : Callback<CtrlLog> {
@@ -89,12 +99,14 @@ class SendQueueManager private constructor(private val context: Context) {
                         println("✅ 전송 성공: ${log.value}")
                         Log.d("SQN", "전송 성공: ${log.ctrl.id}, ${log.value}")
                         scope.launch { mutex.withLock { db.delete(id) } }
+                        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                     } else {
                         Log.d("SQN", "서버 에러: ${log.ctrl.id}, ${log.value}")
                         println("❌ 서버 에러: ${response.code()}")
                         isSending = false
                         Log.d("SQN", "isSending = false")
                         scheduleRetry()
+                        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                     }
                 }
 
@@ -104,6 +116,7 @@ class SendQueueManager private constructor(private val context: Context) {
                     isSending = false
                     Log.d("SQN", "isSending = false")
                     scheduleRetry()
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
             })
     }

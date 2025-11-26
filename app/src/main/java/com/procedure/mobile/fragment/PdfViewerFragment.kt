@@ -1,10 +1,14 @@
 package com.procedure.mobile.fragment
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.runtime.Composable
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -39,12 +43,14 @@ class PdfViewerFragment : Fragment() {
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
+        binding.editPageBarView.bindViewModel(this, viewLifecycleOwner)
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
         initMenuBarView()
         initSearchBarView()
         initPdfRenderView()
+        initEditPageBarView()
 
         return binding.root
     }
@@ -68,7 +74,13 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.menuBarView.viewModel.eventBtnSearch.observe(viewLifecycleOwner) {
+            binding.editPageBarView.viewModel.eventBtnClickedClose.postValue(Unit)
             binding.searchBarView.visibility = View.VISIBLE
+        }
+
+        binding.menuBarView.viewModel.eventBtnEditPage.observe(viewLifecycleOwner) {
+            binding.searchBarView.viewModel.eventBtnClickedClose.postValue(Unit)
+            binding.editPageBarView.visibility = View.VISIBLE
         }
     }
 
@@ -103,6 +115,32 @@ class PdfViewerFragment : Fragment() {
                 binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
             }
         }
+    }
+
+    private fun initEditPageBarView(){
+        binding.editPageBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
+            binding.editPageBarView.visibility = View.GONE
+        }
+
+        binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
+            val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
+            val message = "@{curPageNumber}에 새로운 페이지를 추가하시겠습니까?"
+
+
+        }
+
+        binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {
+
+        }
+
+        binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {
+
+        }
+
+        binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {
+
+        }
+
     }
 
     private fun initPdfRenderView() {
@@ -150,6 +188,7 @@ class PdfViewerFragment : Fragment() {
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 curPageNumber = currentPage
                 binding.menuBarView.setCurrentPageNumber("$currentPage")
+                binding.editPageBarView.viewModel.curPageNumber = currentPage
             }
         }
     }
@@ -222,4 +261,20 @@ class PdfViewerFragment : Fragment() {
 
         return true
     }
+
+//    @OptIn(ExperimentalMaterial3Api::class)
+//    @Composable
+//    private fun showAlertDialog(title:String, message:String, positiveLisener:() -> Unit){
+//        AlertDialog.Builder(requireContext())
+//            .setTitle("알림")
+//            .setMessage(message)
+//            .setPositiveButton("예") { dialog, _ ->
+//                positiveLisener()
+//                dialog.dismiss()
+//            }
+//            .setNegativeButton("아니오") { dialog, _ ->
+//                dialog.dismiss()
+//            }
+//            .show()
+//    }
 }

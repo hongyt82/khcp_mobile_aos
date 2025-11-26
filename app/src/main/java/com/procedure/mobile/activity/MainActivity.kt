@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
-import com.procedure.mobile.common.NetworkMonitor
+import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
 import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.TabLayoutFragment

@@ -92,6 +92,16 @@
             android:onClick="@{()->viewModel.onClickedBtnSearch()}"
             app:srcCompat="@android:drawable/ic_menu_search" />
 
+        <ImageButton
+            android:id="@+id/btnEditPage"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center"
+            android:layout_marginLeft="10dp"
+            android:onClick="@{()->viewModel.onClickedBtnEditPage()}"
+            android:scaleType="fitXY"
+            app:srcCompat="@drawable/ic_edit_page" />
+
         <Space
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -108,6 +118,12 @@
                 android:layout_width="30dp"
                 android:layout_height="30dp"
                 app:srcRes="@{viewModel.networkStatusResId}" />
+
+            <ImageView
+                android:id="@+id/ivSendQueueStatus"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                app:srcRes="@{viewModel.sendQueueStatusResId}" />
         </LinearLayout>
 
         <LinearLayout

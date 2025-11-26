@@ -2,13 +2,15 @@ package com.procedure.mobile.common
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.procedure.mobile.R
 
 class MenuBarViewModel : ViewModel() {
     private var pageTotalCount: Int = 0
     var lastCurPageNumber: String = "1"
         private set
     val currentPageNumber = MutableLiveData("1")
-    val networkStatusResId = MutableLiveData(android.R.drawable.presence_offline)
+    val networkStatusResId = MutableLiveData(R.drawable.ic_disconnect)
+    val sendQueueStatusResId = MutableLiveData(R.drawable.ic_send_complated)
     val cbSyncScrolled = MutableLiveData(true)
     val drawingMode = MutableLiveData(false)
     val networkSyncMode = MutableLiveData(false)
@@ -16,6 +18,7 @@ class MenuBarViewModel : ViewModel() {
     val showBtnShowGroupBox = MutableLiveData(false)
     val eventPageNumChange = MutableLiveData<Int>()
     val eventBtnSearch = MutableLiveData<Unit>()
+    val eventBtnEditPage = MutableLiveData<Unit>()
 
     init {
         eventPageNumChange.value = 1
@@ -84,5 +87,9 @@ class MenuBarViewModel : ViewModel() {
 
     fun onClickedBtnSearch(){
         eventBtnSearch.postValue(Unit)
+    }
+
+    fun onClickedBtnEditPage(){
+        eventBtnEditPage.postValue(Unit)
     }
 }

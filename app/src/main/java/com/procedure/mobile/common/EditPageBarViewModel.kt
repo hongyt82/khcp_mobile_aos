@@ -1,0 +1,39 @@
+package com.procedure.mobile.common
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+
+class EditPageBarViewModel : ViewModel() {
+    val curPageNumberText = MutableLiveData("0")
+    var curPageNumber:Int = 0
+        set(value) {
+            field = value
+            curPageNumberText.postValue(value.toString())
+        }
+
+    val eventBtnClickedClose = MutableLiveData<Unit>()
+    val eventBtnClickedAddPage = MutableLiveData<Unit>()
+    val eventBtnClickedSubPage = MutableLiveData<Unit>()
+    val eventBtnClickedAddTextbox = MutableLiveData<Unit>()
+    val eventBtnClickedAddCamerabox = MutableLiveData<Unit>()
+
+    fun onClickedClose(){
+        eventBtnClickedClose.postValue(Unit)
+    }
+
+    fun onClickedAddPage(){
+        eventBtnClickedAddPage.postValue(Unit)
+    }
+
+    fun onClickedSubPage(){
+        eventBtnClickedSubPage.postValue(Unit)
+    }
+
+    fun onClickedAddTextbox(){
+        eventBtnClickedAddTextbox.postValue(Unit)
+    }
+
+    fun onClickedAddCamerabox(){
+        eventBtnClickedAddCamerabox.postValue(Unit)
+    }
+}
