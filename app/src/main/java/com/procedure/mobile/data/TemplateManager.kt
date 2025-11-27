@@ -29,7 +29,7 @@ class TemplateManager {
 //    @Volatile
 //    private var pdfPageInfos = ArrayList<PdfPageInfo>()
 
-    val templateChangedEvent = MutableLiveData<Unit>()
+    val initializedTemplateEvent = MutableLiveData<Boolean>(false)
 
     /** 값이 세팅되어 있는지 여부 */
     val isInitialized: Boolean
@@ -45,6 +45,7 @@ class TemplateManager {
             val parsed = gson.fromJson(json, Template::class.java)
                 ?: throw IllegalArgumentException("Parsed Template is null")
             cached = parsed
+            initializedTemplateEvent.postValue(true)
             return parsed
         } catch (e: Exception) {
             Log.d("TemplateManager","${e.message}")
@@ -56,6 +57,7 @@ class TemplateManager {
     @Synchronized
     fun set(template: Template) {
         cached = template
+        initializedTemplateEvent.postValue(true)
     }
 
     /** null 허용 조회 */
@@ -71,6 +73,7 @@ class TemplateManager {
     @Synchronized
     fun clear() {
         cached = null
+        initializedTemplateEvent.postValue(false)
         //pdfPageInfos.clear()
     }
 
@@ -82,60 +85,6 @@ class TemplateManager {
         }
         return null
     }
-
-    private fun Pair<Path, Paint>.toPathData(): PathData {
-        val path = this.first
-        val paint = this.second
-
-        val points = mutableListOf<PointF>()
-        val pm = PathMeasure(path, false)
-
-        val coords = FloatArray(2)
-        val step = 5f // 점 간격 조절 (작을수록 정밀)
-
-        var distance = 0f
-        while (distance < pm.length) {
-            pm.getPosTan(distance, coords, null)
-            points.add(PointF(coords[0], coords[1]))
-            distance += step
-        }
-
-        val isEraser = paint.xfermode != null
-
-        return PathData(
-            points = points,
-            color = paint.color,
-            strokeWidth = paint.strokeWidth
-        )
-    }
-
-    private fun List<Pair<Path, Paint>>.toPathDataList(): List<PathData> =
-        this.map { it.toPathData() }
-
-    private fun PathData.toPair(): Pair<Path, Paint> {
-        val path = Path().apply {
-            if (points.isNotEmpty()) {
-                moveTo(points[0].x, points[0].y)
-                for (i in 1 until points.size) {
-                    lineTo(points[i].x, points[i].y)
-                }
-            }
-        }
-
-        val paint = Paint().apply {
-            color = this@toPair.color
-            strokeWidth = this@toPair.strokeWidth
-            style = Paint.Style.STROKE
-            strokeJoin = Paint.Join.ROUND
-            strokeCap = Paint.Cap.ROUND
-            isAntiAlias = true
-        }
-
-        return Pair(path, paint)
-    }
-
-   private fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
-        this.map { it.toPair() }
 
     fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>):List<PathData>? {
         val pageTpl = getPageTpl(no)

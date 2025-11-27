@@ -1,13 +1,13 @@
-package com.procedure.mobile.common.pdfviewer.util
+package com.procedure.mobile.pdfviewer.util
 
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
 import android.util.LruCache
-import com.procedure.mobile.common.pdfviewer.util.CacheHelper.handleCacheStrategy
-import com.procedure.mobile.common.pdfviewer.util.CommonUtils.Companion.MAX_CACHED_PDFS
-import com.procedure.mobile.common.pdfviewer.util.FileUtils.cachedFileNameWithFormat
+import com.procedure.mobile.pdfviewer.util.CacheHelper.handleCacheStrategy
+import com.procedure.mobile.pdfviewer.util.CommonUtils.Companion.MAX_CACHED_PDFS
+import com.procedure.mobile.pdfviewer.util.FileUtils.cachedFileNameWithFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

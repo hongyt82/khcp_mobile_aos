@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.content.Context
 import android.graphics.Bitmap

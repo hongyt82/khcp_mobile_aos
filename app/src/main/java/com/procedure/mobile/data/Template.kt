@@ -1,5 +1,8 @@
 package com.procedure.mobile.data
 
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PathMeasure
 import android.graphics.PointF
 import com.google.gson.annotations.SerializedName
 
@@ -124,3 +127,57 @@ data class Attachment(
     var width:Float,
     var height:Float
 )
+
+fun Pair<Path, Paint>.toPathData(): PathData {
+    val path = this.first
+    val paint = this.second
+
+    val points = mutableListOf<PointF>()
+    val pm = PathMeasure(path, false)
+
+    val coords = FloatArray(2)
+    val step = 5f // 점 간격 조절 (작을수록 정밀)
+
+    var distance = 0f
+    while (distance < pm.length) {
+        pm.getPosTan(distance, coords, null)
+        points.add(PointF(coords[0], coords[1]))
+        distance += step
+    }
+
+    val isEraser = paint.xfermode != null
+
+    return PathData(
+        points = points,
+        color = paint.color,
+        strokeWidth = paint.strokeWidth
+    )
+}
+
+fun List<Pair<Path, Paint>>.toPathDataList(): List<PathData> =
+    this.map { it.toPathData() }
+
+fun PathData.toPair(): Pair<Path, Paint> {
+    val path = Path().apply {
+        if (points.isNotEmpty()) {
+            moveTo(points[0].x, points[0].y)
+            for (i in 1 until points.size) {
+                lineTo(points[i].x, points[i].y)
+            }
+        }
+    }
+
+    val paint = Paint().apply {
+        color = this@toPair.color
+        strokeWidth = this@toPair.strokeWidth
+        style = Paint.Style.STROKE
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+        isAntiAlias = true
+    }
+
+    return Pair(path, paint)
+}
+
+fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
+    this.map { it.toPair() }

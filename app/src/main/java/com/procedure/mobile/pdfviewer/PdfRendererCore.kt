@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -6,9 +6,9 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import android.util.Size
-import com.procedure.mobile.common.pdfviewer.util.CacheManager
-import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.common.pdfviewer.util.CommonUtils
+import com.procedure.mobile.pdfviewer.util.CacheManager
+import com.procedure.mobile.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.pdfviewer.util.CommonUtils
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer.compose
+package com.procedure.mobile.pdfviewer.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -12,11 +12,11 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.procedure.mobile.common.pdfviewer.HeaderData
-import com.procedure.mobile.common.pdfviewer.PdfRendererView
-import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.common.pdfviewer.util.FileUtils.fileFromAsset
-import com.procedure.mobile.common.pdfviewer.util.PdfSource
+import com.procedure.mobile.pdfviewer.HeaderData
+import com.procedure.mobile.pdfviewer.PdfRendererView
+import com.procedure.mobile.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.pdfviewer.util.FileUtils.fileFromAsset
+import com.procedure.mobile.pdfviewer.util.PdfSource
 import java.io.File
 
 @Composable

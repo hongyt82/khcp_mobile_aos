@@ -66,6 +66,16 @@
         app:srcCompat="@drawable/ic_sub_page"
         android:onClick="@{()->viewModel.onClickedSubPage()}" />
 
+    <ImageButton
+        android:id="@+id/btn_reload_page"
+        style="@android:style/Widget.ImageButton"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:srcCompat="@drawable/ic_reload_page"
+        android:onClick="@{()->viewModel.onClickedReloadPage()}"/>
+
     <ImageView
         android:layout_width="wrap_content"
         android:layout_height="match_parent"

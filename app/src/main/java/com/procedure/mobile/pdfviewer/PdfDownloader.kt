@@ -1,14 +1,14 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import com.procedure.mobile.common.pdfviewer.util.CacheManager
-import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
-import com.procedure.mobile.common.pdfviewer.util.FileUtils.getCachedFileName
-import com.procedure.mobile.common.pdfviewer.util.FileUtils.isValidPdf
-import com.procedure.mobile.common.pdfviewer.util.FileUtils.writeFile
+import com.procedure.mobile.pdfviewer.util.CacheManager
+import com.procedure.mobile.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.pdfviewer.util.FileUtils.getCachedFileName
+import com.procedure.mobile.pdfviewer.util.FileUtils.isValidPdf
+import com.procedure.mobile.pdfviewer.util.FileUtils.writeFile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

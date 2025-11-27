@@ -1,8 +1,8 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.procedure.mobile.common.pdfviewer.util.DownloadStatus
+import com.procedure.mobile.pdfviewer.util.DownloadStatus
 
 class PdfViewerViewModel : ViewModel() {
 

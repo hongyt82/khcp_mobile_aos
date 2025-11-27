@@ -1,19 +1,17 @@
 package com.procedure.mobile.fragment
 
+import android.app.AlertDialog
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.runtime.Composable
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
-import com.procedure.mobile.common.pdfviewer.PdfRendererView
+import com.procedure.mobile.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import com.procedure.mobile.network.SendQueueManager
 import java.io.File
@@ -47,10 +45,19 @@ class PdfViewerFragment : Fragment() {
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
+        model.templateManager = binding.pdfRenderView.templateManager
+
         initMenuBarView()
         initSearchBarView()
         initPdfRenderView()
         initEditPageBarView()
+
+        model.templateManager?.let { templateManager ->
+            templateManager.initializedTemplateEvent.observe(viewLifecycleOwner) { initialized ->
+                binding.menuBarView.showEditPageButton(initialized)
+            }
+            binding.menuBarView.showEditPageButton(templateManager.isInitialized)
+        }
 
         return binding.root
     }
@@ -124,13 +131,18 @@ class PdfViewerFragment : Fragment() {
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
-            val message = "@{curPageNumber}에 새로운 페이지를 추가하시겠습니까?"
+            val message = "${curPageNumber}페이지에 새로운 페이지를 추가하시겠습니까?"
+            showAlertDialog("알림", message) {
 
-
+            }
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {
+            val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
+            val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
+            showAlertDialog("알림", message) {
 
+            }
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {
@@ -246,35 +258,35 @@ class PdfViewerFragment : Fragment() {
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
     private fun curSearchResultInCurPage(): Boolean{
         val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
-        if (model.templateManager.isInitialized) {
-            val pagPtl = model.templateManager.getPageTpl(curPageNumber)
-            if (curSearchResult != null && pagPtl != null) {
-                //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
-                if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false
-            }
-        }else{
-            if (curSearchResult != null){
-                //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
-                if (abs(curSearchResult.page - curPageNumber) > 1) return false
+        model.templateManager?.let { templateManager ->
+            if (templateManager.isInitialized) {
+                val pagPtl = templateManager.getPageTpl(curPageNumber)
+                if (curSearchResult != null && pagPtl != null) {
+                    //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
+                    if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false
+                }
+            }else{
+                if (curSearchResult != null){
+                    //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
+                    if (abs(curSearchResult.page - curPageNumber) > 1) return false
+                }
             }
         }
 
         return true
     }
 
-//    @OptIn(ExperimentalMaterial3Api::class)
-//    @Composable
-//    private fun showAlertDialog(title:String, message:String, positiveLisener:() -> Unit){
-//        AlertDialog.Builder(requireContext())
-//            .setTitle("알림")
-//            .setMessage(message)
-//            .setPositiveButton("예") { dialog, _ ->
-//                positiveLisener()
-//                dialog.dismiss()
-//            }
-//            .setNegativeButton("아니오") { dialog, _ ->
-//                dialog.dismiss()
-//            }
-//            .show()
-//    }
+    private fun showAlertDialog(title:String, message:String, positiveLisener:() -> Unit){
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton("예") { dialog, _ ->
+                positiveLisener()
+                dialog.dismiss()
+            }
+            .setNegativeButton("아니오") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
 }

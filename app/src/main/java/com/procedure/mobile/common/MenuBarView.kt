@@ -97,4 +97,12 @@ class MenuBarView  @JvmOverloads constructor(
     fun setCurrentPageNumber(pageNumber:String){
         viewModel.setCurrentPageNumber(pageNumber)
     }
+
+    fun showEditPageButton(visiable: Boolean) {
+        if (visiable) {
+            binding.btnEditPage.visibility = VISIBLE
+        } else {
+            binding.btnEditPage.visibility = GONE
+        }
+    }
 }

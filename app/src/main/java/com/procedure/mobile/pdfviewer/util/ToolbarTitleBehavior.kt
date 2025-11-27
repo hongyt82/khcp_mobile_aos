@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer.util
+package com.procedure.mobile.pdfviewer.util
 
 import android.text.TextUtils
 

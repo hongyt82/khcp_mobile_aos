@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.widget.TextView
 import androidx.core.view.isVisible

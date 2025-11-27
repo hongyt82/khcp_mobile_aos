@@ -1,9 +1,10 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.GestureDetector
 import android.view.MotionEvent
@@ -14,9 +15,11 @@ import android.widget.ImageView
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.procedure.mobile.common.OverlayControllerView
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
-class PinchZoomRecyclerView @JvmOverloads constructor(
+class PinchZoomRecyclerView2 @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
@@ -47,9 +50,15 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
     private var anchorContentY = 0f
     private var anchorItemHeight = 0
 
+    private var scrollEnabled = true
+
     init {
         setWillNotDraw(false)
         layoutManager = ZoomableLinearLayoutManager(context) { getZoomScale() }
+    }
+
+    fun setScrollEnabled(enabled: Boolean) {
+        scrollEnabled = enabled
     }
 
     fun setZoomEnabled(enabled: Boolean) {
@@ -68,7 +77,7 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
      * Handles touch interactions — zoom, pan, and scroll.
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
-        if (!isZoomEnabled) return super.onTouchEvent(ev)
+        if (!isZoomEnabled) return scrollEnabled && super.onTouchEvent(ev)
 
         gestureDetector.onTouchEvent(ev)
         scaleDetector.onTouchEvent(ev)
@@ -93,8 +102,9 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
                         val x = ev.getX(pointerIndex)
                         val y = ev.getY(pointerIndex)
                         val dx = x - lastTouchX
-                        posX += dx
-//                        posY += dy
+                        val dy = y - lastTouchY
+                        posX += dx * scaleFactor
+                        posY += dy * scaleFactor
                         clampPosition()
                         invalidate()
 
@@ -122,14 +132,14 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
             }
         }
 
-        return superHandled || scaleFactor > 1f
+        return scrollEnabled && (superHandled || scaleFactor > 1f)
     }
 
     /**
      * Intercepts vertical scroll only during pinch-to-zoom.
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        return if (isZoomingInProgress) true else super.onInterceptTouchEvent(ev)
+        return scrollEnabled && if (isZoomingInProgress) true else super.onInterceptTouchEvent(ev)
     }
 
     /**
@@ -186,18 +196,21 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
         return (averageHeight * itemCount * scaleFactor).toInt()
     }
 
-//    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-//        if (scaleFactor != 1f) {
-//            val newEvent = MotionEvent.obtain(ev)
-//            val matrix = Matrix()
-//            matrix.setScale(1 / scaleFactor, 1 / scaleFactor, pivotX, pivotY)
-//            newEvent.transform(matrix)
-//            val handled = super.dispatchTouchEvent(newEvent)
-//            newEvent.recycle()
-//            return handled
-//        }
-//        return super.dispatchTouchEvent(ev)
-//    }
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (scaleFactor != 1f) {
+            val newEvent = MotionEvent.obtain(ev)
+            val matrix = Matrix().apply {
+                setScale(1 / scaleFactor, 1 / scaleFactor, 0f, 0f)
+                postTranslate(-posX / scaleFactor, -posY / scaleFactor)
+            }
+
+            newEvent.transform(matrix)
+            val handled = super.dispatchTouchEvent(newEvent)
+            newEvent.recycle()
+            return handled
+        }
+        return super.dispatchTouchEvent(ev)
+    }
 
     /**
      * Handles pinch-to-zoom scaling with focal-point centering.
@@ -305,13 +318,11 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
     }
 
     private fun notifyOverlay(){
-        for (i in 0 until childCount) {
-            val frame = getChildAt(i) as? FrameLayout ?: continue
-            val imageView = frame.getChildAt(0) as? ImageView ?: continue
-            val overlay = frame.getChildAt(1) as? FrameLayout ?: continue
-
-            //PdfPageControllerManager.updateControls(overlay, imageView.imageMatrix)
-        }
+//        for (i in 0 until childCount) {
+//            val frame = getChildAt(i) as? FrameLayout ?: continue
+//            val imageView = frame.getChildAt(0) as? ImageView ?: continue
+//            val overlay = frame.getChildAt(1) as? OverlayControllerView ?: continue
+//        }
     }
 
 
@@ -360,6 +371,66 @@ class PinchZoomRecyclerView @JvmOverloads constructor(
                 start()
             }
         }
+    }
+
+    fun getCurrentScale(): Float = scaleFactor
+
+    fun snapToNearestPage(animated: Boolean = true) {
+        val lm = layoutManager as? LinearLayoutManager ?: return
+        val first = lm.findFirstVisibleItemPosition()
+        val last = lm.findLastVisibleItemPosition()
+
+        if (first == NO_POSITION || last == NO_POSITION) return
+
+        val firstView = lm.findViewByPosition(first) ?: return
+        val lastView = lm.findViewByPosition(last) ?: return
+
+        // RecyclerView 화면 중앙
+        val recyclerCenter = height / 2
+
+        // 각 아이템의 중앙 위치
+        val firstCenter = (firstView.top + firstView.bottom) / 2
+        val lastCenter = (lastView.top + lastView.bottom) / 2
+
+        // 어느 쪽이 화면 중앙에 더 가까운지 계산
+        val snapTo =
+            if (abs(firstCenter - recyclerCenter) <
+                abs(lastCenter - recyclerCenter)
+            ) first else last
+
+        // 정렬 실행
+        if (animated)
+            smoothScrollToPosition(snapTo)
+        else
+            lm.scrollToPositionWithOffset(snapTo, 0)
+    }
+
+    fun getCurrentPageIndex(): Int {
+        val layoutManager = layoutManager as? LinearLayoutManager ?: return NO_POSITION
+
+        var maxVisibleHeight = 0
+        var mostVisiblePosition = NO_POSITION
+
+        val firstPos = layoutManager.findFirstVisibleItemPosition()
+        val lastPos = layoutManager.findLastVisibleItemPosition()
+
+        if (firstPos == NO_POSITION || lastPos == NO_POSITION) return NO_POSITION
+
+        for (pos in firstPos..lastPos) {
+            val view = layoutManager.findViewByPosition(pos) ?: continue
+
+            val rect = Rect()
+            val isVisible = view.getGlobalVisibleRect(rect)
+            if (!isVisible) continue
+
+            val visibleHeight = rect.height()
+            if (visibleHeight > maxVisibleHeight) {
+                maxVisibleHeight = visibleHeight
+                mostVisiblePosition = pos
+            }
+        }
+
+        return mostVisiblePosition
     }
 
     companion object {

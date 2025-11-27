@@ -16,6 +16,8 @@ class EditPageBarViewModel : ViewModel() {
     val eventBtnClickedSubPage = MutableLiveData<Unit>()
     val eventBtnClickedAddTextbox = MutableLiveData<Unit>()
     val eventBtnClickedAddCamerabox = MutableLiveData<Unit>()
+    val eventBtnClickedReloadPage = MutableLiveData<Unit>()
+
 
     fun onClickedClose(){
         eventBtnClickedClose.postValue(Unit)
@@ -35,5 +37,9 @@ class EditPageBarViewModel : ViewModel() {
 
     fun onClickedAddCamerabox(){
         eventBtnClickedAddCamerabox.postValue(Unit)
+    }
+
+    fun onClickedReloadPage(){
+        eventBtnClickedReloadPage.postValue(Unit)
     }
 }

@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

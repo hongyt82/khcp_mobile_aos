@@ -265,26 +265,6 @@ class OverlayControllerView @JvmOverloads constructor(
         if (listSearchResult.isNotEmpty()) invalidate()
     }
 
-//    fun updateControls(matrix: Matrix) {
-//        for (control in children) {
-//            val info = control.tag as ControlInfo
-//            val src = floatArrayOf(
-//                info.x, info.y,
-//                info.x + info.width, info.y + info.height
-//            )
-//            matrix.mapPoints(src)
-//
-//            val lp = control.layoutParams as FrameLayout.LayoutParams
-//            lp.leftMargin = src[0].toInt()
-//            lp.topMargin = src[1].toInt()
-//            lp.width = (src[2] - src[0]).toInt()
-//            lp.height = (src[3] - src[1]).toInt()
-//            control.layoutParams = lp
-//        }
-//        //requestLayout()
-//        invalidate()
-//    }
-
     private fun addCheckboxOnOverlay(context: Context,
                                      component: Component,
                                      pageNo: Int,

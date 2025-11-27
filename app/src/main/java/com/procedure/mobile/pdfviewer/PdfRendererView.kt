@@ -1,4 +1,4 @@
-package com.procedure.mobile.common.pdfviewer
+package com.procedure.mobile.pdfviewer
 
 import android.app.Activity
 import android.content.Context
@@ -32,8 +32,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
-import com.procedure.mobile.common.pdfviewer.util.CacheManager
-import com.procedure.mobile.common.pdfviewer.util.CacheStrategy
+import com.procedure.mobile.pdfviewer.util.CacheManager
+import com.procedure.mobile.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DrawingSettings
@@ -93,8 +93,8 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
-    private var templateManager = TemplateManager()
-    private var constraintsManager = ConstraintsManager()
+    val templateManager = TemplateManager()
+    val constraintsManager = ConstraintsManager()
 
     // region State
     private var positionToUseForState: Int = NO_POSITION

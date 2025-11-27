@@ -20,7 +20,7 @@ class PdfViewerViewModel : ViewModel() {
     var pdfPassword: String? = null
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
-    var templateManager: TemplateManager = TemplateManager()
+    var templateManager: TemplateManager? = null
     var listPdfCharInfo: List<PageTextInfo>? = null
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()

@@ -38,6 +38,9 @@ class DO_Checkbox @JvmOverloads constructor(
         buttonDrawable = null // 기본 체크아이콘 숨김 (필요 시)
         compoundDrawablePadding = imagePadding
 
+        this.minWidth = 10
+        this.minHeight = 10
+
         // 초기 이미지 설정
         updateImage(animated = false)
 
