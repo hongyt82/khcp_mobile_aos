@@ -32,6 +32,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.procedure.mobile.R
+import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.pdfviewer.util.CacheManager
 import com.procedure.mobile.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
@@ -128,6 +129,9 @@ class PdfRendererView @JvmOverloads constructor(
     //region Public APIs
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
     fun getZoomScale(): Float = if (this::recyclerView.isInitialized) recyclerView.getZoomScale() else 1f
+
+    var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
+    var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
 //    private var overlayProvider: ((Int) -> OverlayPageData<Any?>?)? = null
@@ -303,7 +307,9 @@ class PdfRendererView @JvmOverloads constructor(
             enableLoadingForPages,
             templateManager,
             constraintsManager,
-            drawingSettings
+            drawingSettings,
+            eventChangeEditPageMode,
+            eventRequestCameraOpen
         )
 
         recyclerView.apply {
@@ -683,6 +689,55 @@ class PdfRendererView @JvmOverloads constructor(
         )
 
         lm.scrollToPositionWithOffset(targetPage, finalOffset)
-
     }
+
+    fun addPdfPage(pageNum:Int): Boolean {
+        if (!templateManager.isInitialized) return false
+
+        if(templateManager.insertPage(pageNum+1)){
+            pdfViewAdapter.notifyDataSetChanged()
+            return true
+        }
+
+        return false
+    }
+
+    fun subPdfPage(pageNum:Int): Boolean {
+        if (!templateManager.isInitialized) return false
+
+        if (templateManager.removePage(pageNum)){
+            pdfViewAdapter.notifyDataSetChanged()
+            return true
+        }
+
+        return false
+    }
+
+    fun reloadPdfPage(pageIndex:Int): Boolean {
+        if (!templateManager.isInitialized) return false
+        return false
+    }
+
+    fun addTextBoxInPage(pageIndex:Int): Boolean {
+        if (!templateManager.isInitialized) return false
+
+        if(templateManager.addAttachmentCtrlInPage(pageIndex, "text")){
+            pdfViewAdapter.notifyDataSetChanged()
+            return true
+        }
+
+        return false
+    }
+
+    fun addCameraBoxInPage(pageIndex:Int): Boolean {
+        if (!templateManager.isInitialized) return false
+
+        if(templateManager.addAttachmentCtrlInPage(pageIndex, "camera")){
+            pdfViewAdapter.notifyDataSetChanged()
+            return true
+        }
+
+        return false
+    }
+
 }

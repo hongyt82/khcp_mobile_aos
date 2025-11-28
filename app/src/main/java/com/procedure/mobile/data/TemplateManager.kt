@@ -2,13 +2,10 @@ package com.procedure.mobile.data
 
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PathMeasure
-import android.graphics.PointF
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
+import java.time.LocalDateTime
 
 /**
  *
@@ -124,5 +121,129 @@ class TemplateManager {
         }
 
         return 0
+    }
+
+    fun insertPage(pageNum:Int): Boolean{
+        if (cached != null) {
+            if(pageNum < 1 || pageNum > cached!!.pages.count()+1) return false
+            val pagePtl0 = getPageTpl(1) ?: return false
+
+            val newPagePtl = PageTpl(
+                page = pageNum,
+                pdfPageNo = -1,
+                width = pagePtl0.width,
+                height = pagePtl0.height,
+                isChange = "N",
+                components = listOf(),
+                pathData = mutableListOf(),
+                attachments = mutableListOf()
+            )
+
+            cached!!.pages.add(pageNum-1, newPagePtl)
+
+            for ((index, pt) in cached!!.pages.withIndex()) {
+                if (pageNum-1 <= index) pt.page = index+1
+            }
+            return true
+        }
+
+        return false
+    }
+
+    fun removePage(pageNum:Int): Boolean{
+        if (cached != null) {
+            if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
+
+            cached!!.pages.removeAt(pageNum-1)
+
+            for ((index, pt) in cached!!.pages.withIndex()) {
+                if (pageNum-1 <= index) pt.page = index+1
+            }
+            return true
+        }
+        return false
+    }
+
+    fun addAttachmentCtrlInPage(pageNum:Int, type:String): Boolean{
+        if (cached != null) {
+            if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
+            val pt = getPageTpl(pageNum) ?: return false
+
+            if(pt.attachments == null) pt.attachments = mutableListOf<Attachment>()
+
+            val now = LocalDateTime.now()
+            val ctrlId = cached!!.doc.id+cached!!.doc.publishId+pageNum.toString().padStart(3, '0')+now.second.toString()
+
+            val attachment = Attachment(
+                id = ctrlId,
+                type = type,
+                url = null,
+                null,
+                text = "",
+                100f,
+                100f,
+                100f,
+                50f
+            )
+
+            pt.attachments!!.add(attachment)
+
+            return true
+
+        }
+
+        return false
+    }
+
+    fun removeAttachmentCtrlInPage(pageNum:Int, ctrlId:String): Boolean{
+        if (cached != null) {
+            if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
+            val pt = getPageTpl(pageNum) ?: return false
+            if(pt.attachments == null) return false
+
+            for (attachment in pt.attachments!!) {
+                if (attachment.id == ctrlId) {
+                    pt.attachments!!.remove(attachment)
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    fun changePosAndSizeAttachmentCtrlInPage(pageNum:Int, ctrlId:String, x:Float, y:Float, width:Float, height:Float): Boolean{
+        val attachment = findAttachmentCtrlInPage(pageNum, ctrlId) ?: return false
+        attachment.x = x
+        attachment.y = y
+        attachment.width = width
+        attachment.height = height
+        return true
+    }
+
+    fun changeTextAttachmentCtrlInPage(pageNum:Int, ctrlId:String, text:String): Boolean{
+        val attachment = findAttachmentCtrlInPage(pageNum, ctrlId) ?: return false
+        attachment.text = text
+        return true
+    }
+
+    fun changeImagePathCameraAttachmentCtrlInPage(pageNum:Int, ctrlId:String, imagePath:String): Boolean{
+        val attachment = findAttachmentCtrlInPage(pageNum, ctrlId) ?: return false
+        attachment.imagePath = imagePath
+        return true
+    }
+
+    fun findAttachmentCtrlInPage(pageNum:Int, ctrlId:String): Attachment?{
+        if (cached != null) {
+            if (pageNum < 1 || pageNum > cached!!.pages.count()) return null
+            val pt = getPageTpl(pageNum) ?: return null
+            if(pt.attachments == null) return null
+
+            for (attachment in pt.attachments!!) {
+                if (attachment.id == ctrlId) {
+                    return attachment
+                }
+            }
+        }
+        return null
     }
 }

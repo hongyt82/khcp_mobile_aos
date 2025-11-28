@@ -4,7 +4,9 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
+import android.text.Editable
 import android.text.InputType
 import android.util.AttributeSet
 import android.util.Base64
@@ -45,6 +47,8 @@ import com.procedure.mobile.data.TemplateManager
 import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
 import org.mariuszgromada.math.mxparser.*
+import java.net.URL
+import kotlin.math.abs
 
 class OverlayControllerView @JvmOverloads constructor(
     context: Context,
@@ -65,9 +69,22 @@ class OverlayControllerView @JvmOverloads constructor(
     var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
+    private val snapRange = 20.dp
+    private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
+    var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
 
-    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, eventChangeEditPageMode: MutableLiveData<Boolean>? = null) {
         this.lifecycleOwner = lifecycleOwner
+        this.eventChangeEditPageMode = eventChangeEditPageMode
+        eventChangeEditPageMode?.observe(lifecycleOwner) { editMode ->
+            for (ctrl in children) {
+                val info = ctrl.tag as ControlInfo
+                if (info.isAttachment){
+                    val ctrl = ctrl as DO_EditableContainerView
+                    ctrl.editMode = editMode
+                }
+            }
+        }
     }
 
     fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
@@ -89,7 +106,9 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        constraintsCtrlInPage = constraintsManager?.getPageInfo(pageNo+1)
+        curPageTpl?.let { pageTpl ->
+            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.pdfPageNo)
+        }
 
         setListSearchResult(listSearchResult)
 
@@ -253,6 +272,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 for(attachment in it) {
                     when (attachment.type) {
                         "text" -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
+                        "camera" -> addCameraboxOnAttachment(context, attachment, curPageNum, pagesize)
                     }
                 }
             }
@@ -277,7 +297,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
             isChecked = (component.value == "y")
 
-            lifecycleOwner?.let { owner ->
+            lifecycleOwner.let { owner ->
                 checkedLiveData.observe(owner) { newChecked ->
                     isChecked = newChecked
                 }
@@ -308,14 +328,14 @@ class OverlayControllerView @JvmOverloads constructor(
     private fun checkRadioButtons(ctrlInfo: ControlInfo, isChecked: Boolean):Boolean{
         constraintsCtrlInPage?.components?.let { components ->
             var isRadio = false
-            var tartgetId:String? = null
-            var groups:MutableList<String> = mutableListOf()
+            var targetId:String? = null
+            val groups:MutableList<String> = mutableListOf()
             //라디오버튼 그룹인지 확인
             for (component in components) {
-                tartgetId=component.id
+                targetId=component.id
                 groups.clear()
                 if(component.groupby == null) continue
-                groups.add(tartgetId!!)
+                groups.add(targetId!!)
                 if (component.id == ctrlInfo.id) isRadio = true
                 for (item in component.groupby) {
                     groups.add(item.id)
@@ -324,7 +344,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 if (isRadio) break
             }
             //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
-            if (isRadio && tartgetId!=null) {
+            if (isRadio && targetId!=null) {
                 if (isChecked){
                     var resultValue = ""
                     for ((index, ctrlId) in groups.withIndex()) {
@@ -338,7 +358,7 @@ class OverlayControllerView @JvmOverloads constructor(
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
-                            tartgetId,
+                            targetId,
                             "checkbox"
                         ),
                         "dide",
@@ -353,7 +373,7 @@ class OverlayControllerView @JvmOverloads constructor(
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
-                            tartgetId!!,
+                            targetId!!,
                             "checkbox"
                         ),
                         "dide",
@@ -381,45 +401,6 @@ class OverlayControllerView @JvmOverloads constructor(
                 break
             }
         }
-    }
-
-    private fun addTextboxOnAttachment(context: Context,
-                                       attachment: Attachment,
-                                       pageNo: Int,
-                                       pageSize: SizePt
-    ){
-        val ctrl = TextView(context).apply {
-            //setBackgroundColor(Color.GREEN)
-            setBackgroundResource(R.drawable.border_textview)
-            gravity = Gravity.CENTER
-            text = attachment.text
-
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
-
-            val xpos = comSizeScreen(pageSize.h, containerWidth, attachment.x.toDouble())
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
-
-            val params = FrameLayout.LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
-
-            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
-            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
-        }
-
-        addView(ctrl)
-
     }
 
     private fun addTextboxOnOverlay(context: Context,
@@ -524,6 +505,151 @@ class OverlayControllerView @JvmOverloads constructor(
 //                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
 //            }
 //        }
+    }
+
+    private fun addTextboxOnAttachment(context: Context,
+                                       attachment: Attachment,
+                                       pageNo: Int,
+                                       pageSize: SizePt
+    ){
+        val ctrl = DO_EditableTextBox(context).apply {
+            //setBackgroundColor(Color.GREEN)
+            setBackgroundResource(R.drawable.border_textview)
+
+            text = attachment.text?:""
+            editMode = eventChangeEditPageMode?.value?:false
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, true)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+        }
+
+        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+            templateManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+
+            ctrl.post {
+                this.removeView(ctrl)
+                this.requestLayout()
+                this.invalidate()
+            }
+        }
+
+        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+
+            templateManager?.changePosAndSizeAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                xpos.toFloat(),
+                ypos.toFloat(),
+                width.toFloat(),
+                height.toFloat())
+        }
+
+        ctrl.setOnClickListener {
+            showMultiLineInputDialog(context, ctrl.text.toString(), null) { enteredText ->
+                ctrl.text = enteredText
+                templateManager?.changeTextAttachmentCtrlInPage(
+                    pageNo,
+                    attachment.id,
+                    enteredText
+                )
+            }
+        }
+
+        addView(ctrl)
+    }
+
+    private fun addCameraboxOnAttachment(context: Context,
+                                       attachment: Attachment,
+                                       pageNo: Int,
+                                       pageSize: SizePt
+    ){
+        val ctrl = DO_EditableCameraBox(context).apply {
+            editMode = eventChangeEditPageMode?.value?:false
+
+            this.eventRequestCameraOpen = this@OverlayControllerView.eventRequestCameraOpen
+            if (eventRequestCameraOpen == null) {
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestCameraOpen is null")
+            }
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = FrameLayout.LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            if (!attachment.imagePath.isNullOrEmpty()) setFilePath(attachment.imagePath!!)
+            //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
+
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, true)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+        }
+
+        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+            templateManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+
+            ctrl.post {
+                this.removeView(ctrl)
+                this.requestLayout()
+                this.invalidate()
+            }
+        }
+
+        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+
+            templateManager?.changePosAndSizeAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                xpos.toFloat(),
+                ypos.toFloat(),
+                width.toFloat(),
+                height.toFloat())
+        }
+
+        ctrl.eventRequestCameraOpen = eventRequestCameraOpen
+
+        addView(ctrl)
     }
 
     private fun setLinkCtrlFromTextBox(targetId:String, value:String){
@@ -914,6 +1040,60 @@ class OverlayControllerView @JvmOverloads constructor(
         dialog.show()
     }
 
+    fun showMultiLineInputDialog(
+        context: Context,
+        initialText: String = "",
+        option: String? = null,
+        onTextEntered: (String) -> Unit
+    ) {
+        val editText = EditText(context).apply {
+            setText(initialText)
+            isSingleLine = false
+            gravity = android.view.Gravity.TOP
+            imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+
+            if(option != null) {
+                when(option) {
+                    "number" -> inputType = InputType.TYPE_CLASS_NUMBER
+                }
+            }
+
+            setSelection(initialText.length)
+
+            // 동적 높이 조절
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                    val lineCount = lineCount
+                    val lineHeight = lineHeight
+                    val padding = compoundPaddingTop + compoundPaddingBottom
+                    val newHeight = lineCount * lineHeight + padding
+                    layoutParams?.height = newHeight
+                    requestLayout()
+                }
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            })
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("텍스트 입력")
+            .setView(editText)
+            .setPositiveButton("확인") { _, _ ->
+                onTextEntered(editText.text.toString())
+            }
+            .setNegativeButton("취소", null)
+            .create()
+
+        dialog.setOnShowListener {
+            editText.requestFocus()
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        }
+
+        dialog.show()
+    }
+
     fun showLogSubControllersStateInCurrentPage(){
         Log.d("TAG","============================== controller list stats =================================================")
         for(ppc in ppcManager){
@@ -994,5 +1174,32 @@ class OverlayControllerView @JvmOverloads constructor(
         // 계산
         return expression.calculate()
     }
+
+    /*
+    * Attachment 관련 함수
+    */
+
+    /** 여러 컨트롤 스냅 맞춤 */
+    fun checkSnap(view: DO_EditableContainerView) {
+        for (child in children) {
+            if (child == view) continue
+            if (child !is DO_EditableContainerView) continue
+
+            // X축 스냅 시각 가이드만, 좌표 변경 X
+            val diffX = child.x - view.x
+            if (abs(diffX) < snapRange) {
+                // guide line 표시 (예: draw line)만
+            }
+
+            // 중앙 정렬 스냅 시각 가이드만
+            val centerDiff = (child.x + child.width/2) - (view.x + view.width/2)
+            if (abs(centerDiff) < snapRange) {
+                // guide line 표시만
+            }
+        }
+    }
+
+    private val Int.dp get() = this * resources.displayMetrics.density
+    private val Float.dp get() = this * resources.displayMetrics.density
 }
 

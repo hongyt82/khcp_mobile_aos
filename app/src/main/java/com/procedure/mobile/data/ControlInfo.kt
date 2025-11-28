@@ -6,4 +6,5 @@ data class ControlInfo(
     val y: Float,
     val width: Float,
     val height: Float,
-    val pageNo: Int)
+    val pageNo: Int,
+    val isAttachment: Boolean = false)

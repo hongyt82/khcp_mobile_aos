@@ -16,6 +16,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
+import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
@@ -40,7 +41,9 @@ class PdfViewAdapter(
     private val enableLoadingForPages: Boolean,
     private val templateManager: TemplateManager,
     private val constraintsManager: ConstraintsManager,
-    private val drawingInfo: DrawingSettings
+    private val drawingInfo: DrawingSettings,
+    private val eventChangeEditPageMode: MutableLiveData<Boolean>? = null,
+    private val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
@@ -102,9 +105,10 @@ class PdfViewAdapter(
             itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
-            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner)
+            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner, eventChangeEditPageMode)
             itemBinding.overlayContainer.templateManager = templateManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
+            itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
             if(templateManager.isInitialized){

@@ -26,18 +26,18 @@ data class Template(
     val doc: Document,
     val department: String,
     val pdfInfo:PdfInfo?,
-    val pages: List<PageTpl>,          // 최소 3장 이상
+    val pages: MutableList<PageTpl>          // 최소 3장 이상
 )
 
 data class Document(
     val id: String, // 문서 id
     val publishId: String, // 문서 사용 id
     val name: String, //"주기-2345A || 정기-2345A (default '')" // 예측범위 (실데이터로 대략 이렇게 들어온다고 가정)
-    val doc_type: String, //"주기 || 정기", // 문서 유형 W / P)
+    val doc_type: String //"주기 || 정기", // 문서 유형 W / P)
 )
 
 data class PageTpl(
-    val page:Int,
+    var page:Int,
     var pdfPageNo:Int,
     val width: Double,
     val height: Double,
@@ -121,6 +121,7 @@ data class Attachment(
     var id:String,
     var type:String,
     var url:String?,
+    var imagePath:String?,
     var text:String?,
     var x:Float,
     var y:Float,

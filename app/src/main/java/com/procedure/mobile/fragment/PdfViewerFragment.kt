@@ -1,16 +1,29 @@
 package com.procedure.mobile.fragment
 
+import android.Manifest
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
+import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
+import com.procedure.mobile.data.ControlInfo
 import com.procedure.mobile.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import com.procedure.mobile.network.SendQueueManager
@@ -27,6 +40,8 @@ class PdfViewerFragment : Fragment() {
     private var curPageNumber = 0
     private var parserPageNum = 0
 
+    private var imageUri: Uri? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -34,10 +49,13 @@ class PdfViewerFragment : Fragment() {
         model.context = this.requireContext()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_pdf_viewer, container, false)
         binding.viewModel = model
         binding.lifecycleOwner = viewLifecycleOwner
+
+        binding.pdfRenderView.eventChangeEditPageMode = model.eventChangeEditPageMode
+        binding.pdfRenderView.eventRequestCameraOpen = model.eventRequestCameraOpen
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
@@ -57,6 +75,11 @@ class PdfViewerFragment : Fragment() {
                 binding.menuBarView.showEditPageButton(initialized)
             }
             binding.menuBarView.showEditPageButton(templateManager.isInitialized)
+        }
+
+        model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
+            model.tempCameraBox = cameraBox
+            checkCameraPermissionAndOpen()
         }
 
         return binding.root
@@ -88,6 +111,7 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.eventBtnEditPage.observe(viewLifecycleOwner) {
             binding.searchBarView.viewModel.eventBtnClickedClose.postValue(Unit)
             binding.editPageBarView.visibility = View.VISIBLE
+            model.eventChangeEditPageMode.postValue(true)
         }
     }
 
@@ -127,13 +151,16 @@ class PdfViewerFragment : Fragment() {
     private fun initEditPageBarView(){
         binding.editPageBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
             binding.editPageBarView.visibility = View.GONE
+            model.eventChangeEditPageMode.postValue(false)
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
-            val message = "${curPageNumber}페이지에 새로운 페이지를 추가하시겠습니까?"
+            val message = "${curPageNumber+1}페이지에 새로운 페이지를 추가하시겠습니까?"
             showAlertDialog("알림", message) {
-
+                if(binding.pdfRenderView.addPdfPage(curPageNumber)) {
+                    binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                }
             }
         }
 
@@ -141,16 +168,22 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
-
+                if(binding.pdfRenderView.subPdfPage(curPageNumber)) {
+                    binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                }
             }
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner){
 
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {
+            binding.pdfRenderView.addTextBoxInPage(curPageNumber)
+        }
 
+        binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {
+            binding.pdfRenderView.addCameraBoxInPage(curPageNumber)
         }
 
     }
@@ -288,5 +321,79 @@ class PdfViewerFragment : Fragment() {
                 dialog.dismiss()
             }
             .show()
+    }
+
+    private val cameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) {
+                openCamera()
+            } else {
+                Toast.makeText(requireContext(), "카메라 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private fun checkCameraPermissionAndOpen() {
+        when {
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA)
+                    == PackageManager.PERMISSION_GRANTED -> {
+                openCamera()
+            }
+            shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) -> {
+                Toast.makeText(requireContext(), "카메라 사용 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+            else -> {
+                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+            }
+        }
+    }
+
+    /** 카메라 실행 후 결과 처리 */
+    private val takePictureLauncher =
+        registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+
+            if (!success || imageUri == null) return@registerForActivityResult
+
+            // Bitmap으로 변환
+            val bitmap = BitmapFactory.decodeStream(
+                requireContext().contentResolver.openInputStream(imageUri!!)
+            ) ?: return@registerForActivityResult
+
+            // PNG로 내부 저장소에 저장
+            val savedPath = saveBitmapToInternalStorage(requireContext(), bitmap)
+
+            // 커스텀 뷰에 전달
+            model.tempCameraBox?.let{ cameraBox ->
+                cameraBox.setFilePath(savedPath)
+                val info = cameraBox.tag as ControlInfo
+                model.templateManager?.changeImagePathCameraAttachmentCtrlInPage(info.pageNo, info.id, savedPath)
+            }
+
+        }
+
+    private fun openCamera() {
+        imageUri = createTempImageUri()
+        takePictureLauncher.launch(imageUri)
+    }
+
+    private fun createTempImageUri(): Uri {
+        val file = File(requireContext().filesDir, "temp_capture.png")
+
+        return FileProvider.getUriForFile(
+            requireContext(),
+            "${requireContext().packageName}.fileprovider",
+            file
+        )
+    }
+
+    fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String {
+        val fileName = "img_${System.currentTimeMillis()}.png"
+        val file = File(context.filesDir, fileName)
+
+        FileOutputStream(file).use { out ->
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            out.flush()
+        }
+        return file.absolutePath
     }
 }

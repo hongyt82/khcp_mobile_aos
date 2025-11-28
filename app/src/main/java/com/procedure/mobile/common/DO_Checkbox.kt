@@ -1,6 +1,5 @@
 package com.procedure.mobile.common
 
-import android.animation.ObjectAnimator
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -8,9 +7,9 @@ import android.util.Log
 import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
+
 
 class DO_Checkbox @JvmOverloads constructor(
     context: Context,
@@ -85,7 +84,13 @@ class DO_Checkbox @JvmOverloads constructor(
         return wrapped
     }
 
-    // 외부에서 이미지 바꿀 수 있는 API
+    /**
+     * Sets the drawable to be used when this view is in the checked state.
+     *
+     * @param drawable The drawable to be used when the view is checked.
+     *                 This drawable will be used to represent the checked state
+     *                 of the view, for example, in a CheckBox or RadioButton.
+     */
     fun setCheckedDrawable(drawable: Drawable?) {
         checkedDrawable = drawable
         updateImage(animated = false)
@@ -100,6 +105,14 @@ class DO_Checkbox @JvmOverloads constructor(
         setCheckedDrawable(ContextCompat.getDrawable(context, resId))
     }
 
+    /**
+     * Sets the drawable resource to be used for the unchecked state.
+     *
+     * @param resId The resource ID of the drawable to be used.
+     * @return This object for method chaining.
+     * @see #setCheckedDrawableRes(int)
+     * @since 1.0
+     */
     fun setUncheckedDrawableRes(resId: Int) {
         setUncheckedDrawable(ContextCompat.getDrawable(context, resId))
     }

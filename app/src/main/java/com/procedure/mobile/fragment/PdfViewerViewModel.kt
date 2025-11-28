@@ -2,7 +2,9 @@ package com.procedure.mobile.fragment
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTextInfo
 import com.procedure.mobile.data.PdfTextExtractor
@@ -25,6 +27,9 @@ class PdfViewerViewModel : ViewModel() {
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
     var curSearchResultNum: Int = 0
+    val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
+    val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
+    var tempCameraBox:DO_EditableCameraBox? = null
 
     private val viewModelJob = SupervisorJob()
     private val viewModelScope = CoroutineScope(Dispatchers.Main + viewModelJob)
