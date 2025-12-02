@@ -1,6 +1,9 @@
 package com.procedure.mobile.common
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
@@ -29,7 +32,7 @@ class DO_Checkbox @JvmOverloads constructor(
             checkedDrawable = a.getDrawable(R.styleable.DO_Checkbox_checkedDrawable)
             uncheckedDrawable = a.getDrawable(R.styleable.DO_Checkbox_uncheckedDrawable)
             imageSize = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imageSize, 0)
-            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 15)
+            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 0)
         } finally {
             a.recycle()
         }
@@ -37,8 +40,8 @@ class DO_Checkbox @JvmOverloads constructor(
         buttonDrawable = null // 기본 체크아이콘 숨김 (필요 시)
         compoundDrawablePadding = imagePadding
 
-        this.minWidth = 10
-        this.minHeight = 10
+        this.minWidth = 5
+        this.minHeight = 5
 
         // 초기 이미지 설정
         updateImage(animated = false)
@@ -57,25 +60,32 @@ class DO_Checkbox @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        //updateImage(animated = false) // 크기 변경 시 다시 맞춤
+        updateImage(animated = false) // 크기 변경 시 다시 맞춤
     }
 
     private fun updateImage(animated: Boolean) {
+
+        if (width == 0 || height == 0) {
+            post { updateImage(animated) }
+            return
+        }
+
         val target = if (isChecked) checkedDrawable else uncheckedDrawable
-        val draw = target?.let { wrapAndTint(it) }
+        val resized = target?.let { resizeDrawable(it, imageSize, imageSize) }
 
-        // background 방식만 사용
-        background = draw
+        background = resized
+    }
 
-        // compound drawable 제거
-        setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+    private fun resizeDrawable(drawable: Drawable, width: Int, height: Int): Drawable {
+        if (width <= 0 || height <= 0) {
+            return drawable // 그대로 반환하여 크래시 방지
+        }
 
-//        if (animated) {
-//            alpha = 0f
-//            animate().alpha(1f).setDuration(200).start()
-//        } else {
-//            alpha = 1f
-//        }
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        drawable.setBounds(0, 0, width, height)
+        drawable.draw(canvas)
+        return BitmapDrawable(resources, bitmap)
     }
 
     private fun wrapAndTint(d: Drawable): Drawable {

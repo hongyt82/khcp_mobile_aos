@@ -94,8 +94,10 @@ class MenuBarView  @JvmOverloads constructor(
         viewModel.setPageTotalCount(totalCount)
     }
 
-    fun setCurrentPageNumber(pageNumber:String){
+    fun setCurrentPageNumber(pageNumber:String, showBtnShowGroupBox: Boolean = false, showBtnQRCode: Boolean = false){
         viewModel.setCurrentPageNumber(pageNumber)
+        viewModel.showBtnShowGroupBox.postValue(showBtnShowGroupBox)
+        viewModel.showBtnQRCode.postValue(showBtnQRCode)
     }
 
     fun showEditPageButton(visiable: Boolean) {

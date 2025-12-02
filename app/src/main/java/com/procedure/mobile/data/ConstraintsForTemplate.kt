@@ -7,7 +7,8 @@ data class ConstraintsForTemplate (
 
 data class ConstraintsInPage (
     val page: Int,
-    val components: List<ConstraintsInComponent>
+    val components: List<ConstraintsInComponent>,
+    val dialoges: List<DialogInComponent>?
 )
 
 data class ConstraintsInComponent (
@@ -31,5 +32,16 @@ data class EventInfo(
 
 data class ControllInfo(
     val id: String,
-    val title: String?
+    val title: String?,
+    val type: String?
+)
+
+data class DialogInComponent(
+    val title: String?,
+    val columnes: List<DialogColumn>
+)
+
+data class DialogColumn(
+    val title: String?,
+    val controls: List<ControllInfo>
 )

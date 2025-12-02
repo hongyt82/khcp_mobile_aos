@@ -113,6 +113,10 @@ class PdfViewerFragment : Fragment() {
             binding.editPageBarView.visibility = View.VISIBLE
             model.eventChangeEditPageMode.postValue(true)
         }
+
+        binding.menuBarView.viewModel.eventBtnShowGroupBox.observe(viewLifecycleOwner) {
+            binding.pdfRenderView.showDialogGroupInCurrentPage()
+        }
     }
 
     private fun initSearchBarView() {
@@ -232,7 +236,11 @@ class PdfViewerFragment : Fragment() {
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 curPageNumber = currentPage
-                binding.menuBarView.setCurrentPageNumber("$currentPage")
+
+                val showBtnShowGroupBox = haveDialogGrupInPage(currentPage)
+                val showBtnQrCode = false
+
+                binding.menuBarView.setCurrentPageNumber("$currentPage", showBtnShowGroupBox, showBtnQrCode)
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
             }
         }
@@ -384,6 +392,15 @@ class PdfViewerFragment : Fragment() {
             "${requireContext().packageName}.fileprovider",
             file
         )
+    }
+
+    private fun haveDialogGrupInPage(currentPage: Int): Boolean{
+        binding.pdfRenderView.templateManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
+            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)?.let{ constraintsInPage ->
+                return !constraintsInPage.dialoges.isNullOrEmpty()
+            }
+        }
+        return false
     }
 
     fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String {

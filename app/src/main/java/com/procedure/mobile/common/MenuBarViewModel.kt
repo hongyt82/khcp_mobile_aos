@@ -19,6 +19,8 @@ class MenuBarViewModel : ViewModel() {
     val eventPageNumChange = MutableLiveData<Int>()
     val eventBtnSearch = MutableLiveData<Unit>()
     val eventBtnEditPage = MutableLiveData<Unit>()
+    val eventBtnShowGroupBox = MutableLiveData<Unit>()
+
 
     init {
         eventPageNumChange.value = 1
@@ -70,7 +72,7 @@ class MenuBarViewModel : ViewModel() {
     }
 
     fun onClickedBtnShowGroupBox(){
-
+        eventBtnShowGroupBox.postValue(Unit)
     }
 
     fun onClickedBtnSyncMember(){

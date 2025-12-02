@@ -20,6 +20,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.LifecycleObserver
@@ -40,6 +41,8 @@ import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.dialog.DialogGroupInPdfPage
+import com.procedure.mobile.dialog.SignatureDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -740,4 +743,17 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
+    fun showDialogGroupInCurrentPage(){
+        val pageTemplate = templateManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
+        val pageConstraints = constraintsManager.getPageInfo(pageTemplate.pdfPageNo) ?: return
+
+        val dialog = DialogGroupInPdfPage(
+                (context as AppCompatActivity),
+                pageTemplate,
+                pageConstraints
+            ){
+
+        }
+        dialog.show((context as AppCompatActivity).supportFragmentManager, "DialogGroupInPdfPage")
+    }
 }
