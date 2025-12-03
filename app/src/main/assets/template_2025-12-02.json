@@ -1,7 +1,16 @@
 {
-  "creationDate": "2025-12-02 10:49:38",
-  "user": "admin",
+  "createDate": "2025-09-22 13:25:17",
+  "updateDate": "",
+  "startDate": "",
+  "endDate": "",
+  "logVersion": 0,
   "department": "경영팀",
+  "doc": {
+    "id": "A9876",
+    "publishId": "000",
+    "name": "주기-9876",
+    "doc_type" : "주기"
+  },
   "pdfInfo": {
     "totalPages": 37,
     "canvasWidth": 720,
