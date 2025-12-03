@@ -18,6 +18,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.children
 import androidx.core.view.marginRight
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
@@ -153,6 +154,7 @@ class DialogGroupInPdfPage(
             when (component.type) {
                 "textbox" -> {
                     val textView = EditText(context).apply{
+                        tag = component
                         setText(component.value)
                         //height = 50
                         width = (component.width * height/component.height).toInt()
@@ -162,6 +164,7 @@ class DialogGroupInPdfPage(
                 }
                 "checkbox" -> {
                     val checkbox = DO_Checkbox(context).apply{
+                        tag = component
                         setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
                         setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
@@ -171,13 +174,45 @@ class DialogGroupInPdfPage(
                             else -> isChecked = false
                         }
 
+                        val params = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        )
+                        params.setMargins(10, 0, 0, 0)
+                        layoutParams = params
+
                         width = 30
                         height = 30
                     }
                     parentsView.addView(checkbox)
+
+                    checkbox.setOnClickListener {
+                        if (checkbox.isChecked) {
+                            component.value = "y"
+                            val listComponent = findRadio(ControllInfo(component.id, null, null))
+                            listComponent.forEach { subcp ->
+                                if (subcp.id != component.id){
+                                    subcp.value = "n"
+
+                                    parentsView.children.forEach { view ->
+                                        if (view is DO_Checkbox) {
+                                            val cp = view.tag as Component
+                                            if (cp.id == subcp.id) {
+                                                view.isChecked = false
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                        } else {
+                            component.value = "n"
+                        }
+                    }
                 }
                 "circleslash" -> {
                     val circleslash = DO_CircleSlash(context).apply {
+                        tag = component
                         when(component.value) {
                             "c" -> state = DO_CircleSlash.State.Cirecle
                             "cs" -> state = DO_CircleSlash.State.CircleSliash
@@ -200,6 +235,18 @@ class DialogGroupInPdfPage(
             if (component.id == controlInfo.id) {
                 component.groupby?.forEach { group ->
                     ctrlInfos.add(group)
+                }
+            }else{
+                var isGroup = false
+                component.groupby?.forEach { group ->
+                    if (controlInfo.id == group.id) isGroup =true
+                }
+                if (isGroup) {
+                    if (component.id!=null)
+                        ctrlInfos.add(ControllInfo(component.id, null, null))
+                    component.groupby?.forEach { group ->
+                        ctrlInfos.add(group)
+                    }
                 }
             }
         }
