@@ -4,19 +4,25 @@ import android.content.Context
 import android.content.res.Resources
 import android.os.Bundle
 import android.text.TextPaint
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.view.marginRight
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
+import com.procedure.mobile.common.DO_Checkbox
+import com.procedure.mobile.common.DO_CircleSlash
 import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.ConstraintsInPage
 import com.procedure.mobile.data.ControllInfo
@@ -55,9 +61,10 @@ class DialogGroupInPdfPage(
             closeDialoglistener.invoke()
         }
 
-        parserSpinner()
-        pageConstraints.dialoges?.get(0)?.let { dialogInfo ->
-            parserDialogInfo(dialogInfo)
+        if(!parserSpinner()) {
+            pageConstraints.dialoges?.get(0)?.let { dialogInfo ->
+                parserDialogInfo(dialogInfo)
+            }
         }
 
         return view
@@ -100,47 +107,114 @@ class DialogGroupInPdfPage(
 
     private fun parserDialogInfo(dialogInfo: DialogInComponent) {
         val isColumnOver = isAnyColumnOverTwoThird(dialogInfo)
+        containerView.removeAllViews()
+
+        Log.d("GROUP", "isColumnOver = ${isColumnOver}")
+
         for (columnInfo in dialogInfo.columnes) {
+            Log.d("GROUP", "columnInfo.title ${columnInfo.title}")
+
             val columnView = LinearLayout(context)
-            columnView.orientation = LinearLayout.VERTICAL
-            if(isColumnOver) columnView.orientation = LinearLayout.HORIZONTAL
+            columnView.orientation = LinearLayout.HORIZONTAL
+            if(isColumnOver) columnView.orientation = LinearLayout.VERTICAL
             columnView.setPadding(20, 20, 20, 20)
 
-            val titleView = TextView(context)
-            titleView.text = columnInfo.title
+            val titleView = TextView(context).apply{
+                text = columnInfo.title
+                if (!isColumnOver) {
+                    val params = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    params.setMargins(0, 0, 20, 0)
+                    layoutParams = params
+                }
+            }
 
             columnView.addView(titleView)
 
             val controlsView = LinearLayout(context)
-            controlsView.orientation = LinearLayout.VERTICAL
+            controlsView.orientation = LinearLayout.HORIZONTAL
             columnView.addView(controlsView)
 
             for (controlInfo in columnInfo.controls) {
-                makeControlView(controlInfo)?.let { controlView ->
-                    controlsView.addView(controlView)
-                }
+                val listComponent = findRadio(controlInfo)
+                Log.d("GROUP", "listComponent size= ${listComponent.size}")
+                addComponentInColumnView(listComponent, controlsView)
             }
 
             containerView.addView(columnView)
         }
     }
 
-    private fun makeControlView(controlInfo: ControllInfo): View? {
-        var targetCtrl: Component? = null
+    private fun addComponentInColumnView(listComponent: List<Component>, parentsView: ViewGroup) {
+        listComponent.forEach { component ->
 
-        for (component in pageTemplate.components){
-            if(component.id == controlInfo.id) {
-                targetCtrl = component
-                break
+            when (component.type) {
+                "textbox" -> {
+                    val textView = EditText(context).apply{
+                        setText(component.value)
+                        //height = 50
+                        width = (component.width * height/component.height).toInt()
+                    }
+
+                    parentsView.addView(textView)
+                }
+                "checkbox" -> {
+                    val checkbox = DO_Checkbox(context).apply{
+                        setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+                        setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+
+                        when(component.value )
+                        {
+                            "y" -> isChecked = true
+                            else -> isChecked = false
+                        }
+
+                        width = 30
+                        height = 30
+                    }
+                    parentsView.addView(checkbox)
+                }
+                "circleslash" -> {
+                    val circleslash = DO_CircleSlash(context).apply {
+                        when(component.value) {
+                            "c" -> state = DO_CircleSlash.State.Cirecle
+                            "cs" -> state = DO_CircleSlash.State.CircleSliash
+                            "na" -> state = DO_CircleSlash.State.NA
+                            else -> state = DO_CircleSlash.State.None
+                        }
+                    }
+                    parentsView.addView(circleslash)
+                }
+            }
+        }
+    }
+
+    private fun findRadio(controlInfo: ControllInfo):List<Component> {
+        val ctrlInfos: MutableList<ControllInfo> = mutableListOf()
+        ctrlInfos.add(controlInfo)
+
+        //라디오 버튼인지 판단
+        pageConstraints.components.forEach { component ->
+            if (component.id == controlInfo.id) {
+                component.groupby?.forEach { group ->
+                    ctrlInfos.add(group)
+                }
             }
         }
 
-        //라디오 버튼인지 판단
-
-
         // 컨트롤러 추가
+        val listComponent: MutableList<Component> = mutableListOf()
+        pageTemplate.components.forEach { component ->
+            ctrlInfos.forEach { ci ->
+                if (component.id == ci.id) {
+                    listComponent.add(component)
+                }
+            }
+        }
 
-        return null
+        return listComponent
     }
 
 
