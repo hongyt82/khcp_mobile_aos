@@ -97,10 +97,6 @@ class LogInActivity : AppCompatActivity() {
         checkExternalFiles()
     }
 
-
-
-
-
     fun showCustomAccountSelectionDialog(
         context: Context,
         accounts: List<String>,

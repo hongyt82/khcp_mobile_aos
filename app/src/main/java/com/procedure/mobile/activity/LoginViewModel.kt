@@ -7,7 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.procedure.mobile.R
 import com.procedure.mobile.disconnectMode
-import com.procedure.mobile.network.UserInfo
+import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.network.createLogInRetrofitService
 import com.procedure.mobile.onlyCheckMode

@@ -1,4 +1,4 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.dialog
 
 import android.app.Dialog
 import android.os.Bundle
