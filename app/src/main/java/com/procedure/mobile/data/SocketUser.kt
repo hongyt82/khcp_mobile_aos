@@ -1,4 +1,4 @@
-package com.procedure.mobile.dialog
+package com.procedure.mobile.data
 
 data class SocketUser(
     val USER_ID: String,

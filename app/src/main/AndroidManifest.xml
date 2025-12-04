@@ -64,6 +64,11 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial" />
 
+        <activity android:name=".activity.ListFormNoteNewActivity"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial" />
+
 
         <provider
             android:name="androidx.core.content.FileProvider"

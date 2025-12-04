@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.procedure.mobile.dialog.SocketUser
+import com.procedure.mobile.data.SocketUser
 
 class UserAdapter(public var userList: List<SocketUser>) :
     RecyclerView.Adapter<UserAdapter.UserViewHolder>() {

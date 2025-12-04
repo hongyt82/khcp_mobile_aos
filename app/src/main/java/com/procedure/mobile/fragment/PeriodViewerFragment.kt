@@ -45,7 +45,7 @@ import com.procedure.mobile.data.OutcomeHistoryItem
 import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.data.parseJsonOutcomeHistoryList
 import com.procedure.mobile.dialog.MessageBottomSheet
-import com.procedure.mobile.dialog.SocketUser
+import com.procedure.mobile.data.SocketUser
 import com.procedure.mobile.getCallshimStr
 import com.procedure.mobile.getTagCallShim
 import com.procedure.mobile.interface_class.MasterButtonListener

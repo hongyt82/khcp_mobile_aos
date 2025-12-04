@@ -1,20 +1,20 @@
 package com.procedure.mobile.activity
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.GridView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.databinding.DataBindingUtil
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.google.zxing.integration.android.IntentIntegrator
 import com.procedure.mobile.R
 import com.procedure.mobile.adapter.FormListItemAdapter
-import com.procedure.mobile.data.FormItem
 import com.procedure.mobile.data.parseJsonFormList
+import com.procedure.mobile.databinding.ActivityListFormNoteNewBinding
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.network.createRetrofitService
@@ -22,13 +22,18 @@ import com.procedure.mobile.showMessageDialog
 import kotlinx.coroutines.launch
 
 class ListFormNoteNewActivity : AppCompatActivity() {
-    private var items = listOf<FormItem>()
-    private lateinit var progressOverlay: FrameLayout
+    private lateinit var binding : ActivityListFormNoteNewBinding
+    private lateinit var viewModel: ListFormNoteNewViewModel
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this).get(ListFormNoteNewViewModel::class.java)
+        viewModel.context = this
 
-        setContentView(R.layout.activity_list_procedure)
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_list_form_note_new)
+        binding.viewModel = viewModel
+        binding.lifecycleOwner = this
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
@@ -37,21 +42,17 @@ class ListFormNoteNewActivity : AppCompatActivity() {
 
         supportActionBar?.title = title ?: "신규 점검지 양식 선택"
 
-        val gridView = findViewById<GridView>(R.id.gridView)
         val width = resources.displayMetrics.widthPixels
 
         if (isPhone) {
-            gridView.numColumns = 1
+            binding.gridView.numColumns = 1
         } else if (width > 1800) {
-            gridView.numColumns = 3
+            binding.gridView.numColumns = 3
         } else if (width > 1200) {
-            gridView.numColumns = 2
+            binding.gridView.numColumns = 2
         } else {
-            gridView.numColumns = 1
+            binding.gridView.numColumns = 1
         }
-
-        progressOverlay = findViewById(R.id.progressOverlay)
-
 
         getData()
     }
@@ -63,18 +64,18 @@ class ListFormNoteNewActivity : AppCompatActivity() {
             try {
                 val xmlData = service.getFormPDFList()
 
-                items = parseJsonFormList(xmlData)
+                viewModel.items = parseJsonFormList(xmlData)
 
                 val gridView: GridView = findViewById(R.id.gridView)
 
-                val adapter = FormListItemAdapter(this@ListFormNoteNewActivity, items)
+                val adapter = FormListItemAdapter(this@ListFormNoteNewActivity, viewModel.items)
                 gridView.adapter = adapter
 
                 gridView.setOnItemClickListener { _, _, position, _ ->
-                    if (!items[position].OZD_FNAME1.isEmpty()) {
+                    if (!viewModel.items[position].OZD_FNAME1.isEmpty()) {
                         val fileNames = listOfNotNull(
                             baseUrl + "ozd/pdf.ozd",
-                            baseUrl + "upload/" + items[position].ATFL_PHCL_NM
+                            baseUrl + "upload/" + viewModel.items[position].ATFL_PHCL_NM
                         )
 
                         val externalStorageVolumes =
@@ -109,7 +110,7 @@ class ListFormNoteNewActivity : AppCompatActivity() {
                     } else {
                         val fileNames = listOfNotNull(
                             baseUrl + "ozd/pdf.ozd",
-                            baseUrl + "upload/" + items[position].ATFL_PHCL_NM
+                            baseUrl + "upload/" + viewModel.items[position].ATFL_PHCL_NM
                         )
 
                         val externalStorageVolumes =
@@ -168,13 +169,13 @@ class ListFormNoteNewActivity : AppCompatActivity() {
 
     fun showLoading() {
         runOnUiThread {
-            progressOverlay.visibility = View.VISIBLE
+            binding.progressOverlay.visibility = View.VISIBLE
         }
     }
 
     fun hideLoading() {
         runOnUiThread {
-            progressOverlay.visibility = View.GONE
+            binding.progressOverlay.visibility = View.GONE
         }
     }
 }
