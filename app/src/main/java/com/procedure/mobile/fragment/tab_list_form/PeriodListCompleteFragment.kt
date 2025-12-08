@@ -9,6 +9,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import com.procedure.mobile.interface_class.PeriodListItemListener
+import com.procedure.mobile.interface_class.OnReloadInterface
 import com.procedure.mobile.adapter.PeriodListItemAdapter
 import com.procedure.mobile.data.DocItem
 import com.procedure.mobile.data.DocItemData
@@ -19,7 +20,7 @@ import com.procedure.mobile.fragment.PjbViewerFragment
 import com.procedure.mobile.interface_class.SizableGridView
 
 class PeriodListCompleteFragment :
-    Fragment(), PeriodListItemListener, SizableGridView {
+    Fragment(), OnReloadInterface, PeriodListItemListener, SizableGridView {
 
     private lateinit var binding: FragmentListPeriodCompleteBinding
 
@@ -107,6 +108,10 @@ class PeriodListCompleteFragment :
 
     override fun onDestroyView() {
         super.onDestroyView()
+    }
+
+    override fun reload() {
+        viewModel.refresh(com.procedure.mobile.disconnectMode)
     }
 
     // ========================

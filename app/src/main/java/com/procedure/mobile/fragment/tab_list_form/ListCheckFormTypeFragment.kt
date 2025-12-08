@@ -17,12 +17,13 @@ import com.procedure.mobile.R
 import com.procedure.mobile.adapter.CheckFormTypeListItemAdapter
 import com.procedure.mobile.databinding.FragmentListCheckBinding
 import com.procedure.mobile.dialog.ColorPickerDialogFragment
+import com.procedure.mobile.interface_class.OnReloadInterface
 import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.network.repository.CheckFormTypeRepository
 import com.procedure.mobile.showMessageDialog
 
 
-class ListCheckFormTypeFragment : Fragment(), SizableGridView {
+class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView {
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var selectedType: SharedPreferences
 
@@ -91,6 +92,10 @@ class ListCheckFormTypeFragment : Fragment(), SizableGridView {
         observeViewModel()
 
         //TabStatusManager.printAllElements()
+        viewModel.loadItems()
+    }
+
+    override fun reload() {
         viewModel.loadItems()
     }
 
@@ -214,10 +219,5 @@ class ListCheckFormTypeFragment : Fragment(), SizableGridView {
             applyAdapterWithCurrentChips()
         }
         dialog.show(childFragmentManager, "colorPicker")
-    }
-
-    // 외부에서 강제 리로드 할 수 있게 public method
-    fun reload() {
-        viewModel.loadItems()
     }
 }

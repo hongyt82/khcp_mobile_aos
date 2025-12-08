@@ -142,6 +142,8 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
     }
 
     override fun reload() {
+        viewModel.loadNotices()
+        viewModel.loadImprovements()
     }
 
     fun showBoardDetailDialog(title:String, item: BoardListItem){

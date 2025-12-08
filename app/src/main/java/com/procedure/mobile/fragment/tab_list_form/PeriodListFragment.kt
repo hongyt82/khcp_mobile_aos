@@ -15,8 +15,9 @@ import com.procedure.mobile.databinding.FragmentListPeriodBinding
 import com.procedure.mobile.disconnectMode
 import com.procedure.mobile.interface_class.PeriodListItemListener
 import com.procedure.mobile.interface_class.SizableGridView
+import com.procedure.mobile.interface_class.OnReloadInterface
 
-class PeriodListFragment : Fragment(), PeriodListItemListener, SizableGridView {
+class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener, SizableGridView {
 
     private val viewModel: PeriodListViewModel by viewModels()
     private lateinit var binding: FragmentListPeriodBinding
@@ -97,5 +98,9 @@ class PeriodListFragment : Fragment(), PeriodListItemListener, SizableGridView {
 
     override fun onTestButtonClick(item: DocItem, data: DocItemData) {
         // 기존 로직 그대로
+    }
+
+    override fun reload() {
+        viewModel.refresh(com.procedure.mobile.disconnectMode)
     }
 }

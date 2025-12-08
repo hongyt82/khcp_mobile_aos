@@ -18,6 +18,14 @@ class TabListFragment : Fragment() {
     private lateinit var viewModel: TabListViewModel
     private var parentTag: String? = null
 
+    companion object {
+        fun newInstance(tag: String): TabListFragment {
+            val fragment = TabListFragment()
+            fragment.arguments = Bundle().apply { putString("tag", tag) }
+            return fragment
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         parentTag = arguments?.getString("tag")
@@ -64,13 +72,5 @@ class TabListFragment : Fragment() {
         childFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commitAllowingStateLoss()
-    }
-
-    companion object {
-        fun newInstance(tag: String): TabListFragment {
-            val fragment = TabListFragment()
-            fragment.arguments = Bundle().apply { putString("tag", tag) }
-            return fragment
-        }
     }
 }
