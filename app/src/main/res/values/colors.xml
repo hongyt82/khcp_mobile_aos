@@ -47,4 +47,7 @@
     <color name="pdf_viewer_icon_tint">#333333</color>
     <color name="pdf_viewer_icon_tint_dark">#DDDDDD</color>
     <color name="pdf_viewer_background_dark">#121212</color>
+
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#EADDFF</color>
 </resources>

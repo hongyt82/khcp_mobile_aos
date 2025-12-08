@@ -10,6 +10,9 @@ import android.os.Build
 import android.view.View
 import android.widget.Button
 import android.widget.NumberPicker
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.R
@@ -538,3 +541,27 @@ const val paramDefault =
 
 const val paramDefaultWithNoComment =
     _param1 + _param2 + _param3 + _param4 + _param5 + _param6 + _param7 + _param8 + _param9 + _param10 + _param11 + _param12 + _param13 + _param14_2 + _param15 + _param16 + _param17 + _param18 + _param19 + _param20
+
+fun AppCompatActivity.toast(message: String) {
+    Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+}
+
+fun AppCompatActivity.showMessage(title: String, message: String) {
+    AlertDialog.Builder(this)
+        .setTitle(title)
+        .setMessage(message)
+        .setPositiveButton("확인", null)
+        .show()
+}
+
+fun Fragment.toast(message: String) {
+    Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+}
+
+fun Fragment.showMessage(title: String, message: String) {
+    AlertDialog.Builder(requireContext())
+        .setTitle(title)
+        .setMessage(message)
+        .setPositiveButton("확인", null)
+        .show()
+}

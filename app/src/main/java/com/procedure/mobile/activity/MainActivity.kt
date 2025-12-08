@@ -1,6 +1,5 @@
 package com.procedure.mobile.activity
 
-import android.content.res.Configuration
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
@@ -8,7 +7,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
-import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.TabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager
 
@@ -27,8 +25,7 @@ class MainActivity : AppCompatActivity(){
 
         SendQueueManager.getInstance(this)
 
-        //loadDocument()
-        loadTabDocument()
+        loadTabList()
 
         networkMonitor = NetworkMonitor(this) { isConnected ->
             updateNetworkStatusIcon(isConnected)
@@ -42,25 +39,8 @@ class MainActivity : AppCompatActivity(){
         networkMonitor.unregister()
     }
 
-    fun loadDocument(){
-        val pdfViewerFragment = supportFragmentManager.findFragmentById(R.id.containerFragment) as PdfViewerFragment
-
-        pdfViewerFragment.viewLifecycleOwnerLiveData.observe(this) { viewLifecycleOwner ->
-            if (viewLifecycleOwner != null) {
-                pdfViewerFragment.loadPdfFile(model.pdfPath,
-                    model.pdfPassword,
-                    model.controlsJsonPath,
-                    model.constraintsJsonPath)
-            }
-        }
-    }
-
-    fun loadTabDocument(){
-        val tabFragment = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
-        tabFragment.viewModel.pdfPath = model.pdfPath
-        tabFragment.viewModel.pdfPassword = model.pdfPassword
-        tabFragment.viewModel.controlsJsonPath = model.controlsJsonPath
-        tabFragment.viewModel.constraintsJsonPath = model.constraintsJsonPath
+    fun loadTabList(){
+        val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
     }
 
     private fun updateNetworkStatusIcon(isConnected: Boolean) {

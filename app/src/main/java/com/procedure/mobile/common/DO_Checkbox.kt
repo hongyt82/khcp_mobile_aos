@@ -7,10 +7,10 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
-import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.MutableLiveData
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.procedure.mobile.R
 
 
@@ -18,7 +18,7 @@ class DO_Checkbox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = androidx.appcompat.R.attr.checkboxStyle
-) : AppCompatCheckBox(context, attrs, defStyleAttr) {
+) : MaterialCheckBox(context, attrs, defStyleAttr) {
 
     private var checkedDrawable: Drawable? = null
     private var uncheckedDrawable: Drawable? = null

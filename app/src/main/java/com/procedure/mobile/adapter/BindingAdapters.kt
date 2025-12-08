@@ -4,8 +4,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.AppCompatImageView
+import androidx.core.content.ContextCompat
 import androidx.databinding.BindingAdapter
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
@@ -77,5 +79,13 @@ object BindingAdapters {
         button.setOnClickListener {
             liveData?.value = color
         }
+    }
+
+    @JvmStatic
+    @BindingAdapter("textColor")
+    fun bindTextColor(view: TextView, colorResId: Int?) {
+        colorResId ?: return
+        val color = ContextCompat.getColor(view.context, colorResId)
+        view.setTextColor(color)
     }
 }

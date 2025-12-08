@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -22,7 +23,12 @@ import com.procedure.mobile.isPhone
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.onRequestPermissionsResultCustom
 import com.procedure.mobile.R
+import com.procedure.mobile.data.AccountStorage
 import com.procedure.mobile.databinding.ActivityLoginBinding
+import com.procedure.mobile.network.LoginRepository
+import com.procedure.mobile.network.createLogInRetrofitService
+import com.procedure.mobile.showMessage
+import com.procedure.mobile.toast
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -33,19 +39,23 @@ import java.io.FileOutputStream
 
 class LogInActivity : AppCompatActivity() {
     private lateinit var binding : ActivityLoginBinding
-    private lateinit var model: LoginViewModel
+    private val viewModel: LoginViewModel by viewModels {
+        LoginViewModelFactory(
+            LoginRepository(
+                createLogInRetrofitService(),
+                AccountStorage(applicationContext)
+            )
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        model = ViewModelProvider(this).get(LoginViewModel::class.java)
-        model.resources = resources
-        model.context = this
-        model.applicationContext = applicationContext
-
         binding = DataBindingUtil.setContentView(this, R.layout.activity_login)
-        binding.viewModel = model
+        binding.viewModel = viewModel
         binding.lifecycleOwner = this
+
+        viewModel.init()
 
         supportActionBar?.hide()
         supportActionBar.let {
@@ -53,7 +63,7 @@ class LogInActivity : AppCompatActivity() {
         }
 
         val version = packageManager.getPackageInfo(packageName, 0).versionName
-        model.versionText.postValue("ver. $version")
+        viewModel.versionText.postValue("ver. $version")
 
         val screenSizeType =
             this.resources.configuration.screenLayout and Configuration.SCREENLAYOUT_SIZE_MASK
@@ -62,39 +72,38 @@ class LogInActivity : AppCompatActivity() {
             isPhone = true
         }
 
-        // phone, tablet 모드 설정
-//        isPhone = true;
-
-        model.showCustomAccountSelectionDialogListener.observe(this) { accounts ->
-            showCustomAccountSelectionDialog(this, accounts) { selectedAccount ->
-                model.sabunText.value = selectedAccount
-            }
-        }
-
-        model.testToggleListener.observe(this) {
-            model.testCount++
-            if (model.testCount == 3) {
-                model.testCount = 0
-                if (binding.disconnectLoginButton.visibility == View.VISIBLE) {
-                    binding.disconnectLoginButton.visibility = View.GONE
-                    binding.sabun2.visibility = View.GONE
-                    binding.sabun3.visibility = View.GONE
-                    binding.sabun4.visibility = View.GONE
-                    binding.sabun5.visibility = View.GONE
-                    binding.sabun6.visibility = View.GONE
-                } else {
-                    binding.disconnectLoginButton.visibility = View.VISIBLE
-                    binding.sabun2.visibility = View.VISIBLE
-                    binding.sabun3.visibility = View.VISIBLE
-                    binding.sabun4.visibility = View.VISIBLE
-                    binding.sabun5.visibility = View.VISIBLE
-                    binding.sabun6.visibility = View.VISIBLE
-                }
-            }
-        }
+        setupObservers()
 
         grantExternalStoragePermission(this)
         checkExternalFiles()
+    }
+
+    private fun setupObservers(){
+        viewModel.showToastEvent.observe(this) {
+            toast(it)
+        }
+
+        viewModel.loginSuccessEvent.observe(this) {
+            startMainActivity()
+        }
+
+        viewModel.loginFailEvent.observe(this) {
+            showMessage("로그인 실패", it)
+        }
+
+        viewModel.showAccountSelectEvent.observe(this) { accounts ->
+            accounts?.let {
+                showCustomAccountSelectionDialog(this, it){ account ->
+                    viewModel.sabunText.value = account
+                }
+            }
+        }
+    }
+
+    private fun startMainActivity() {
+        val intent = android.content.Intent(this, MainActivity::class.java)
+        startActivity(intent)
+        finish()
     }
 
     fun showCustomAccountSelectionDialog(
@@ -158,18 +167,21 @@ class LogInActivity : AppCompatActivity() {
             }
         }
 
-        try {
-            val files = primaryExternalStorage.listFiles()
-            if (files != null) {
-                for (file in files) {
-                    if (file.name.endsWith(".ozd") || file.name.endsWith(".pdf")) {
-                        file.delete()
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Toast.makeText(applicationContext, "오래된 파일 삭제 실패", Toast.LENGTH_SHORT).show()
-        }
+        /*
+        *  오래된 파일 삭제
+        */
+//        try {
+//            val files = primaryExternalStorage.listFiles()
+//            if (files != null) {
+//                for (file in files) {
+//                    if (file.name.endsWith(".ozd") || file.name.endsWith(".pdf")) {
+//                        file.delete()
+//                    }
+//                }
+//            }
+//        } catch (e: Exception) {
+//            Toast.makeText(applicationContext, "오래된 파일 삭제 실패", Toast.LENGTH_SHORT).show()
+//        }
     }
 
     override fun onRequestPermissionsResult(
@@ -180,4 +192,6 @@ class LogInActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         onRequestPermissionsResultCustom(requestCode, permissions, grantResults)
     }
+
+
 }

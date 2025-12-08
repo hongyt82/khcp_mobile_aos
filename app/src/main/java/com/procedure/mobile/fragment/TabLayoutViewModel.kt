@@ -6,24 +6,20 @@ import androidx.lifecycle.ViewModel
 import com.procedure.mobile.data.TabItem
 
 class TabLayoutViewModel : ViewModel() {
-    var pdfPath:String? = null
-    var pdfPassword:String? = null
-    var controlsJsonPath: String? = null
-    var constraintsJsonPath: String? = null
     var lifecycleOwner: LifecycleOwner? = null
 
     val tabs = MutableLiveData<MutableList<TabItem>>(mutableListOf())
     val selectedTabIndex = MutableLiveData(0)
 
     // Fragment 캐시
-    private val fragmentCache = mutableMapOf<String, PdfViewerFragment>()
+    private val fragmentCache = mutableMapOf<String, TabLayoutContainerFragment>()
 
     private var tabId = 0L
 
     fun addTab(): Int {
         val newTab = TabItem(
-            title = "PDF ${tabs.value!!.size + 1}",
-            fragment = createPdfFragment()
+            title = "Tab ${tabs.value!!.size + 1}",
+            fragment = createSubFragment()
         )
 
         tabs.value!!.add(newTab)
@@ -36,7 +32,7 @@ class TabLayoutViewModel : ViewModel() {
         return tabs.value!!.size - 1
     }
 
-    fun getFragment(tabId: String): PdfViewerFragment? {
+    fun getFragment(tabId: String): TabLayoutContainerFragment? {
         return fragmentCache[tabId]
     }
 
@@ -51,18 +47,8 @@ class TabLayoutViewModel : ViewModel() {
         selectedTabIndex.postValue(newIndex)
     }
 
-    private fun createPdfFragment(): PdfViewerFragment{
-        val pdfFragment = PdfViewerFragment()
-
-        pdfFragment.viewLifecycleOwnerLiveData.observe(lifecycleOwner!!) { viewLifecycleOwner ->
-            if (viewLifecycleOwner != null) {
-                pdfFragment.loadPdfFile(
-                    pdfPath!!,
-                    pdfPassword,
-                    controlsJsonPath,
-                    constraintsJsonPath)
-            }
-        }
-        return pdfFragment
+    private fun createSubFragment(): TabLayoutContainerFragment{
+        val fragment = TabLayoutContainerFragment()
+        return fragment
     }
 }

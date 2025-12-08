@@ -201,7 +201,8 @@
                         style="@style/master_button"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="추가" />
+                        android:text="추가"
+                        android:onClick="@->(){viewModel.onClickedAddImprovement()}"/>
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -229,7 +230,8 @@
                     android:id="@+id/btnSignManager"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="서명 관리" />
+                    android:text="서명 관리"
+                    android:onClick="@->(){viewModel.onClickedSignManager()}"/>
             </LinearLayout>
         </ScrollView>
     </FrameLayout>

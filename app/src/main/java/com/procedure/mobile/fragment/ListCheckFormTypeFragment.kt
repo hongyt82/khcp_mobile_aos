@@ -249,8 +249,8 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
 //                formType = filteredItems[position].FRM_UNQ_KY_VAL.toString()
 //            )
 
-            val parentFragment = parentFragment as? TabListFragment
-            parentFragment?.setFragment(fragment)
+           // val parentFragment = parentFragment as? TabListFragment
+          //  parentFragment?.setFragment(fragment)
 
             return@setOnItemClickListener
         }
