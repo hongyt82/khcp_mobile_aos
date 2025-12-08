@@ -1,7 +1,8 @@
-package com.procedure.mobile.network
+package com.procedure.mobile.network.repository
 
 import com.procedure.mobile.data.BoardListItem
 import com.procedure.mobile.data.parseBoardList
+import com.procedure.mobile.network.createRetrofitService
 
 class DashboardRepository {
     private val service = createRetrofitService()

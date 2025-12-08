@@ -13,7 +13,7 @@
         android:layout_height="match_parent">
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/containerFragment"
-            android:name="com.procedure.mobile.fragment.TabLayoutFragment"
+            android:name="com.procedure.mobile.fragment.tab_layout.TabLayoutFragment"
             android:layout_width="0dp"
             android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"

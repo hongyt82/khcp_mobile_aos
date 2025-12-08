@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
-import com.procedure.mobile.fragment.TabLayoutFragment
+import com.procedure.mobile.fragment.tab_layout.TabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager
 
 class MainActivity : AppCompatActivity(){

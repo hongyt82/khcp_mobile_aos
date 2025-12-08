@@ -1,4 +1,4 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.tab_layout
 
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData

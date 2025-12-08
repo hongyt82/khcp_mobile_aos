@@ -1,11 +1,10 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.tab_list_form
 
-import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.procedure.mobile.data.BoardListItem
-import com.procedure.mobile.network.DashboardRepository
+import com.procedure.mobile.network.repository.DashboardRepository
 import kotlinx.coroutines.launch
 
 class DashboardViewModel(

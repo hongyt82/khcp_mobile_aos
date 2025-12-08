@@ -1,6 +1,7 @@
-package com.procedure.mobile.network
+package com.procedure.mobile.network.repository
 
 import com.procedure.mobile.data.AccountStorage
+import com.procedure.mobile.network.ApiService
 
 class LoginRepository(
     private val api: ApiService,

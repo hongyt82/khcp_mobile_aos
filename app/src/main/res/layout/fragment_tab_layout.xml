@@ -5,7 +5,7 @@
     <data>
         <variable
             name="viewModel"
-            type="com.procedure.mobile.fragment.TabLayoutViewModel"
+            type="com.procedure.mobile.fragment.tab_layout.TabLayoutViewModel"
             />
     </data>
     <FrameLayout

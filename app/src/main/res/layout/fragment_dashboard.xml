@@ -5,7 +5,7 @@
     <data>
         <variable
             name="viewModel"
-            type="com.procedure.mobile.fragment.DashboardViewModel"/>
+            type="com.procedure.mobile.fragment.tab_list_form.DashboardViewModel"/>
     </data>
     <FrameLayout
         android:layout_width="match_parent"
@@ -201,8 +201,9 @@
                         style="@style/master_button"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:onClick="@{()->viewModel.onClickedAddImprovement()}"
                         android:text="추가"
-                        android:onClick="@->(){viewModel.onClickedAddImprovement()}"/>
+                        android:visibility="visible" />
                 </LinearLayout>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -231,7 +232,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="서명 관리"
-                    android:onClick="@->(){viewModel.onClickedSignManager()}"/>
+                    android:onClick="@{()->viewModel.onClickedSignManager()}"/>
             </LinearLayout>
         </ScrollView>
     </FrameLayout>

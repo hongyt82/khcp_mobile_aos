@@ -1,4 +1,4 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.single_pdf_view
 
 import android.graphics.Color
 import android.os.Bundle
@@ -12,8 +12,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.data.SingleTabItem
-import com.procedure.mobile.data.TabItem
 import com.procedure.mobile.databinding.FragmentSingleTabLayoutBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class SingleTabLayoutFragment : Fragment() {
 

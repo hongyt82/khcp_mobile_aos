@@ -1,4 +1,4 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.tab_layout
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.databinding.FragmentTabLayoutContainerBinding
+import com.procedure.mobile.fragment.tab_list_form.TabListFragment
 
 class TabLayoutContainerFragment : Fragment() {
     private lateinit var binding: FragmentTabLayoutContainerBinding

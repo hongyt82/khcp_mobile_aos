@@ -1,4 +1,4 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.tab_list_form
 
 import android.app.AlertDialog
 import android.os.Bundle
@@ -9,7 +9,6 @@ import android.widget.EditText
 import android.widget.GridView
 import android.widget.ListAdapter
 import android.widget.TextView
-import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -45,7 +44,7 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         parentTag = arguments?.getString("tag")
         isLeft = arguments?.getBoolean("isLeft") ?: true
 
@@ -55,9 +54,6 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = viewModel
 
-        viewModel.loadNotices()
-        viewModel.loadImprovements()
-
         return binding.root
     }
 
@@ -65,6 +61,13 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
         super.onViewCreated(view, savedInstanceState)
 
         observeViewModel()
+
+        viewModel.loadNotices()
+        viewModel.loadImprovements()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
     }
 
     private fun observeViewModel() {
@@ -100,7 +103,7 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
         }
 
         viewModel.eventSignManager.observe(viewLifecycleOwner) {
-            val fragment = SignViewerFragment.newInstance(isLeft!!, parentTag ?: "")
+//            val fragment = SignViewerFragment.newInstance(isLeft!!, parentTag ?: "")
 
 //            (activity as? MasterActivity)?.replaceFragment(
 //                isLeft!!,

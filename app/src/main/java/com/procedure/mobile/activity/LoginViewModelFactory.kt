@@ -2,7 +2,7 @@ package com.procedure.mobile.activity
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.procedure.mobile.network.LoginRepository
+import com.procedure.mobile.network.repository.LoginRepository
 
 class LoginViewModelFactory(
     private val repo: LoginRepository

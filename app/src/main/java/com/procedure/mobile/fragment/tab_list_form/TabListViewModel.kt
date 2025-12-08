@@ -1,6 +1,5 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.tab_list_form
 
-import android.content.Context
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel

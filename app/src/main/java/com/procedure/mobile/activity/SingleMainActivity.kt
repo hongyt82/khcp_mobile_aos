@@ -8,8 +8,7 @@ import com.procedure.mobile.R
 import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ActivitySingleMainBinding
 import com.procedure.mobile.fragment.PdfViewerFragment
-import com.procedure.mobile.fragment.SingleTabLayoutFragment
-import com.procedure.mobile.fragment.TabLayoutFragment
+import com.procedure.mobile.fragment.single_pdf_view.SingleTabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager
 
 class SingleMainActivity : AppCompatActivity(){

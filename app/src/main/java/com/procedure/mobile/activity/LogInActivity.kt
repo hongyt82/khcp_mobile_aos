@@ -5,15 +5,12 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.View
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
-import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -25,7 +22,7 @@ import com.procedure.mobile.onRequestPermissionsResultCustom
 import com.procedure.mobile.R
 import com.procedure.mobile.data.AccountStorage
 import com.procedure.mobile.databinding.ActivityLoginBinding
-import com.procedure.mobile.network.LoginRepository
+import com.procedure.mobile.network.repository.LoginRepository
 import com.procedure.mobile.network.createLogInRetrofitService
 import com.procedure.mobile.showMessage
 import com.procedure.mobile.toast

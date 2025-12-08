@@ -1,11 +1,10 @@
 package com.procedure.mobile.activity
 
-import android.widget.Toast
 import androidx.lifecycle.*
 import com.procedure.mobile.R
 import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.data.parseJsonUser
-import com.procedure.mobile.network.LoginRepository
+import com.procedure.mobile.network.repository.LoginRepository
 import com.procedure.mobile.onlyCheckMode
 import kotlinx.coroutines.launch
 import com.procedure.mobile.network.baseUrl
@@ -25,11 +24,12 @@ class LoginViewModel(
     val loginFailEvent = MutableLiveData<String>()
     val toggleTestEvent = MutableLiveData<Unit>()
 
-    private var modeCount = 0
+    private var modeCount = 2
     var testCount = 0
 
     fun init() {
         versionTextColor.value = R.color.daon_dark_gray
+        onVersionClick()
     }
 
     fun onVersionClick() {

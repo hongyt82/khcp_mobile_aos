@@ -1,7 +1,7 @@
 package com.procedure.mobile.data
 
 import com.procedure.mobile.fragment.PdfViewerFragment
-import com.procedure.mobile.fragment.TabLayoutContainerFragment
+import com.procedure.mobile.fragment.tab_layout.TabLayoutContainerFragment
 import java.util.UUID
 
 data class TabItem(

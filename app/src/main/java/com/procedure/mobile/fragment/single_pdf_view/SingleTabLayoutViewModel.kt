@@ -1,10 +1,10 @@
-package com.procedure.mobile.fragment
+package com.procedure.mobile.fragment.single_pdf_view
 
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.procedure.mobile.data.SingleTabItem
-import com.procedure.mobile.data.TabItem
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class SingleTabLayoutViewModel : ViewModel() {
     var pdfPath:String? = null
@@ -52,7 +52,7 @@ class SingleTabLayoutViewModel : ViewModel() {
         selectedTabIndex.postValue(newIndex)
     }
 
-    private fun createPdfFragment(): PdfViewerFragment{
+    private fun createPdfFragment(): PdfViewerFragment {
         val pdfFragment = PdfViewerFragment()
 
         pdfFragment.viewLifecycleOwnerLiveData.observe(lifecycleOwner!!) { viewLifecycleOwner ->

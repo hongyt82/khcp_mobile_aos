@@ -14,21 +14,18 @@ import com.procedure.mobile.R
 import com.procedure.mobile.data.CheckFormTypeItem
 import org.apache.commons.text.StringEscapeUtils
 
-class CheckFormTypeListAdapter(
+class CheckFormTypeListItemAdapter(
     context: Context,
     private val items: List<CheckFormTypeItem>,
-    private val sharedPreferences: SharedPreferences
-) :
-    ArrayAdapter<CheckFormTypeItem>(context, 0, items) {
+    private val sharedPreferences: android.content.SharedPreferences
+) : ArrayAdapter<CheckFormTypeItem>(context, 0, items) {
 
     private fun decodeHtml(encodedString: String): String {
         return StringEscapeUtils.unescapeHtml4(encodedString)
     }
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-        val view = convertView ?: LayoutInflater.from(context)
-            .inflate(R.layout.list_item_checkformtype, parent, false)
-
+        val view = convertView ?: LayoutInflater.from(context).inflate(R.layout.list_item_checkformtype, parent, false)
         val item = items[position]
 
         val titleTextView = view.findViewById<TextView>(R.id.title)
@@ -41,10 +38,7 @@ class CheckFormTypeListAdapter(
 
         val defaultColor = ContextCompat.getColor(context, R.color.item_background)
         val storedColor = sharedPreferences.getInt(item.PRCDOC_NO, defaultColor)
-        view.setBackgroundColor(storedColor)
-
-        val drawable =
-            ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
+        val drawable = ContextCompat.getDrawable(context, R.drawable.border_item) as GradientDrawable
         drawable.setColor(storedColor)
         view.background = drawable
 
@@ -61,8 +55,7 @@ class CheckFormTypeListAdapter(
     }
 
     private fun isColorDark(color: Int): Boolean {
-        val darkness =
-            1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255
+        val darkness = 1 - (0.299 * Color.red(color) + 0.587 * Color.green(color) + 0.114 * Color.blue(color)) / 255
         return darkness >= 0.5
     }
 }
