@@ -3,7 +3,6 @@ package com.procedure.mobile.fragment.tab_list_form
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.procedure.mobile.list.ListFormNoteFragment
 import com.procedure.mobile.list.PeriodListCompleteFragment
 
 class TabListViewModel : ViewModel() {

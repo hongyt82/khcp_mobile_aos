@@ -7,9 +7,11 @@
             name="vm"
             type="com.procedure.mobile.fragment.tab_list_form.ListCheckFormTypeViewModel" />
     </data>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:background="@color/colorBackground"
         android:orientation="vertical"
         android:paddingVertical="12dp">
 

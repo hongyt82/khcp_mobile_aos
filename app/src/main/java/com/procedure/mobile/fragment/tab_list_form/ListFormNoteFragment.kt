@@ -1,4 +1,4 @@
-package com.procedure.mobile.list
+package com.procedure.mobile.fragment.tab_list_form
 
 import android.app.Activity
 import android.content.Intent
@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.GridView
-import android.widget.TextView
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,10 +15,8 @@ import androidx.fragment.app.viewModels
 import com.procedure.mobile.data.FormNoteItem
 import com.procedure.mobile.adapter.FormNoteListItemAdapter
 import com.procedure.mobile.interface_class.OnReloadInterface
-import com.procedure.mobile.R
 import com.procedure.mobile.activity.ListFormNoteNewActivity
-import com.procedure.mobile.fragment.tab_list_form.ListFormNoteViewModel
-import com.procedure.mobile.fragment.tab_list_form.ListFormNoteViewModelFactory
+import com.procedure.mobile.databinding.FragmentListFormNoteBinding
 import com.procedure.mobile.fragment.NoteViewerFragment
 import com.procedure.mobile.interface_class.MasterButtonListener
 import com.procedure.mobile.interface_class.SizableGridView
@@ -30,6 +27,7 @@ import com.procedure.mobile.showMessageDialog
 class ListFormNoteFragment : Fragment(),
     OnReloadInterface, SizableGridView, MasterButtonListener {
 
+    private lateinit var binding: FragmentListFormNoteBinding
     private val viewModel: ListFormNoteViewModel by viewModels {
         ListFormNoteViewModelFactory(FormNoteRepository())
     }
@@ -53,8 +51,7 @@ class ListFormNoteFragment : Fragment(),
     }
 
     override fun setGridViewColumns(columns: Int) {
-        val gridView: GridView = requireView().findViewById(R.id.gridView)
-        gridView.numColumns = columns
+        binding.gridView.numColumns = columns
     }
 
     override fun reload() {
@@ -87,11 +84,14 @@ class ListFormNoteFragment : Fragment(),
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View? {
+        binding = FragmentListFormNoteBinding.inflate(inflater, container, false)
+        binding.vm = viewModel
+        binding.lifecycleOwner = viewLifecycleOwner
 
         parentTag = arguments?.getString("tag") ?: ""
         isLeft = arguments?.getBoolean("isLeft") ?: true
 
-        return inflater.inflate(R.layout.fragment_list_form, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -103,23 +103,20 @@ class ListFormNoteFragment : Fragment(),
     }
 
     private fun setupObservers() {
-        val gridView: GridView = requireView().findViewById(R.id.gridView)
-        val noList: TextView = requireView().findViewById(R.id.no_data)
-
         viewModel.items.observe(viewLifecycleOwner) { list ->
             items = list
 
             if (items.isEmpty()) {
-                noList.visibility = View.VISIBLE
-                gridView.visibility = View.GONE
+                binding.noData.visibility = View.VISIBLE
+                binding.gridView.visibility = View.GONE
             } else {
-                noList.visibility = View.GONE
-                gridView.visibility = View.VISIBLE
+                binding.noData.visibility = View.GONE
+                binding.gridView.visibility = View.VISIBLE
 
                 val adapter = FormNoteListItemAdapter(requireContext(), items)
-                gridView.adapter = adapter
+                binding.gridView.adapter = adapter
 
-                setupGridItemClick(gridView)
+                setupGridItemClick(binding.gridView)
             }
         }
 
