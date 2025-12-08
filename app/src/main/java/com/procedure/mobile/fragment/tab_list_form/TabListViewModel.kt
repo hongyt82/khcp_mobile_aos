@@ -3,12 +3,14 @@ package com.procedure.mobile.fragment.tab_list_form
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.list.PeriodListCompleteFragment
 
 class TabListViewModel : ViewModel() {
 
     val tabNames = MutableLiveData<List<String>>()
     val selectedTab = MutableLiveData<Int>()
+    val columnsWithSubFragment = MutableLiveData(1)
 
     // 화면 전환 이벤트
     val changeFragmentEvent = MutableLiveData<Fragment>()
@@ -51,6 +53,9 @@ class TabListViewModel : ViewModel() {
 
         // 없으면 새로 생성 후 캐시에 담기
         val newFragment = createFragment(position, tag)
+        if (newFragment is SizableGridView) {
+            (newFragment as SizableGridView).setGridViewColumns(columnsWithSubFragment.value ?: 1)
+        }
         fragmentCache[position] = newFragment
         return newFragment
     }
@@ -88,6 +93,20 @@ class TabListViewModel : ViewModel() {
                     is PeriodListCompleteFragment -> fragment.reload()
                     is ListCheckFormTypeFragment -> fragment.reload()
                     is ListFormNoteFragment -> fragment.reload()
+                }
+            }
+        }
+    }
+
+    fun updateGridColumns(columns: Int) {
+        if (fragmentCache.isNotEmpty()) {
+            fragmentCache.values.forEach { fragment ->
+                fragment.viewLifecycleOwnerLiveData.observeForever { owner ->
+                    if (owner != null) {
+                        if (fragment is SizableGridView) {
+                            (fragment as SizableGridView).setGridViewColumns(columns)
+                        }
+                    }
                 }
             }
         }

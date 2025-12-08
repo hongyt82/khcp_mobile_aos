@@ -18,6 +18,7 @@ import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.interface_class.OnReloadInterface
 
 class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener, SizableGridView {
+    override var pendingColumns: Int? = null
 
     private val viewModel: PeriodListViewModel by viewModels()
     private lateinit var binding: FragmentListPeriodBinding
@@ -36,6 +37,15 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
     }
 
     override fun setGridViewColumns(columns: Int) {
+        // binding 초기화 전이라면 적용하지 말고 저장만
+        if (!this::binding.isInitialized) {
+            pendingColumns = columns
+            return
+        }
+        applyGridColumns(columns)
+    }
+
+    private fun applyGridColumns(columns: Int) {
         binding.gridView.numColumns = columns
     }
 
@@ -52,6 +62,10 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        pendingColumns?.let {
+            applyGridColumns(it)
+        }
 
         // observe items
         viewModel.items.observe(viewLifecycleOwner, Observer { list ->

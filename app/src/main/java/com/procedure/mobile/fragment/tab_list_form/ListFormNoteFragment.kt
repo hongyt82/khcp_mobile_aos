@@ -26,6 +26,7 @@ import com.procedure.mobile.showMessageDialog
 
 class ListFormNoteFragment : Fragment(),
     OnReloadInterface, SizableGridView, MasterButtonListener {
+    override var pendingColumns: Int? = null
 
     private lateinit var binding: FragmentListFormNoteBinding
     private val viewModel: ListFormNoteViewModel by viewModels {
@@ -51,6 +52,15 @@ class ListFormNoteFragment : Fragment(),
     }
 
     override fun setGridViewColumns(columns: Int) {
+        // binding 초기화 전이라면 적용하지 말고 저장만
+        if (!this::binding.isInitialized) {
+            pendingColumns = columns
+            return
+        }
+        applyGridColumns(columns)
+    }
+
+    private fun applyGridColumns(columns: Int) {
         binding.gridView.numColumns = columns
     }
 
@@ -96,6 +106,10 @@ class ListFormNoteFragment : Fragment(),
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        pendingColumns?.let {
+            applyGridColumns(it)
+        }
 
         setupObservers()
 

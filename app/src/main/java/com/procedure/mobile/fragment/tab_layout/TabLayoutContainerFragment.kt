@@ -96,4 +96,10 @@ class TabLayoutContainerFragment : Fragment() {
             false
         }
     }
+
+    fun updateGridColumns(screenWidth: Int){
+        if (::viewModel.isInitialized) {
+            viewModel.tabListFragment.updateGridColumns(screenWidth)
+        }
+    }
 }

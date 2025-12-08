@@ -1,7 +1,12 @@
 package com.procedure.mobile.activity
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
+import android.util.TypedValue
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
@@ -32,6 +37,27 @@ class MainActivity : AppCompatActivity(){
         }
 
         networkMonitor.register()
+
+        binding.root.doOnLayout { view ->
+            updateGridColumns(view.width)
+        }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        binding.root.doOnLayout {
+            val width = dpToPx(newConfig.screenWidthDp)
+            Log.d("Main", "onConfigurationChanged: ${newConfig.orientation} screenWidthDp=${newConfig.screenWidthDp} width=${width}")
+            updateGridColumns( width)
+        }
+    }
+
+    private fun Context.dpToPx(dp: Int): Int {
+        return TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            dp.toFloat(),
+            resources.displayMetrics
+        ).toInt()
     }
 
     override fun onDestroy() {
@@ -51,5 +77,10 @@ class MainActivity : AppCompatActivity(){
             // 네트워크 끊김 아이콘
             //imgStatus.setImageResource(R.drawable.ic_network_error)
         }
+    }
+
+    fun updateGridColumns(screenWidth: Int) {
+        val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
+        tabList.updateGridColumns(screenWidth)
     }
 }

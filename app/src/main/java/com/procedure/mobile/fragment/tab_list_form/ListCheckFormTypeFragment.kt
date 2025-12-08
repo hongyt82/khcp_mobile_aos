@@ -24,6 +24,8 @@ import com.procedure.mobile.showMessageDialog
 
 
 class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView {
+    override var pendingColumns: Int? = null
+
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var selectedType: SharedPreferences
 
@@ -50,6 +52,15 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     }
 
     override fun setGridViewColumns(columns: Int) {
+        // binding 초기화 전이라면 적용하지 말고 저장만
+        if (!this::binding.isInitialized) {
+            pendingColumns = columns
+            return
+        }
+        applyGridColumns(columns)
+    }
+
+    private fun applyGridColumns(columns: Int) {
         binding.gridView.numColumns = columns
     }
 
@@ -73,8 +84,11 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 초기 숨김
-        view.findViewById<View>(R.id.step2).visibility = View.GONE
+        binding.step2.visibility = View.GONE
+
+        pendingColumns?.let {
+            applyGridColumns(it)
+        }
 
         binding.toggleButton.setOnClickListener {
             TransitionManager.beginDelayedTransition(binding.formTypeChipGroup.parent as ViewGroup)

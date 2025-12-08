@@ -1,9 +1,11 @@
 package com.procedure.mobile.fragment.tab_list_form
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -66,11 +68,26 @@ class TabListFragment : Fragment() {
         viewModel.changeFragmentEvent.observe(viewLifecycleOwner) { fragment ->
             replaceChildFragment(fragment)
         }
+
+        viewModel.columnsWithSubFragment.observe(viewLifecycleOwner) { columns ->
+            viewModel.updateGridColumns(columns)
+        }
     }
 
     private fun replaceChildFragment(fragment: Fragment) {
         childFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commitAllowingStateLoss()
+    }
+
+    fun updateGridColumns(screenWidth: Int) {
+        val columns = when {
+            com.procedure.mobile.isPhone -> 1
+            screenWidth > 1800 -> 3
+            screenWidth > 1200 -> 2
+            else -> 1
+        }
+
+        viewModel.columnsWithSubFragment.value = columns
     }
 }

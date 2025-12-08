@@ -29,6 +29,8 @@ import com.procedure.mobile.showMessageDialog
 import kotlinx.coroutines.launch
 
 class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, MasterButtonListener {
+    override var pendingColumns: Int? = null
+
     var activeCheckForm: CheckFormTypeItem? = null
     private var items = listOf<DocItem>()
     var parentTag: String? = null

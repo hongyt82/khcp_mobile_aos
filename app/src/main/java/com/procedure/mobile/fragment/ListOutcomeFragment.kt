@@ -25,6 +25,8 @@ import com.procedure.mobile.showMessageDialog
 import kotlinx.coroutines.launch
 
 class ListOutcomeFragment : Fragment(), OnReloadInterface, SizableGridView {
+    override var pendingColumns: Int? = null
+
     private var items = listOf<OutcomeItem>()
 
     var parentTag: String? = null

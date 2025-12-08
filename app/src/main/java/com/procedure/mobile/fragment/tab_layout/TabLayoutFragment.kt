@@ -120,4 +120,8 @@ class TabLayoutFragment : Fragment() {
 
         transaction.commitAllowingStateLoss()
     }
+
+    fun updateGridColumns(screenWidth: Int) {
+        viewModel.updateGridColumns(screenWidth)
+    }
 }

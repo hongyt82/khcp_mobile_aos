@@ -51,4 +51,10 @@ class TabLayoutViewModel : ViewModel() {
         val fragment = TabLayoutContainerFragment()
         return fragment
     }
+
+    fun updateGridColumns(screenWidth: Int) {
+        for (fragment in fragmentCache) {
+            fragment.value.updateGridColumns(screenWidth)
+        }
+    }
 }

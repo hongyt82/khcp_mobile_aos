@@ -23,6 +23,8 @@ import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.showMessageDialog
 
 class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
+    override var pendingColumns: Int? = null
+
     private lateinit var binding : FragmentDashboardBinding
     private lateinit var viewModel: DashboardViewModel
 
