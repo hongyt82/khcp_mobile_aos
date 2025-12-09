@@ -34,6 +34,9 @@ class PdfRendererCore private constructor(
     private val pageDimensionCache = mutableMapOf<Int, Size>()
     private var prefetchJob: Job? = null
 
+    private val failedPages = ConcurrentHashMap<Int, Int>()  // pageNo -> retry count
+    private val maxRetry = 3
+
     companion object {
         var enableDebugMetrics: Boolean = true
         const val prefetchDistance: Int = 2
@@ -84,31 +87,77 @@ class PdfRendererCore private constructor(
         bitmap: Bitmap,
         onBitmapReady: ((success: Boolean, pageNo: Int, bitmap: Bitmap?) -> Unit)? = null
     ) {
-        if (pageNo < 0 || pageNo >= getPageCount()) {
+        if (pageNo !in 0 until getPageCount()) {
             onBitmapReady?.invoke(false, pageNo, null)
             return
         }
 
-        if (renderJobs[pageNo]?.isActive == true) return
+        // 이미 실행 중인 렌더 cancel 후 다시 실행
         renderJobs[pageNo]?.cancel()
         renderJobs[pageNo] = scope.launch {
+
             var success = false
             var renderedBitmap: Bitmap? = null
 
             renderLock.withLock {
                 if (!isRendererOpen) return@withLock
-                val pdfPage = openPageSafely(pageNo) ?: return@withLock
+
+                val pdfPage = openPageSafely(pageNo)
+                if (pdfPage == null) {
+                    handleRenderFailure(pageNo)
+                    return@launch onBitmapReady?.invoke(false, pageNo, null)!!
+                }
+
                 try {
                     pdfPage.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                     cacheManager.addBitmapToCache(pageNo, bitmap)
+
                     success = true
                     renderedBitmap = bitmap
-                } catch (_: Exception) {}
+                    failedPages.remove(pageNo)   // 성공 → 실패 목록에서 제외
+
+                } catch (e: Exception) {
+                    handleRenderFailure(pageNo)
+                }
             }
 
             withContext(Dispatchers.Main) {
                 onBitmapReady?.invoke(success, pageNo, renderedBitmap)
             }
+        }
+    }
+
+    private fun handleRenderFailure(pageNo: Int) {
+        val retryCount = (failedPages[pageNo] ?: 0) + 1
+
+        // 실패 횟수 증가
+        failedPages[pageNo] = retryCount
+
+        if (retryCount > maxRetry) {
+            Log.w("PdfRendererCore", "Page $pageNo failed after max retry. Scheduling background retry.")
+            scheduleRetryLater(pageNo)
+            return
+        }
+
+        Log.w("PdfRendererCore", "Retry rendering page $pageNo (attempt $retryCount / $maxRetry)")
+
+        // 바로 재시도 (딜레이 optional)
+        scope.launch {
+            delay(100L * retryCount) // 실패할수록 약간의 backoff
+            val size = pageDimensionCache[pageNo] ?: Size(10, 10)
+            renderPageAwait(pageNo, size.width, size.height)
+        }
+    }
+
+    private fun scheduleRetryLater(pageNo: Int) {
+        scope.launch {
+            delay(1000) // 1초 후 다시 시도
+            failedPages[pageNo] = 0
+
+            val size = pageDimensionCache[pageNo] ?: Size(10, 10)
+            renderPageAwait(pageNo, size.width, size.height)
+
+            Log.w("PdfRendererCore", "Background retry: page $pageNo")
         }
     }
 
