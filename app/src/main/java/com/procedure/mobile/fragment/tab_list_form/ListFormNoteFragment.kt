@@ -12,6 +12,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.data.FormNoteItem
 import com.procedure.mobile.adapter.FormNoteListItemAdapter
 import com.procedure.mobile.interface_class.OnReloadInterface
@@ -26,6 +27,7 @@ import com.procedure.mobile.showMessageDialog
 
 class ListFormNoteFragment : Fragment(),
     OnReloadInterface, SizableGridView, MasterButtonListener {
+    override var eventOpenDocument:MutableLiveData<Unit>? = null
     override var pendingColumns: Int? = null
 
     private lateinit var binding: FragmentListFormNoteBinding
@@ -162,6 +164,8 @@ class ListFormNoteFragment : Fragment(),
                 putInt("UNQ_KY_VAL", item.UNQ_KY_VAL)
                 putString("PDF", item.PDF_FNAME1)
             }
+
+            eventOpenDocument?.postValue(Unit)
         }
     }
 

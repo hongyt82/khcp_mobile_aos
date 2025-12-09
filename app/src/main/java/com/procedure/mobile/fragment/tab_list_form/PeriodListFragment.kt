@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.procedure.mobile.adapter.PeriodListItemAdapter
 import com.procedure.mobile.data.DocItem
@@ -18,6 +19,7 @@ import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.interface_class.OnReloadInterface
 
 class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener, SizableGridView {
+    override var eventOpenDocument:MutableLiveData<Unit>? = null
     override var pendingColumns: Int? = null
 
     private val viewModel: PeriodListViewModel by viewModels()
@@ -108,10 +110,12 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
 
         // 예: 프래그먼트 교체 시 사용하던 로직 호출
         // (activity as? MasterActivity)?.replaceFragment(isLeft!!, fragment, parentTag ?: "")
+        eventOpenDocument?.postValue(Unit)
     }
 
     override fun onTestButtonClick(item: DocItem, data: DocItemData) {
         // 기존 로직 그대로
+        eventOpenDocument?.postValue(Unit)
     }
 
     override fun reload() {

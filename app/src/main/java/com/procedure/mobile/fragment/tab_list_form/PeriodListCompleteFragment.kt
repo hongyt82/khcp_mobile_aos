@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.procedure.mobile.interface_class.PeriodListItemListener
 import com.procedure.mobile.interface_class.OnReloadInterface
@@ -21,6 +22,7 @@ import com.procedure.mobile.interface_class.SizableGridView
 
 class PeriodListCompleteFragment :
     Fragment(), OnReloadInterface, PeriodListItemListener, SizableGridView {
+    override var eventOpenDocument:MutableLiveData<Unit>? = null
     override var pendingColumns: Int? = null
 
     private lateinit var binding: FragmentListPeriodCompleteBinding
@@ -147,6 +149,7 @@ class PeriodListCompleteFragment :
             }
         }
         // 필요 시 Fragment 전환 코드 추가
+        eventOpenDocument?.postValue(Unit)
     }
 
     override fun onTestButtonClick(item: DocItem, data: DocItemData) {
@@ -166,5 +169,6 @@ class PeriodListCompleteFragment :
             }
         }
         // Fragment 부착 로직 필요 시 넣기
+        eventOpenDocument?.postValue(Unit)
     }
 }

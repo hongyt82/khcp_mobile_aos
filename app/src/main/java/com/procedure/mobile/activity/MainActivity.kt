@@ -1,10 +1,12 @@
 package com.procedure.mobile.activity
 
+import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
@@ -41,6 +43,10 @@ class MainActivity : AppCompatActivity(){
         binding.root.doOnLayout { view ->
             updateGridColumns(view.width)
         }
+
+//        onBackPressedDispatcher.addCallback(this) {
+//            /showDialogAskFinish()
+//        }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -82,5 +88,17 @@ class MainActivity : AppCompatActivity(){
     fun updateGridColumns(screenWidth: Int) {
         val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
         tabList.updateGridColumns(screenWidth)
+    }
+
+    fun showDialogAskFinish(){
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("알림")
+            .setMessage("프로그램을 종료하겠습니까?")
+            .setPositiveButton("확인") { _, _ ->
+                finish()
+            }
+            .setNegativeButton("취소", null)
+            .create()
+        dialog.show()
     }
 }

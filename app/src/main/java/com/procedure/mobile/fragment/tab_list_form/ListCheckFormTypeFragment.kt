@@ -12,10 +12,12 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
 import com.google.android.material.chip.Chip
 import com.procedure.mobile.R
 import com.procedure.mobile.adapter.CheckFormTypeListItemAdapter
-import com.procedure.mobile.databinding.FragmentListCheckBinding
+import com.procedure.mobile.data.CheckFormTypeItem
+import com.procedure.mobile.databinding.FragmentListCheckFormTypeBinding
 import com.procedure.mobile.dialog.ColorPickerDialogFragment
 import com.procedure.mobile.interface_class.OnReloadInterface
 import com.procedure.mobile.interface_class.SizableGridView
@@ -25,6 +27,7 @@ import com.procedure.mobile.showMessageDialog
 
 class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView {
     override var pendingColumns: Int? = null
+    override var eventOpenDocument:MutableLiveData<Unit>? = null
 
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var selectedType: SharedPreferences
@@ -33,7 +36,8 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     private var isLeft: Boolean? = null
     private var isExpanded = true
 
-    private lateinit var binding: FragmentListCheckBinding
+    private lateinit var binding: FragmentListCheckFormTypeBinding
+    var eventSelectedCheckFormType : MutableLiveData<CheckFormTypeItem>? = null
 
     // ViewModel
     private val viewModel: ListCheckFormTypeViewModel by viewModels {
@@ -74,7 +78,7 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        binding = FragmentListCheckBinding.inflate(layoutInflater, container, false)
+        binding = FragmentListCheckFormTypeBinding.inflate(layoutInflater, container, false)
         binding.vm = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
@@ -83,8 +87,6 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        binding.step2.visibility = View.GONE
 
         pendingColumns?.let {
             applyGridColumns(it)
@@ -188,18 +190,14 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
         val baseItems = viewModel.items.value ?: emptyList()
         val filtered = if (checkedDocNos.isEmpty()) baseItems else baseItems.filter { checkedDocNos.contains(it.PRCDOC_NO) }
 
-        //gridView.numColumns = if (isLeft == true) (activity as MasterActivity).leftGridColumns else (activity as MasterActivity).rightGridColumns
-
         val adapter = CheckFormTypeListItemAdapter(requireContext(), filtered, sharedPreferences)
         binding.gridView.adapter = adapter
         binding.gridView.setOnItemClickListener { _, _, position, _ ->
-//            val item = filtered[position]
-//            val fragment = ListCheckFragment.newInstance(isLeft!!, parentTag ?: "", item.FRM_UNQ_KY_VAL.toString(), item)
-//
-//            TabStatusManager.setElement(parentTag ?: "", isLeft!!, formType = item.FRM_UNQ_KY_VAL.toString())
-//
-//            val parentFragment = parentFragment as? TabListFragment
-//            parentFragment?.setFragment(fragment)
+            val item = filtered[position]
+            eventSelectedCheckFormType?.postValue(item)
+            //val fragment = ListCheckFragment.newInstance(isLeft!!, parentTag ?: "", item.FRM_UNQ_KY_VAL.toString(), item)
+
+            //eventChangeSubFragment.postValue(fragment)
         }
 
         binding.noData.visibility = if (filtered.isEmpty()) View.VISIBLE else View.GONE

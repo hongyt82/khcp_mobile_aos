@@ -10,6 +10,7 @@ import android.widget.GridView
 import android.widget.ListAdapter
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.procedure.mobile.interface_class.OnReloadInterface
@@ -24,6 +25,7 @@ import com.procedure.mobile.showMessageDialog
 
 class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
     override var pendingColumns: Int? = null
+    override var eventOpenDocument:MutableLiveData<Unit>? = null
 
     private lateinit var binding : FragmentDashboardBinding
     private lateinit var viewModel: DashboardViewModel

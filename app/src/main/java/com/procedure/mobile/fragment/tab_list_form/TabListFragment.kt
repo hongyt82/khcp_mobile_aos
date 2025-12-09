@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
@@ -15,7 +16,7 @@ import com.procedure.mobile.databinding.FragmentTabListBinding
 import com.procedure.mobile.onlyCheckMode
 
 class TabListFragment : Fragment() {
-
+    private var eventOpenDocument:MutableLiveData<Unit>? = null
     private lateinit var binding: FragmentTabListBinding
     private lateinit var viewModel: TabListViewModel
     private var parentTag: String? = null
@@ -42,10 +43,14 @@ class TabListFragment : Fragment() {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_tab_list, container, false)
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = viewModel
+        viewModel.lifecycleOwner = viewLifecycleOwner
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        if (eventOpenDocument != null) {
+            viewModel.eventOpenDocument = eventOpenDocument
+        }
 
         // 1) Tab 목록 적용
         viewModel.tabNames.observe(viewLifecycleOwner) { list ->
@@ -72,6 +77,21 @@ class TabListFragment : Fragment() {
         viewModel.columnsWithSubFragment.observe(viewLifecycleOwner) { columns ->
             viewModel.updateGridColumns(columns)
         }
+
+        viewModel.eventSelectedCheckFormType.observe(viewLifecycleOwner) { item ->
+            viewModel.checkListFrame = ListCheckFragment.newInstance(false, parentTag ?: "", item.FRM_UNQ_KY_VAL.toString(), item)
+            viewModel.checkListFrame?.let { fragment ->
+                val columns = viewModel.columnsWithSubFragment.value ?: 1
+                fragment.setGridViewColumns(columns)
+                fragment.eventBack = viewModel.eventBackFromListCheckFragment
+                fragment.eventOpenDocument = viewModel.eventOpenDocument
+                viewModel.changeFragmentEvent.value = fragment
+            }
+        }
+
+        viewModel.eventBackFromListCheckFragment.observe(viewLifecycleOwner) {
+            viewModel.gotoListCheckFormTypeFragment(parentTag)
+        }
     }
 
     private fun replaceChildFragment(fragment: Fragment) {
@@ -89,5 +109,10 @@ class TabListFragment : Fragment() {
         }
 
         viewModel.columnsWithSubFragment.value = columns
+    }
+
+    fun setEventOpenDocument(eventOpenDocument: MutableLiveData<Unit>){
+        this.eventOpenDocument = eventOpenDocument
+        if (::viewModel.isInitialized) viewModel.eventOpenDocument = eventOpenDocument
     }
 }

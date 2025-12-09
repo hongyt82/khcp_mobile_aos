@@ -1,5 +1,6 @@
 package com.procedure.mobile.fragment.tab_layout
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -7,8 +8,11 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
+import com.procedure.mobile.activity.SingleMainViewModel
 import com.procedure.mobile.databinding.FragmentTabLayoutContainerBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.tab_list_form.TabListFragment
+import androidx.activity.addCallback
 
 class TabLayoutContainerFragment : Fragment() {
     private lateinit var binding: FragmentTabLayoutContainerBinding
@@ -31,6 +35,14 @@ class TabLayoutContainerFragment : Fragment() {
         // 초기 로드
         initTabListFragment()
 
+        viewModel.eventOpenDocument.observe(viewLifecycleOwner) {
+            loadPdfViewer("")
+        }
+
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+            handleBackPressed()
+        }
+
         return binding.root
     }
 
@@ -39,6 +51,8 @@ class TabLayoutContainerFragment : Fragment() {
         val trans = fm.beginTransaction()
 
         viewModel.tabListFragment = TabListFragment.newInstance("TabList")
+        viewModel.tabListFragment.setEventOpenDocument(viewModel.eventOpenDocument)
+
         trans.add(R.id.containerLayout, viewModel.tabListFragment, "TabList")
 
         trans.show(viewModel.tabListFragment)
@@ -68,14 +82,26 @@ class TabLayoutContainerFragment : Fragment() {
         val trans = fm.beginTransaction()
 
         if (viewModel.pdfViewerFragment == null) {
-            //viewModel.pdfViewerFragment = PdfViewerFragment.newInstance(pdfPath)
-            //trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
+            viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
+
+            viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
+                if (viewLifecycleOwner != null) {
+                    val model = SingleMainViewModel()
+                    viewModel.pdfViewerFragment?.loadPdfFile(
+                        model.pdfPath,
+                                model.pdfPassword,
+                        model.controlsJsonPath,
+                        model.constraintsJsonPath)
+                }
+            }
+
+            trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
         } else {
             //viewModel.pdfViewerFragment?.updatePdf(pdfPath) // 이미 존재하면 내용 변경 처리
         }
 
         // 리스트 숨기기
-        viewModel.tabListFragment?.let { trans.hide(it) }
+        viewModel.tabListFragment.let { trans.hide(it) }
 
         // PDF show
         trans.show( viewModel.pdfViewerFragment!!)
@@ -93,7 +119,8 @@ class TabLayoutContainerFragment : Fragment() {
             loadTabListFragment()
             true
         } else {
-            false
+            showDialogAskFinish()
+            true
         }
     }
 
@@ -101,5 +128,17 @@ class TabLayoutContainerFragment : Fragment() {
         if (::viewModel.isInitialized) {
             viewModel.tabListFragment.updateGridColumns(screenWidth)
         }
+    }
+
+    fun showDialogAskFinish(){
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("알림")
+            .setMessage("프로그램을 종료하겠습니까?")
+            .setPositiveButton("확인") { _, _ ->
+                requireActivity().finish()
+            }
+            .setNegativeButton("취소", null)
+            .create()
+        dialog.show()
     }
 }

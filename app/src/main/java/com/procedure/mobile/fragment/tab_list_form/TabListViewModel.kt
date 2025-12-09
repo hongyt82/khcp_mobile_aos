@@ -1,19 +1,26 @@
 package com.procedure.mobile.fragment.tab_list_form
 
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.procedure.mobile.data.CheckFormTypeItem
 import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.list.PeriodListCompleteFragment
 
 class TabListViewModel : ViewModel() {
-
+    lateinit var lifecycleOwner: LifecycleOwner
+    var eventOpenDocument:MutableLiveData<Unit>? = null
     val tabNames = MutableLiveData<List<String>>()
     val selectedTab = MutableLiveData<Int>()
     val columnsWithSubFragment = MutableLiveData(1)
 
     // 화면 전환 이벤트
     val changeFragmentEvent = MutableLiveData<Fragment>()
+    val eventSelectedCheckFormType = MutableLiveData<CheckFormTypeItem>()
+    val eventBackFromListCheckFragment = MutableLiveData<Unit>()
+
+    var checkListFrame: ListCheckFragment? = null
 
     // ⭐ 탭 캐싱 용 Map
     private val fragmentCache = mutableMapOf<Int, Fragment>()
@@ -55,8 +62,15 @@ class TabListViewModel : ViewModel() {
         val newFragment = createFragment(position, tag)
         if (newFragment is SizableGridView) {
             (newFragment as SizableGridView).setGridViewColumns(columnsWithSubFragment.value ?: 1)
+            (newFragment as SizableGridView).eventOpenDocument = eventOpenDocument
         }
         fragmentCache[position] = newFragment
+
+        if (newFragment is ListCheckFormTypeFragment) {
+            newFragment.eventSelectedCheckFormType = eventSelectedCheckFormType
+            newFragment.eventOpenDocument = eventOpenDocument
+        }
+
         return newFragment
     }
 
@@ -109,6 +123,16 @@ class TabListViewModel : ViewModel() {
                     }
                 }
             }
+        }
+        if (checkListFrame != null) {
+            checkListFrame?.setGridViewColumns(columns)
+        }
+    }
+
+    fun gotoListCheckFormTypeFragment(parentTag: String?){
+        when (tabNames.value?.size) {
+            3 -> {onTabSelected(1, parentTag)}
+            5 -> {onTabSelected(3, parentTag)}
         }
     }
 }

@@ -78,18 +78,18 @@ class PeriodListItemAdapter(
 //                (context as? MasterActivity)
 //            ) {
 //
-//                listener.onPJBButtonClick(
-//                    items[position],
-//
-//                    DocItemData(
-//                        items[position].TST_UNQ_KY_VAL,
-//                        items[position].UNQ_KY_VAL,
-//                        "[PJB] " + items[position].TITL_NM,
-//                        fileNames.map { it.substringAfterLast("/") },
-//                        1,
-//                        ""
-//                    ),
-//                )
+                listener.onPJBButtonClick(
+                    items[position],
+
+                    DocItemData(
+                        items[position].TST_UNQ_KY_VAL,
+                        items[position].UNQ_KY_VAL,
+                        "[PJB] " + items[position].TITL_NM,
+                        fileNames.map { it.substringAfterLast("/") },
+                        1,
+                        ""
+                    ),
+                )
 //            }
         }
 
@@ -129,18 +129,18 @@ class PeriodListItemAdapter(
 //                    (context as? MasterActivity)
 //                ) {
 //
-//                    listener.onTestButtonClick(
-//                        items[position],
-//                        DocItemData(
-//                            items[position].TST_UNQ_KY_VAL,
-//                            items[position].UNQ_KY_VAL,
-//                            items[position].TITL_NM,
-//                            fileNames.map { it.substringAfterLast("/") },
-//                            originFileNames.size,
-//                            "",
-//                            isFirst
-//                        ),
-//                    )
+                listener.onTestButtonClick(
+                    items[position],
+                    DocItemData(
+                        items[position].TST_UNQ_KY_VAL,
+                        items[position].UNQ_KY_VAL,
+                        items[position].TITL_NM,
+                        fileNames.map { it.substringAfterLast("/") },
+                        originFileNames.size,
+                        "",
+                        isFirst
+                    ),
+                )
 //                }
             } else {
                 var fileNames = listOfNotNull(

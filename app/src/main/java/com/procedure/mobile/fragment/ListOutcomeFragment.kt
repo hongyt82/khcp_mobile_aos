@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import com.google.zxing.integration.android.IntentIntegrator
 import com.google.zxing.integration.android.IntentResult
@@ -26,6 +27,8 @@ import kotlinx.coroutines.launch
 
 class ListOutcomeFragment : Fragment(), OnReloadInterface, SizableGridView {
     override var pendingColumns: Int? = null
+    override var eventOpenDocument: MutableLiveData<Unit>? = null
+
 
     private var items = listOf<OutcomeItem>()
 
