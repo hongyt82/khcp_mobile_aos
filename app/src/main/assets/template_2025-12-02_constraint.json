@@ -1,6 +1,51 @@
 {
   "pages" : [
     {
+      "page": 2,
+      "components": [
+        {
+          "id": "00010201",
+          "groupby" : [
+            {"id":"00010202"}
+          ]
+        },
+        {
+          "id": "00010203",
+          "constraints": [
+            {
+              "expression": "100<value && value<1000",
+              "status": "allow"
+            },
+            {
+              "expression": "90<value && value<1200",
+              "status": "warning"
+            },
+            {
+              "expression": "default",
+              "status": "error"
+            }
+          ],
+          "events" : [
+            {
+              "onStatus": "allow",
+              "targetId": "00010201",
+              "targetValue": "0"
+            },
+            {
+              "onStatus": "warning",
+              "targetId": "00010201",
+              "targetValue": "0"
+            },
+            {
+              "onStatus": "error",
+              "targetId": "00010201",
+              "targetValue": "1"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "page": "30",
       "components": [
         {

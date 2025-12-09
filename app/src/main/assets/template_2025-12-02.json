@@ -27,11 +27,66 @@
     },
     {
       "page": 2,
-      "pdfPageNo": 2,
       "width": 720,
       "height": 1020,
-      "isChange": "N",
-      "components": []
+      "isChange": "Y",
+      "components": [
+        {
+          "id" : "00010201",
+          "type": "checkbox",
+          "x": 84,
+          "y": 297,
+          "width": 50,
+          "height": 50,
+          "xPct": 0.11666666666666667,
+          "yPct": 0.2911764705882353,
+          "wPct": 0.06805555555555555,
+          "hPct": 0.03725490196078431,
+          "value": "n"
+        },
+        {
+          "id" : "00010202",
+          "type": "checkbox",
+          "x": 82,
+          "y": 405,
+          "width": 50,
+          "height": 50,
+          "xPct": 0.11388888888888889,
+          "yPct": 0.39705882352941174,
+          "wPct": 0.07361111111111111,
+          "hPct": 0.041176470588235294,
+          "value": "n"
+        },
+        {
+          "id" : "00010203",
+          "type": "textbox",
+          "x": 35,
+          "y": 533,
+          "width": 117,
+          "height": 40,
+          "xPct": 0.04861111111111111,
+          "yPct": 0.5225490196078432,
+          "wPct": 0.1625,
+          "hPct": 0.0392156862745098,
+          "value": "",
+          "option": "number"
+        },
+        {
+          "id" : "00010204",
+          "type": "satisfactionbox",
+          "x": 150,
+          "y": 533,
+          "width": 117,
+          "height": 40,
+          "xPct": 0.04861111111111111,
+          "yPct": 0.5225490196078432,
+          "wPct": 0.1625,
+          "hPct": 0.0392156862745098,
+          "value": "textbox"
+        }
+      ],
+      "pdfPageNo":2,
+      "attachments":[]
     },
     {
       "page": 3,
