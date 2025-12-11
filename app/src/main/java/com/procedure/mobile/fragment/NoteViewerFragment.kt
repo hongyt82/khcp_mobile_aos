@@ -43,8 +43,6 @@ import java.util.Date
 class NoteViewerFragment : Fragment(), MasterButtonListener {
     private lateinit var txtPageNo: EditText
 
-    private var isLeft: Boolean = false
-
     private var ozViewer: OZReportViewer? = null
 
     private var parent_layout: ViewGroup? = null
@@ -78,7 +76,6 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
     ): View? {
         activityStartTime = SystemClock.elapsedRealtime()
 
-        isLeft = arguments?.getBoolean("isLeft") ?: false
         tstUnqKyVal = arguments?.getInt("TST_UNQ_KY_VAL") ?: -1
 
         unqKyVal = arguments?.getInt("UNQ_KY_VAL") ?: -1
@@ -150,9 +147,9 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
     override fun onSaveClickHandler(isLeft: Boolean) {
         super.onSaveClickHandler(isLeft)
 
-        if (isLeft != this.isLeft) {
-            return
-        }
+//        if (isLeft != this.isLeft) {
+//            return
+//        }
 
         if (title == "") {
             var input = EditText(requireContext()).apply {

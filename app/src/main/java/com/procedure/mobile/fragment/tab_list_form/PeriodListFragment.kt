@@ -25,14 +25,12 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
     private val viewModel: PeriodListViewModel by viewModels()
     private lateinit var binding: FragmentListPeriodBinding
     private var parentTag: String? = null
-    private var isLeft: Boolean? = null
 
     companion object {
         fun newInstance(tag: String): PeriodListFragment {
             val fragment = PeriodListFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", false)
             fragment.arguments = args
             return fragment
         }
@@ -53,7 +51,6 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         parentTag = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft") ?: true
 
         binding = FragmentListPeriodBinding.inflate(inflater, container, false)
         binding.lifecycleOwner = viewLifecycleOwner

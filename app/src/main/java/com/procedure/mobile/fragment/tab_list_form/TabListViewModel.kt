@@ -5,12 +5,15 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.procedure.mobile.data.CheckFormTypeItem
+import com.procedure.mobile.data.DocItem
 import com.procedure.mobile.interface_class.SizableGridView
 import com.procedure.mobile.list.PeriodListCompleteFragment
 
 class TabListViewModel : ViewModel() {
     lateinit var lifecycleOwner: LifecycleOwner
     var eventOpenDocument:MutableLiveData<Unit>? = null
+    val eventOpenOutcomListFragment = MutableLiveData<DocItem>()
+
     val tabNames = MutableLiveData<List<String>>()
     val selectedTab = MutableLiveData<Int>()
     val columnsWithSubFragment = MutableLiveData(1)
@@ -18,9 +21,12 @@ class TabListViewModel : ViewModel() {
     // 화면 전환 이벤트
     val changeFragmentEvent = MutableLiveData<Fragment>()
     val eventSelectedCheckFormType = MutableLiveData<CheckFormTypeItem>()
-    val eventBackFromListCheckFragment = MutableLiveData<Unit>()
 
-    var checkListFrame: ListCheckFragment? = null
+    val eventBackFromListCheckFragment = MutableLiveData<Unit>()
+    val eventBackFromListOutcomeFragment = MutableLiveData<Unit>()
+
+    var listCheckFrame: ListCheckFragment? = null
+    var listOutComFrame: ListOutcomeFragment? = null
 
     // ⭐ 탭 캐싱 용 Map
     private val fragmentCache = mutableMapOf<Int, Fragment>()
@@ -124,8 +130,11 @@ class TabListViewModel : ViewModel() {
                 }
             }
         }
-        if (checkListFrame != null) {
-            checkListFrame?.setGridViewColumns(columns)
+        if (listCheckFrame != null) {
+            listCheckFrame?.setGridViewColumns(columns)
+        }
+        if (listOutComFrame != null){
+            listOutComFrame?.setGridViewColumns(columns)
         }
     }
 
@@ -134,5 +143,14 @@ class TabListViewModel : ViewModel() {
             3 -> {onTabSelected(1, parentTag)}
             5 -> {onTabSelected(3, parentTag)}
         }
+        listOutComFrame = null
+        listCheckFrame = null
+    }
+
+    fun gotoListCheckFragment(){
+        if (listCheckFrame != null) {
+            changeFragmentEvent.value = listCheckFrame!!
+        }
+        listOutComFrame = null
     }
 }

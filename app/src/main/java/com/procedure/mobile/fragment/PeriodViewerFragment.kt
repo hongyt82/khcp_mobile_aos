@@ -108,7 +108,6 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     lateinit var CNMR_ID: String // 확인자ID
     lateinit var ATWT_ID: String // 입회자ID
 
-    private var isLeft: Boolean = false
     private var isFirst: Boolean = false
     var readOnly: Boolean = false
 
@@ -308,9 +307,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     override fun onOriginViewHandler(isLeft: Boolean) {
         super.onOriginViewHandler(isLeft)
 
-        if (isLeft != this.isLeft) {
-            return
-        }
+
 
         val intent = Intent(requireContext(), WebViewActivity::class.java)
         intent.putExtra("TITLE", "절차서/도면")
@@ -393,9 +390,6 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     }
 
     override fun onSaveClickHandler(isLeft: Boolean) {
-        if (isLeft != this.isLeft) {
-            return
-        }
 
         //(activity as? MasterActivity)?.showLoading()
 
@@ -830,7 +824,6 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        isLeft = arguments?.getBoolean("isLeft") ?: false
         isFirst = arguments?.getBoolean("isFirst") ?: false
         readOnly = arguments?.getBoolean("readOnly") ?: false
 

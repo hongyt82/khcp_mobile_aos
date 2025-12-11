@@ -79,18 +79,41 @@ class TabListFragment : Fragment() {
         }
 
         viewModel.eventSelectedCheckFormType.observe(viewLifecycleOwner) { item ->
-            viewModel.checkListFrame = ListCheckFragment.newInstance(false, parentTag ?: "", item.FRM_UNQ_KY_VAL.toString(), item)
-            viewModel.checkListFrame?.let { fragment ->
+            viewModel.listCheckFrame = ListCheckFragment.newInstance(false, parentTag ?: "", item.FRM_UNQ_KY_VAL.toString(), item)
+            viewModel.listCheckFrame?.let { fragment ->
                 val columns = viewModel.columnsWithSubFragment.value ?: 1
                 fragment.setGridViewColumns(columns)
                 fragment.eventBack = viewModel.eventBackFromListCheckFragment
                 fragment.eventOpenDocument = viewModel.eventOpenDocument
+                fragment.eventOpenOutcomListFragment = viewModel.eventOpenOutcomListFragment
                 viewModel.changeFragmentEvent.value = fragment
             }
         }
 
         viewModel.eventBackFromListCheckFragment.observe(viewLifecycleOwner) {
             viewModel.gotoListCheckFormTypeFragment(parentTag)
+        }
+
+        viewModel.eventOpenOutcomListFragment.observe(viewLifecycleOwner) { item ->
+            viewModel.listOutComFrame = ListOutcomeFragment.newInstance(
+                parentTag ?: "",
+                item.FRM_UNQ_KY_VAL,
+                item.TST_UNQ_KY_VAL,
+                "${item.PRCDOC_NO}, ${item.PRCDOC_NM}",
+                item.TITL_NM)
+
+            viewModel.listOutComFrame?.let { fragment ->
+                val columns = viewModel.columnsWithSubFragment.value ?: 1
+                fragment.setGridViewColumns(columns)
+                fragment.eventBack = viewModel.eventBackFromListOutcomeFragment
+                fragment.eventBackToFormType = viewModel.eventBackFromListCheckFragment
+                fragment.eventOpenDocument = viewModel.eventOpenDocument
+                viewModel.changeFragmentEvent.value = fragment
+            }
+        }
+
+        viewModel.eventBackFromListOutcomeFragment.observe(viewLifecycleOwner) {
+            viewModel.gotoListCheckFragment()
         }
     }
 
@@ -114,5 +137,17 @@ class TabListFragment : Fragment() {
     fun setEventOpenDocument(eventOpenDocument: MutableLiveData<Unit>){
         this.eventOpenDocument = eventOpenDocument
         if (::viewModel.isInitialized) viewModel.eventOpenDocument = eventOpenDocument
+    }
+
+    //backPressed 작업을 했나?
+    fun handleBackPressed(): Boolean{
+        return if (viewModel.listOutComFrame != null) {
+            viewModel.eventBackFromListOutcomeFragment.postValue(Unit)
+            true
+        } else if (viewModel.listCheckFrame != null) {
+            viewModel.eventBackFromListCheckFragment.postValue(Unit)
+            true
+        } else
+            false
     }
 }

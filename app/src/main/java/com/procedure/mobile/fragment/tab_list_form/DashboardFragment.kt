@@ -33,7 +33,6 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
     private var items = listOf<DocItem>()
     private var boardItems = listOf<BoardListItem>()
     private var parentTag: String? = null
-    private var isLeft: Boolean? = null
 
     companion object {
         fun newInstance(tag: String): DashboardFragment {
@@ -50,7 +49,6 @@ class DashboardFragment : Fragment(), OnReloadInterface, SizableGridView {
         savedInstanceState: Bundle?
     ): View {
         parentTag = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft") ?: true
 
         viewModel = ViewModelProvider(this).get(DashboardViewModel::class.java)
 

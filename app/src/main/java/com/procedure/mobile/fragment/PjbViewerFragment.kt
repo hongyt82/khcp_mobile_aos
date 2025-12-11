@@ -85,8 +85,6 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
     private var FRM_UNQ_KY_VAL: Int = 0
     lateinit var PRSTS_CFY: String
 
-    private var isLeft: Boolean = false
-
     private lateinit var txtPageNo: EditText
 
     private var topViewer: OZReportViewer? = null
@@ -424,10 +422,6 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
     override fun onSaveClickHandler(isLeft: Boolean) {
         super.onSaveClickHandler(isLeft)
 
-        if (isLeft != this.isLeft) {
-            return
-        }
-
         //(activity as? MasterActivity)?.showLoading()
 
         val now = SimpleDateFormat("yyyyMMddHHmmss_SSS").format(Date())
@@ -509,10 +503,6 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 
     override fun onApprovalClickHandler(isLeft: Boolean) {
         super.onApprovalClickHandler(isLeft)
-
-        if (isLeft != this.isLeft) {
-            return
-        }
 
         AlertDialog.Builder(requireContext())
             .setTitle("안내")
@@ -651,7 +641,6 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        isLeft = arguments?.getBoolean("isLeft") ?: false
         TST_UNQ_KY_VAL = arguments?.getInt("TST_UNQ_KY_VAL") ?: -1
 
         readOnly = arguments?.getBoolean("readOnly") ?: false
@@ -1012,7 +1001,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 
                 if (s1 == "TextBox1" && s2 == "OnValueChanged" && PRSTS_CFY == "A") {
                     // 서명시 승인버튼 실행
-                    onApprovalClickHandler(isLeft)
+                    onApprovalClickHandler(true)
                 }
             }
         }

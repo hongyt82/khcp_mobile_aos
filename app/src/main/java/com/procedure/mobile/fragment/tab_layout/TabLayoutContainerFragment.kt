@@ -118,6 +118,8 @@ class TabLayoutContainerFragment : Fragment() {
         return if (isPdfVisible) {
             loadTabListFragment()
             true
+        } else if(viewModel.tabListFragment.handleBackPressed()){
+            true
         } else {
             showDialogAskFinish()
             true

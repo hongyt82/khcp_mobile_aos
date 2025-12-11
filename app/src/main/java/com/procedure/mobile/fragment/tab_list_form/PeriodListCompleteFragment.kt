@@ -30,14 +30,12 @@ class PeriodListCompleteFragment :
     private val viewModel: PeriodListCompleteViewModel by viewModels()
 
     private var parentTag: String? = null
-    private var isLeft: Boolean = false
 
     companion object {
         fun newInstance(tag: String): PeriodListCompleteFragment {
             val fragment = PeriodListCompleteFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", false)
             fragment.arguments = args
             return fragment
         }
@@ -53,7 +51,6 @@ class PeriodListCompleteFragment :
         binding.lifecycleOwner = viewLifecycleOwner
 
         parentTag = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft") ?: false
 
         return binding.root
     }
@@ -136,7 +133,6 @@ class PeriodListCompleteFragment :
     override fun onPJBButtonClick(item: DocItem, data: DocItemData) {
         val fragment = PjbViewerFragment().apply {
             arguments = Bundle().apply {
-                putBoolean("isLeft", isLeft)
                 putBoolean("readOnly", false)
                 putInt("TST_UNQ_KY_VAL", data.TST_UNQ_KY_VAL)
                 putString("atctCtfy", data.atctCtfy)
@@ -155,7 +151,6 @@ class PeriodListCompleteFragment :
     override fun onTestButtonClick(item: DocItem, data: DocItemData) {
         val fragment = PeriodViewerFragment().apply {
             arguments = Bundle().apply {
-                putBoolean("isLeft", isLeft)
                 putInt("TST_UNQ_KY_VAL", data.TST_UNQ_KY_VAL)
                 putString("atctCtfy", data.atctCtfy)
                 putString("title", data.title)

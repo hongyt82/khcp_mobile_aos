@@ -32,7 +32,6 @@ import oz.api.OZReportViewer
 
 class SignViewerFragment : Fragment(), MasterButtonListener {
     private var parentTag: String? = null
-    private var isLeft: Boolean = false
 
     private var topViewer: OZReportViewer? = null
 
@@ -47,7 +46,6 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
             val fragment = SignViewerFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", isLeft)
             fragment.arguments = args
             return fragment
         }
@@ -67,7 +65,6 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
         savedInstanceState: Bundle?
     ): View? {
         parentTag = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft") ?: false
 
        // (activity as? MasterActivity)?.setMasterButtonListener(this)
 

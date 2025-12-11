@@ -13,7 +13,7 @@ import com.procedure.mobile.adapter.DocListItemAdapter
 import com.procedure.mobile.data.CheckFormTypeItem
 import com.procedure.mobile.data.DocItem
 import com.procedure.mobile.databinding.FragmentListCheckBinding
-import com.procedure.mobile.fragment.ListOutcomeFragment
+import com.procedure.mobile.fragment.tab_list_form.ListOutcomeFragment
 import com.procedure.mobile.interface_class.MasterButtonListener
 import com.procedure.mobile.interface_class.OnReloadInterface
 import com.procedure.mobile.interface_class.SizableGridView
@@ -23,6 +23,7 @@ import com.procedure.mobile.showMessageDialog
 class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, MasterButtonListener {
     var activeCheckForm: CheckFormTypeItem? = null
     var eventBack: MutableLiveData<Unit>? = null
+    var eventOpenOutcomListFragment: MutableLiveData<DocItem>? = null
 
     override var eventOpenDocument:MutableLiveData<Unit>? = null
     override var pendingColumns: Int? = null
@@ -32,7 +33,6 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
 
     private var frmUnqKyVal: String? = null
     private var parentTag: String? = null
-    private var isLeft: Boolean? = null
 
     companion object {
         fun newInstance(
@@ -44,7 +44,6 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
             val fragment = ListCheckFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", isLeft)
             args.putString("FRM_UNQ_KY_VAL", FRM_UNQ_KY_VAL)
             fragment.arguments = args
             fragment.activeCheckForm = checkForm
@@ -66,9 +65,8 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         frmUnqKyVal = arguments?.getString("FRM_UNQ_KY_VAL")
         parentTag  = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft")
 
-        binding.txtCheckType.text = activeCheckForm?.PRCDOC_NM
+        binding.txtCheckType.text = "${activeCheckForm?.PRCDOC_NO}, ${activeCheckForm?.PRCDOC_NM}"
         binding.txtCheckType.setOnClickListener {
             eventBack?.postValue(Unit)
         }
@@ -106,20 +104,7 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
 
 
     private fun openOutcomeScreen(doc: DocItem) {
-        eventOpenDocument?.postValue(Unit)
-//        val fragment = ListOutcomeFragment().apply {
-//            arguments = Bundle().apply {
-//                putString("tag", parentTag)
-//                putBoolean("isLeft", isLeft!!)
-//                putInt("TST_UNQ_KY_VAL", doc.TST_UNQ_KY_VAL)
-//                putInt("FRM_UNQ_KY_VAL", doc.FRM_UNQ_KY_VAL)
-//                putInt("UNQ_KY_VAL", doc.UNQ_KY_VAL)
-//                putString("ATCT_CFY", doc.ATCT_CFY)
-//            }
-//        }
-
-        //(activity as? MasterActivity)?.replaceFragment(isLeft!!, fragment, parentTag!!)
-        eventOpenDocument?.postValue(Unit)
+        eventOpenOutcomListFragment?.postValue(doc)
     }
 
 

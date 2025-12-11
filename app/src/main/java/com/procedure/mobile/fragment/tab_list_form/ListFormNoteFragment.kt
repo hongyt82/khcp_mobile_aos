@@ -38,7 +38,6 @@ class ListFormNoteFragment : Fragment(),
     private var items: List<FormNoteItem> = emptyList()
 
     lateinit var parentTag: String
-    private var isLeft: Boolean = false
 
     private lateinit var activityResultLauncher: ActivityResultLauncher<Intent>
 
@@ -47,7 +46,6 @@ class ListFormNoteFragment : Fragment(),
             val fragment = ListFormNoteFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", false)
             fragment.arguments = args
             return fragment
         }
@@ -82,7 +80,6 @@ class ListFormNoteFragment : Fragment(),
 
                 val fragment = NoteViewerFragment()
                 fragment.arguments = Bundle().apply {
-                    putBoolean("isLeft", isLeft)
                     putInt("TST_UNQ_KY_VAL", data.getIntExtra("TST_UNQ_KY_VAL", -1))
                     putString("title", "")
                     putStringArrayList("fileNames", data.getStringArrayListExtra("fileNames"))
@@ -101,7 +98,6 @@ class ListFormNoteFragment : Fragment(),
         binding.lifecycleOwner = viewLifecycleOwner
 
         parentTag = arguments?.getString("tag") ?: ""
-        isLeft = arguments?.getBoolean("isLeft") ?: true
 
         return binding.root
     }
@@ -156,7 +152,6 @@ class ListFormNoteFragment : Fragment(),
 
             val fragment = NoteViewerFragment()
             fragment.arguments = Bundle().apply {
-                putBoolean("isLeft", isLeft)
                 putInt("TST_UNQ_KY_VAL", item.FRM_UNQ_KY_VAL)
                 putString("title", item.TITL_NM)
                 putStringArrayList("fileNames", ArrayList(fileNames))
@@ -170,7 +165,7 @@ class ListFormNoteFragment : Fragment(),
     }
 
     override fun onNewNoteHandler(isLeft: Boolean) {
-        if (isLeft != this.isLeft) return
+        //if (isLeft != this.isLeft) return
         val intent = Intent(requireContext(), ListFormNoteNewActivity::class.java)
         activityResultLauncher.launch(intent)
     }

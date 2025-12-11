@@ -33,7 +33,6 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     private lateinit var selectedType: SharedPreferences
 
     private var parentTag: String? = null
-    private var isLeft: Boolean? = null
     private var isExpanded = true
 
     private lateinit var binding: FragmentListCheckFormTypeBinding
@@ -49,7 +48,6 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
             val fragment = ListCheckFormTypeFragment()
             val args = Bundle()
             args.putString("tag", tag)
-            args.putBoolean("isLeft", false)
             fragment.arguments = args
             return fragment
         }
@@ -71,7 +69,6 @@ class ListCheckFormTypeFragment : Fragment(), OnReloadInterface, SizableGridView
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         parentTag = arguments?.getString("tag")
-        isLeft = arguments?.getBoolean("isLeft") ?: true
 
         sharedPreferences = requireContext().getSharedPreferences("ChipPreferences", Context.MODE_PRIVATE)
         selectedType = requireContext().getSharedPreferences("SelectedType", Context.MODE_PRIVATE)
