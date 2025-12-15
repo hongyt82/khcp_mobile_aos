@@ -68,17 +68,13 @@ object BindingAdapters {
 //    }
 
     @JvmStatic
-    @BindingAdapter("penColorBinding", "buttonColor", requireAll = true)
-    fun bindPenColor(button: Button, liveData: MutableLiveData<Int>?, color: Int) {
-        val lifecycleOwner = button.findViewTreeLifecycleOwner() ?: return
-
-        liveData?.observe(lifecycleOwner) { selectedColor ->
-            button.isSelected = (selectedColor == color)
-        }
-
-        button.setOnClickListener {
-            liveData?.value = color
-        }
+    @BindingAdapter("selectedPenColor", "penColor", requireAll = true)
+    fun bindPenColor(
+        button: Button,
+        selectedColor: Int?,
+        color: Int
+    ) {
+        button.isSelected = (selectedColor == color)
     }
 
     @JvmStatic

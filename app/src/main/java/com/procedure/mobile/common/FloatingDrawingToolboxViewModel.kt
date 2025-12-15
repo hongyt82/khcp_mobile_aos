@@ -37,8 +37,7 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
         }
     }
 
-    fun onColorSelected(position: Int) {
-        val colors = listOf(Color.BLACK, Color.RED, Color.BLUE, Color.GREEN, Color.YELLOW)
-        penColor.value = colors.getOrElse(position) { Color.BLACK }
+    fun onColorSelected(color: Int) {
+        penColor.value = color
     }
 }

@@ -87,50 +87,55 @@
                     android:orientation="horizontal"
                     android:showDividers="middle">
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnBlack"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_black_checked"
-                        app:penColorBinding="@{viewModel.penColor}"
-                        app:buttonColor="@{@color/black}" />
+                        app:selectedPenColor="@{viewModel.penColor}"
+                        app:penColor="@{@color/black}"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/black)}"/>
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnRed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_red_checked"
-                        app:penColorBinding="@{viewModel.penColor}"
-                        app:buttonColor="@{@color/red}"/>
+                        app:selectedPenColor="@{viewModel.penColor}"
+                        app:penColor="@{@color/red}"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/red)}"/>
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnYellow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_yellow_checked"
-                        app:penColorBinding="@{viewModel.penColor}"
-                        app:buttonColor="@{@color/yellow}"/>
+                        app:selectedPenColor="@{viewModel.penColor}"
+                        app:penColor="@{@color/yellow}"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}"/>
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnGreen"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_green_checked"
-                        app:penColorBinding="@{viewModel.penColor}"
-                        app:buttonColor="@{@color/green}"/>
+                        app:selectedPenColor="@{viewModel.penColor}"
+                        app:penColor="@{@color/green}"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/green)}"/>
 
-                    <Button
+                    <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnBlue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_blue_checked"
-                        app:penColorBinding="@{viewModel.penColor}"
-                        app:buttonColor="@{@color/blue}"/>
+                        app:selectedPenColor="@{viewModel.penColor}"
+                        app:penColor="@{@color/blue}"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/blue)}"/>
                 </LinearLayout>
 
             </LinearLayout>
