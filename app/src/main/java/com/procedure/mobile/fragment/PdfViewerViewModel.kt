@@ -26,6 +26,7 @@ class PdfViewerViewModel : ViewModel() {
     var listPdfCharInfo: List<PageTextInfo>? = null
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
+    val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
     var curSearchResultNum: Int = 0
     val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
     val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
@@ -52,8 +53,10 @@ class PdfViewerViewModel : ViewModel() {
         val pdfTextExtractor = PdfTextExtractor(context)
         if (pdfFile != null) {
             //listPdfCharInfo = pdfTextExtractor.extractAllPages(pdfFile!!)
+            Log.w("WORD", "extractTextPdfFile() start()")
             listPdfLineInfo = pdfTextExtractor.extractLinesAndChars(pdfFile!!)
-
+            Log.w("WORD", "extractTextPdfFile() listPdfLineInfo.size = ${listPdfLineInfo?.size}")
+            Log.w("WORD", "extractTextPdfFile() end()")
 //            for (line in listPdfLineInfo!!) {
 //                Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
 //            }

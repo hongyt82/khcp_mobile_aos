@@ -3,6 +3,7 @@ package com.procedure.mobile.common
 import android.content.Context
 import android.text.Editable
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -49,6 +50,8 @@ class SearchBarView   @JvmOverloads constructor(
                 // 입력 끝난 후 이벤트
             }
         })
+
+        setLoadingViewVisibility(true)
     }
 
     fun initSearching(){
@@ -62,5 +65,15 @@ class SearchBarView   @JvmOverloads constructor(
         val imm = binding.etSearch.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(binding.etSearch.windowToken, 0)
         viewModel.searchCountText.value = count.toString()
+    }
+
+    fun setLoadingViewVisibility(isLoading: Boolean) {
+        Log.w("WORD", "setLoadingViewVisibility (isLoading = $isLoading)")
+        binding.layoutLoading.post {
+            binding.layoutLoading.visibility = if (isLoading) VISIBLE else GONE
+            binding.etSearch.isEnabled = !isLoading
+            binding.btnPrevious.isEnabled = !isLoading
+            binding.btnNext.isEnabled = !isLoading
+        }
     }
 }

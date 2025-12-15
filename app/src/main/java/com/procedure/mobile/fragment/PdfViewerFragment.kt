@@ -82,6 +82,10 @@ class PdfViewerFragment : Fragment() {
             checkCameraPermissionAndOpen()
         }
 
+        model.isLoadingListPdfLineInfo.observe(viewLifecycleOwner) { isLoading ->
+            binding.searchBarView.setLoadingViewVisibility(isLoading)
+        }
+
         return binding.root
     }
 
@@ -210,6 +214,8 @@ class PdfViewerFragment : Fragment() {
             override fun onPdfRenderSuccess() {
                 Thread {
                     model.extractTextPdfFile()
+                    model.isLoadingListPdfLineInfo.postValue(false)
+                    Log.w("WORD", "isLoadingListPdfLineInfo(false)")
                 }.start()
             }
 
@@ -220,6 +226,8 @@ class PdfViewerFragment : Fragment() {
 
             override fun onPdfLoadStart() {
                 // PDF 렌더 스타트
+                model.isLoadingListPdfLineInfo.postValue(true)
+                Log.w("WORD", "isLoadingListPdfLineInfo(true)")
             }
 
             override fun onPdfLoadProgress(
