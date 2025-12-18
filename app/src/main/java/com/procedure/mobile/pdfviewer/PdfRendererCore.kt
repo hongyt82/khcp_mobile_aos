@@ -29,7 +29,6 @@ class PdfRendererCore private constructor(
     private val renderLock = Mutex()
     private val pageCount = AtomicInteger(pdfRenderer.pageCount)
 
-    private val openPages = ConcurrentHashMap<Int, PdfRenderer.Page>()
     private val renderJobs = ConcurrentHashMap<Int, Job>()
     private val pageDimensionCache = mutableMapOf<Int, Size>()
     private var prefetchJob: Job? = null
@@ -102,20 +101,19 @@ class PdfRendererCore private constructor(
             renderLock.withLock {
                 if (!isRendererOpen) return@withLock
 
-                val pdfPage = openPageSafely(pageNo)
-                if (pdfPage == null) {
-                    handleRenderFailure(pageNo)
-                    return@launch onBitmapReady?.invoke(false, pageNo, null)!!
-                }
-
                 try {
-                    pdfPage.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    pdfRenderer.openPage(pageNo).use { page ->
+                        page.render(
+                            bitmap,
+                            null,
+                            null,
+                            PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
+                        )
+                    }
                     cacheManager.addBitmapToCache(pageNo, bitmap)
-
                     success = true
                     renderedBitmap = bitmap
-                    failedPages.remove(pageNo)   // 성공 → 실패 목록에서 제외
-
+                    failedPages.remove(pageNo)
                 } catch (e: Exception) {
                     handleRenderFailure(pageNo)
                 }
@@ -190,18 +188,6 @@ class PdfRendererCore private constructor(
             }
         }
 
-    private fun openPageSafely(pageNo: Int): PdfRenderer.Page? {
-        if (!isRendererOpen) return null
-        openPages[pageNo]?.let { return it }
-        return try {
-            val page = pdfRenderer.openPage(pageNo)
-            openPages[pageNo] = page
-            if (openPages.size > 5) {
-                openPages.keys.minOrNull()?.let { openPages.remove(it)?.close() }
-            }
-            page
-        } catch (_: Exception) { null }
-    }
 
     private fun preloadPageDimensions() {
         scope.launch {
@@ -236,8 +222,6 @@ class PdfRendererCore private constructor(
     fun closePdfRender() {
         isRendererOpen = false
         scope.coroutineContext.cancelChildren()
-        openPages.values.forEach { runCatching { it.close() } }
-        openPages.clear()
         runCatching { pdfRenderer.close() }
         runCatching { fileDescriptor.close() }
     }

@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
-import com.procedure.mobile.activity.SingleMainViewModel
+import com.procedure.mobile.activity.singleTest.SingleMainViewModel
 import com.procedure.mobile.databinding.FragmentTabLayoutContainerBinding
 import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.tab_list_form.TabListFragment

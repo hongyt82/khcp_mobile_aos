@@ -98,11 +98,10 @@ class PdfViewAdapter(
         var loadJob: Job? = null
 
         fun bind(position: Int) {
+            Log.d("PDF_BIND", "bind position=$position")
             cancelJobs()
             hasRealBitmap = false
-            //scope = MainScope()
 
-            itemBinding.pageView.setImageBitmap(null)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
             itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner, eventChangeEditPageMode)
@@ -153,14 +152,17 @@ class PdfViewAdapter(
 
                 val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(position) }
                 if (cached != null && currentBoundPage == position) {
+                    Log.d("PDF_BIND", "applyBitmap(pageN0=${position})")
                     applyBitmap(position, cached)
                     return@launch
                 }
 
                 val rendered = withContext(pdfDispatcher) {
+                    Log.d("PDF_BIND", "renderer.renderPageAwait(pageN0=${position}, actualWidth=${actualWidth}, height=${height})")
                     renderer.renderPageAwait(position, actualWidth, height)
                 }
                 if (rendered != null && currentBoundPage == position) {
+                    Log.d("PDF_BIND", "renderer.pageN0=${position} success")
                     applyBitmap(position, rendered)
                     renderer.schedulePrefetch(position, actualWidth, height, parentView.getScrollDirection())
                 } else retryRenderOnce(position, actualWidth, height)
@@ -178,6 +180,7 @@ class PdfViewAdapter(
         }
 
         private fun retryRenderOnce(page: Int, width: Int, height: Int) {
+            Log.d("PDF_BIND", "retryRenderOnce(page=${page}, width=${width}, height=${height})")
             adapterScope.launch {
                 val rendered = withContext(pdfDispatcher) { renderer.renderPageAwait(page, width, height) }
                 if (rendered != null && page == currentBoundPage && !hasRealBitmap) applyBitmap(page, rendered)
@@ -248,7 +251,10 @@ class PdfViewAdapter(
                     val paths = pair.second
                     val listPathData = templateManager.setPagePath(pageNo, paths)
                     val ctrlLog = CtrlLog(DocInfo(docId, "20250930", pageNo),
-                        CtrlInfo("${pageNo}0000","drawing"), "dide", "$listPathData")
+                        CtrlInfo("${pageNo}0000","drawing"), "dide", "{\"paths\"=${listPathData}}")
+
+                    //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
+
                     ppcEvent.postValue(ctrlLog)
                 }
             }

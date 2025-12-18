@@ -36,15 +36,24 @@ class PdfOCRParser(
 
     private fun renderPdfPage(index: Int): Bitmap {
         val page = renderer.openPage(index)
+        lateinit var bitmap: Bitmap
+        try {
+            val scale = 10f // 고해상도 렌더링
+            val width = (page.width * scale).toInt()
+            val height = (page.height * scale).toInt()
 
-        val scale = 10f // 고해상도 렌더링
-        val width = (page.width * scale).toInt()
-        val height = (page.height * scale).toInt()
+            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
 
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            page.render(
+                bitmap,
+                null,
+                Matrix().apply { setScale(scale, scale) },
+                PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY
+            )
+        } finally {
+            page.close()
+        }
 
-        page.render(bitmap, null, Matrix().apply{setScale(scale, scale)}, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-        page.close()
         return bitmap
     }
 

@@ -27,6 +27,7 @@ import com.procedure.mobile.data.ControlInfo
 import com.procedure.mobile.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import com.procedure.mobile.network.SendQueueManager
+import com.procedure.mobile.pdfviewer.util.CacheManager
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -207,6 +208,8 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner){ ctrlLog ->
+            Log.d("SQN", "ppcEvent: ${ctrlLog.ctrl.id}, ${ctrlLog.ctrl.type}, ${ctrlLog.value}")
+            if (ctrlLog.value.isEmpty()) ctrlLog.value = "empty"
             SendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
         }
 

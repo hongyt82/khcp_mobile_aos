@@ -1,4 +1,4 @@
-package com.procedure.mobile.activity
+package com.procedure.mobile.activity.singleTest
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity

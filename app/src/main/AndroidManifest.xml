@@ -40,61 +40,61 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize|stateHidden">
+            <!--  <intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+              </intent-filter> -->
+          </activity>
+
+          <activity
+              android:name=".activity.singleTest.SingleMainActivity"
+              android:configChanges="orientation|screenSize"
+              android:exported="true"
+              android:theme="@style/AppThemeMaterial"
+              android:windowSoftInputMode="adjustResize|stateHidden">
              <intent-filter>
-                 <action android:name="android.intent.action.MAIN" />
-                 <category android:name="android.intent.category.LAUNCHER" />
-             </intent-filter>
+                  <action android:name="android.intent.action.MAIN" />
+                  <category android:name="android.intent.category.LAUNCHER" />
+              </intent-filter>
          </activity>
 
          <activity
-             android:name=".activity.SingleMainActivity"
+             android:name=".activity.MainActivity"
              android:configChanges="orientation|screenSize"
              android:exported="true"
              android:theme="@style/AppThemeMaterial"
              android:windowSoftInputMode="adjustResize|stateHidden">
-            <!--<intent-filter>
-                 <action android:name="android.intent.action.MAIN" />
-                 <category android:name="android.intent.category.LAUNCHER" />
-             </intent-filter> -->
-        </activity>
+         </activity>
 
-        <activity
-            android:name=".activity.MainActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize|stateHidden">
-        </activity>
+         <activity
+             android:name=".activity.webview.WebViewActivity"
+             android:configChanges="keyboardHidden|orientation|screenSize"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial" />
 
-        <activity
-            android:name=".activity.webview.WebViewActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial" />
-
-        <activity android:name=".activity.ListFormNoteNewActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial" />
+         <activity android:name=".activity.ListFormNoteNewActivity"
+             android:configChanges="keyboardHidden|orientation|screenSize"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial" />
 
 
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.procedure.mobile.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/filepaths" />
-        </provider>
+         <provider
+             android:name="androidx.core.content.FileProvider"
+             android:authorities="com.procedure.mobile.fileprovider"
+             android:exported="false"
+             android:grantUriPermissions="true">
+             <meta-data
+                 android:name="android.support.FILE_PROVIDER_PATHS"
+                 android:resource="@xml/filepaths" />
+         </provider>
 
-        <receiver android:name=".network.NetworkReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
-            </intent-filter>
-        </receiver>
-    </application>
+         <receiver android:name=".network.NetworkReceiver"
+             android:exported="false">
+             <intent-filter>
+                 <action android:name="android.net.conn.CONNECTIVITY_CHANGE" />
+             </intent-filter>
+         </receiver>
+     </application>
 
-</manifest>
+ </manifest>
 

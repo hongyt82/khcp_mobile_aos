@@ -15,5 +15,5 @@ data class CtrlLog(
     val doc: DocInfo,
     val ctrl: CtrlInfo,
     val user: String,
-    val value: String
+    var value: String
 )

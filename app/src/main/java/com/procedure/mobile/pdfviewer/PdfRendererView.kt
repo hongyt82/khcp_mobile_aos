@@ -283,7 +283,8 @@ class PdfRendererView @JvmOverloads constructor(
         }
     }
 
-    private fun initializeRenderer(renderer: PdfRendererCore) {
+    private suspend fun initializeRenderer(renderer: PdfRendererCore) {
+        clearCache(context)
         // If re-initializing, clear old views & adapter
         if (pdfRendererCoreInitialised) {
             viewJob.cancel()

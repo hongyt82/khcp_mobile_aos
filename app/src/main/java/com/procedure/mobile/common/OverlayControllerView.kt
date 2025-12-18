@@ -862,7 +862,7 @@ class OverlayControllerView @JvmOverloads constructor(
             when(state) {
                 SatisfactionBox.State.SATISFIED -> value = "good"
                 SatisfactionBox.State.DISSATISFIED -> value = "bad"
-                else -> value = ""
+                else -> value = "na"
             }
 
             val ctrlLog = CtrlLog(
