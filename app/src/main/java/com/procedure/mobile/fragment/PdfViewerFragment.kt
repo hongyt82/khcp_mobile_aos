@@ -272,6 +272,21 @@ class PdfViewerFragment : Fragment() {
         }
     }
 
+    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
+        model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+        model.pdfFile?.let {
+            binding.pdfRenderView.initWithFile(it)
+        }
+
+        model.controlsJsonPath?.let { assetName ->
+            binding.pdfRenderView.loadAssetTemplate(assetName)
+        }
+
+        model.constraintsJsonPath?.let { assetName ->
+            binding.pdfRenderView.loadAssetConstraints(assetName)
+        }
+    }
+
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
         copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
             model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)

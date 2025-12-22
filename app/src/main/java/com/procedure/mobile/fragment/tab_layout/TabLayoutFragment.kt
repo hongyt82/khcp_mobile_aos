@@ -19,7 +19,6 @@ class TabLayoutFragment : Fragment() {
 
     private lateinit var binding: FragmentTabLayoutBinding
     lateinit var viewModel: TabLayoutViewModel
-    private val fragmentCache = mutableMapOf<Int, PdfViewerFragment>() // Fragment 재사용
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
