@@ -10,11 +10,14 @@ import androidx.databinding.DataBindingUtil
 import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
+import com.procedure.mobile.data.GlobalData
+import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.data.TokenManager
 import com.procedure.mobile.databinding.ActivityDoMainBinding
 
 class DOMainActivity : AppCompatActivity() {
     private lateinit var binding : ActivityDoMainBinding
+    private lateinit var networkMonitor: NetworkMonitor
     private val viewModel = DOMainViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,6 +33,10 @@ class DOMainActivity : AppCompatActivity() {
         binding = DataBindingUtil.setContentView(this, R.layout.activity_do_main)
         binding.viewModel = viewModel
         binding.lifecycleOwner = this
+
+        networkMonitor = NetworkMonitor(this) { isConnected ->
+            updateNetworkStatusIcon(isConnected)
+        }
 
         TokenManager.init(this)
         TokenManager.saveTokens(viewModel.loginInfo?.accessToken ?: "", viewModel.loginInfo?.refreshToken ?: "")
@@ -115,5 +122,15 @@ class DOMainActivity : AppCompatActivity() {
         }
 
         transaction.commitAllowingStateLoss()
+    }
+
+    private fun updateNetworkStatusIcon(isConnected: Boolean) {
+        if (isConnected) {
+            // 네트워크 연결됨 아이콘
+            GlobalData.networkStatusResource.value = 0
+        } else {
+            // 네트워크 끊김 아이콘
+            GlobalData.networkStatusResource.value = R.drawable.ic_disconnect
+        }
     }
 }

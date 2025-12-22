@@ -12,6 +12,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import com.procedure.mobile.R
+import com.procedure.mobile.data.GlobalData
 import com.procedure.mobile.data.NetworkMonitor
 import com.procedure.mobile.databinding.ViewMenubarBinding
 import com.procedure.mobile.network.SendQueueManager
@@ -87,6 +88,10 @@ class MenuBarView  @JvmOverloads constructor(
                     binding.ivSendQueueStatus.setImageResource(R.drawable.ic_notsend)
                 }
             }
+        }
+
+        GlobalData.networkStatusResource.observe(lifecycleOwner) { res ->
+            viewModel.networkStatusResId.postValue(res)
         }
     }
 

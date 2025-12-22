@@ -9,7 +9,7 @@ class MenuBarViewModel : ViewModel() {
     var lastCurPageNumber: String = "1"
         private set
     val currentPageNumber = MutableLiveData("1")
-    val networkStatusResId = MutableLiveData(R.drawable.ic_disconnect)
+    val networkStatusResId:MutableLiveData<Int> = MutableLiveData(0)
     val sendQueueStatusResId = MutableLiveData(R.drawable.ic_send_complated)
     val cbSyncScrolled = MutableLiveData(true)
     val drawingMode = MutableLiveData(false)
