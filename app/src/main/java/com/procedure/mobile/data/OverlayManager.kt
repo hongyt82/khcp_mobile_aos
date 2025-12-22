@@ -18,10 +18,10 @@ import java.time.LocalDateTime
  *        해당 부분을 위한 부분은 염두해 두고 있음
  *
  */
-class TemplateManager {
+class OverlayManager {
 
     @Volatile
-    private var cached: Template? = null
+    private var cached: OverlayInfo? = null
 
 //    @Volatile
 //    private var pdfPageInfos = ArrayList<PdfPageInfo>()
@@ -37,9 +37,9 @@ class TemplateManager {
      * @throws IllegalArgumentException 파싱 실패 시
      */
     @Synchronized
-    fun loadFromJson(json: String, gson: Gson = Gson()): Template {
+    fun loadFromJson(json: String, gson: Gson = Gson()): OverlayInfo {
         try {
-            val parsed = gson.fromJson(json, Template::class.java)
+            val parsed = gson.fromJson(json, OverlayInfo::class.java)
                 ?: throw IllegalArgumentException("Parsed Template is null")
             cached = parsed
             initializedTemplateEvent.postValue(true)
@@ -52,19 +52,19 @@ class TemplateManager {
 
     /** 이미 만들어진 Template를 직접 주입 */
     @Synchronized
-    fun set(template: Template) {
-        cached = template
+    fun set(overlayInfo: OverlayInfo) {
+        cached = overlayInfo
         initializedTemplateEvent.postValue(true)
     }
 
     /** null 허용 조회 */
-    fun getOrNull(): Template? = cached
+    fun getOrNull(): OverlayInfo? = cached
 
     /**
      * null 비허용 조회.
      * @throws IllegalStateException 값이 아직 없음
      */
-    fun require(): Template = cached ?: throw IllegalStateException("Template is not initialized")
+    fun require(): OverlayInfo = cached ?: throw IllegalStateException("Template is not initialized")
 
     /** 값 제거 */
     @Synchronized

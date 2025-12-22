@@ -40,9 +40,8 @@ import com.procedure.mobile.data.ConstraintsManager
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
-import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.data.OverlayManager
 import com.procedure.mobile.dialog.DialogGroupInPdfPage
-import com.procedure.mobile.dialog.SignatureDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -97,7 +96,7 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
-    val templateManager = TemplateManager()
+    val overlayManager = OverlayManager()
     val constraintsManager = ConstraintsManager()
 
     // region State
@@ -142,8 +141,8 @@ class PdfRendererView @JvmOverloads constructor(
 
     val totalPageCount: Int
         get() {
-            if (templateManager.isInitialized) {
-                return templateManager.getPageCount()
+            if (overlayManager.isInitialized) {
+                return overlayManager.getPageCount()
             }
             return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
         }
@@ -309,7 +308,7 @@ class PdfRendererView @JvmOverloads constructor(
             this,
             pageMargin,
             enableLoadingForPages,
-            templateManager,
+            overlayManager,
             constraintsManager,
             drawingSettings,
             eventChangeEditPageMode,
@@ -369,7 +368,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     fun loadAssetTemplate(assetName:String){
         val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
-        templateManager.loadFromJson(json)
+        overlayManager.loadFromJson(json)
     }
 
     fun loadAssetConstraints(assetName:String){
@@ -683,8 +682,8 @@ class PdfRendererView @JvmOverloads constructor(
 
         // 페이지 인덱스
         var targetPage = info.page - 1
-        if (templateManager.isInitialized) {
-            targetPage = templateManager.findPageNumber(info.page)
+        if (overlayManager.isInitialized) {
+            targetPage = overlayManager.findPageNumber(info.page)
         }
 
         Log.d(
@@ -696,9 +695,9 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun addPdfPage(pageNum:Int): Boolean {
-        if (!templateManager.isInitialized) return false
+        if (!overlayManager.isInitialized) return false
 
-        if(templateManager.insertPage(pageNum+1)){
+        if(overlayManager.insertPage(pageNum+1)){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }
@@ -707,9 +706,9 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun subPdfPage(pageNum:Int): Boolean {
-        if (!templateManager.isInitialized) return false
+        if (!overlayManager.isInitialized) return false
 
-        if (templateManager.removePage(pageNum)){
+        if (overlayManager.removePage(pageNum)){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }
@@ -718,14 +717,14 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun reloadPdfPage(pageIndex:Int): Boolean {
-        if (!templateManager.isInitialized) return false
+        if (!overlayManager.isInitialized) return false
         return false
     }
 
     fun addTextBoxInPage(pageIndex:Int): Boolean {
-        if (!templateManager.isInitialized) return false
+        if (!overlayManager.isInitialized) return false
 
-        if(templateManager.addAttachmentCtrlInPage(pageIndex, "text")){
+        if(overlayManager.addAttachmentCtrlInPage(pageIndex, "text")){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }
@@ -734,9 +733,9 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun addCameraBoxInPage(pageIndex:Int): Boolean {
-        if (!templateManager.isInitialized) return false
+        if (!overlayManager.isInitialized) return false
 
-        if(templateManager.addAttachmentCtrlInPage(pageIndex, "camera")){
+        if(overlayManager.addAttachmentCtrlInPage(pageIndex, "camera")){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }
@@ -745,7 +744,7 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun showDialogGroupInCurrentPage(){
-        val pageTemplate = templateManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
+        val pageTemplate = overlayManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
         val pageConstraints = constraintsManager.getPageInfo(pageTemplate.pdfPageNo) ?: return
 
         val dialog = DialogGroupInPdfPage(

@@ -8,7 +8,7 @@ import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTextInfo
 import com.procedure.mobile.data.PdfTextExtractor
-import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.data.OverlayManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +20,7 @@ class PdfViewerViewModel : ViewModel() {
     var pdfPassword: String? = null
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
-    var templateManager: TemplateManager? = null
+    var overlayManager: OverlayManager? = null
     var listPdfCharInfo: List<PageTextInfo>? = null
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()

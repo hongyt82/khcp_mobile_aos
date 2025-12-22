@@ -3,14 +3,11 @@ package com.procedure.mobile.fragment
 import android.Manifest
 import android.app.AlertDialog
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
-import android.os.Environment
-import android.provider.MediaStore
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -27,7 +24,6 @@ import com.procedure.mobile.data.ControlInfo
 import com.procedure.mobile.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import com.procedure.mobile.network.SendQueueManager
-import com.procedure.mobile.pdfviewer.util.CacheManager
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -67,14 +63,14 @@ class PdfViewerFragment : Fragment() {
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
-        model.templateManager = binding.pdfRenderView.templateManager
+        model.overlayManager = binding.pdfRenderView.overlayManager
 
         initMenuBarView()
         initSearchBarView()
         initPdfRenderView()
         initEditPageBarView()
 
-        model.templateManager?.let { templateManager ->
+        model.overlayManager?.let { templateManager ->
             templateManager.initializedTemplateEvent.observe(viewLifecycleOwner) { initialized ->
                 binding.menuBarView.showEditPageButton(initialized)
             }
@@ -325,7 +321,7 @@ class PdfViewerFragment : Fragment() {
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
     private fun curSearchResultInCurPage(): Boolean {
         val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
-        model.templateManager?.let { templateManager ->
+        model.overlayManager?.let { templateManager ->
             if (templateManager.isInitialized) {
                 val pagPtl = templateManager.getPageTpl(curPageNumber)
                 if (curSearchResult != null && pagPtl != null) {
@@ -402,7 +398,7 @@ class PdfViewerFragment : Fragment() {
             model.tempCameraBox?.let { cameraBox ->
                 cameraBox.setFilePath(savedPath)
                 val info = cameraBox.tag as ControlInfo
-                model.templateManager?.changeImagePathCameraAttachmentCtrlInPage(
+                model.overlayManager?.changeImagePathCameraAttachmentCtrlInPage(
                     info.pageNo,
                     info.id,
                     savedPath
@@ -427,7 +423,7 @@ class PdfViewerFragment : Fragment() {
     }
 
     private fun haveDialogGrupInPage(currentPage: Int): Boolean {
-        binding.pdfRenderView.templateManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
+        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
             binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
                 ?.let { constraintsInPage ->
                     return !constraintsInPage.dialoges.isNullOrEmpty()

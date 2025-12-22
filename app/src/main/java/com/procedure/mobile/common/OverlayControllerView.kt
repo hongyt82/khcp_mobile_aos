@@ -4,7 +4,6 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Build
 import android.text.Editable
 import android.text.InputType
@@ -42,12 +41,11 @@ import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
 import com.procedure.mobile.data.SizePt
-import com.procedure.mobile.data.Template
-import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.data.OverlayInfo
+import com.procedure.mobile.data.OverlayManager
 import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
 import org.mariuszgromada.math.mxparser.*
-import java.net.URL
 import kotlin.math.abs
 
 class OverlayControllerView @JvmOverloads constructor(
@@ -55,7 +53,7 @@ class OverlayControllerView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
     private lateinit var lifecycleOwner: LifecycleOwner
-    var templateManager: TemplateManager? = null
+    var overlayManager: OverlayManager? = null
     var constraintsManager: ConstraintsManager? = null
     private var ppcManager = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
@@ -93,11 +91,11 @@ class OverlayControllerView @JvmOverloads constructor(
 
         curPageNum = pageNo + 1
 
-        var templateTemp: Template? = null
-        if(templateManager!=null && templateManager!!.isInitialized) {
-            templateTemp = templateManager!!.require()
+        var overlayInfoTemp: OverlayInfo? = null
+        if(overlayManager!=null && overlayManager!!.isInitialized) {
+            overlayInfoTemp = overlayManager!!.require()
         }
-        templateTemp?.let{ template ->
+        overlayInfoTemp?.let{ template ->
             for(tpt in template.pages) {
                 if (tpt.page-1 == pageNo) {
                     curPageTpl = tpt
@@ -544,7 +542,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
-            templateManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
                 this.removeView(ctrl)
@@ -559,7 +557,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
             val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
 
-            templateManager?.changePosAndSizeAttachmentCtrlInPage(
+            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
                 pageNo,
                 attachment.id,
                 xpos.toFloat(),
@@ -571,7 +569,7 @@ class OverlayControllerView @JvmOverloads constructor(
         ctrl.setOnClickListener {
             showMultiLineInputDialog(context, ctrl.text.toString(), null) { enteredText ->
                 ctrl.text = enteredText
-                templateManager?.changeTextAttachmentCtrlInPage(
+                overlayManager?.changeTextAttachmentCtrlInPage(
                     pageNo,
                     attachment.id,
                     enteredText
@@ -623,7 +621,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
-            templateManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
                 this.removeView(ctrl)
@@ -638,7 +636,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
             val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
 
-            templateManager?.changePosAndSizeAttachmentCtrlInPage(
+            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
                 pageNo,
                 attachment.id,
                 xpos.toFloat(),

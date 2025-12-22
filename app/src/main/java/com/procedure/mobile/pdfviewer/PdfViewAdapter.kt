@@ -24,7 +24,7 @@ import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
-import com.procedure.mobile.data.TemplateManager
+import com.procedure.mobile.data.OverlayManager
 import com.procedure.mobile.data.PageTpl
 import kotlinx.coroutines.*
 import java.util.concurrent.Executors
@@ -39,7 +39,7 @@ class PdfViewAdapter(
     private val parentView: PdfRendererView,
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean,
-    private val templateManager: TemplateManager,
+    private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,
     private val eventChangeEditPageMode: MutableLiveData<Boolean>? = null,
@@ -65,7 +65,7 @@ class PdfViewAdapter(
     fun reDrawing() { notifyDataSetChanged() }
 
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
-    override fun getItemCount(): Int = if(templateManager.isInitialized)templateManager.getPageCount() else renderer.getPageCount()//템플릿 json 페이지로 페이지 설정
+    override fun getItemCount(): Int = if(overlayManager.isInitialized)overlayManager.getPageCount() else renderer.getPageCount()//템플릿 json 페이지로 페이지 설정
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -105,14 +105,14 @@ class PdfViewAdapter(
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
             itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner, eventChangeEditPageMode)
-            itemBinding.overlayContainer.templateManager = templateManager
+            itemBinding.overlayContainer.overlayManager = overlayManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
-            if(templateManager.isInitialized){
+            if(overlayManager.isInitialized){
                 itemBinding.overlayContainer.curPdfPageNum = 0
-                templateManager.getPageTpl(position+1)?.let { pageTpl ->
+                overlayManager.getPageTpl(position+1)?.let { pageTpl ->
                     currentBoundPage = pageTpl.pdfPageNo - 1
                     itemBinding.overlayContainer.curPdfPageNum = pageTpl.pdfPageNo
                     if (pageTpl.pdfPageNo > 0) {
@@ -249,7 +249,7 @@ class PdfViewAdapter(
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val paths = pair.second
-                    val listPathData = templateManager.setPagePath(pageNo, paths)
+                    val listPathData = overlayManager.setPagePath(pageNo, paths)
                     val ctrlLog = CtrlLog(DocInfo(docId, "20250930", pageNo),
                         CtrlInfo("${pageNo}0000","drawing"), "dide", "{\"paths\"=${listPathData}}")
 
@@ -268,9 +268,9 @@ class PdfViewAdapter(
         }
 
         private fun setDrawingControllerWithPageNo(pageNo: Int) {
-            val paths = templateManager.getPaths(pageNo)
+            val paths = overlayManager.getPaths(pageNo)
             itemBinding.drawControllerView.setPaths(paths)
-            val pageTpl: PageTpl? = templateManager.getPageTpl(pageNo)
+            val pageTpl: PageTpl? = overlayManager.getPageTpl(pageNo)
             pageTpl?.let {
                 itemBinding.drawControllerView.setBasePageSize(it.width.toFloat(), it.height.toFloat())
             }

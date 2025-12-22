@@ -4,7 +4,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PointF
-import com.google.gson.annotations.SerializedName
 
 /**
  * assets/template.json 의 사항을 기반으로 모델 형성함
@@ -17,7 +16,7 @@ import com.google.gson.annotations.SerializedName
 //    val meta: Map<String, Any>? = null // 선택
 //)
 
-data class Template(
+data class OverlayInfo(
     val createDate: String, // 원장 가져와서 시작한 날짜
     val updateDate: String, // 최종 서식화된 사항 저장된 시간
     val startDate: String, // 템플레이트 검수 시작 (임의)
