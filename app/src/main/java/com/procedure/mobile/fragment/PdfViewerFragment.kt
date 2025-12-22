@@ -33,7 +33,7 @@ import java.io.FileOutputStream
 import kotlin.math.abs
 
 class PdfViewerFragment : Fragment() {
-    private lateinit var binding : FragmentPdfViewerBinding
+    private lateinit var binding: FragmentPdfViewerBinding
     private lateinit var model: PdfViewerViewModel
 
     private val TAG: String = "PdfViewerFragment"
@@ -47,10 +47,13 @@ class PdfViewerFragment : Fragment() {
         super.onCreate(savedInstanceState)
 
         model = ViewModelProvider(this).get(PdfViewerViewModel::class.java)
-        model.context = this.requireContext()
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         binding = DataBindingUtil.inflate(inflater, R.layout.fragment_pdf_viewer, container, false)
         binding.viewModel = model
         binding.lifecycleOwner = viewLifecycleOwner
@@ -90,21 +93,22 @@ class PdfViewerFragment : Fragment() {
         return binding.root
     }
 
-    private fun initMenuBarView(){
+    private fun initMenuBarView() {
         binding.menuBarView.viewModel.eventPageNumChange.observe(viewLifecycleOwner) { pageNumber ->
-            if(binding.pdfRenderView.pdfRendererCoreInitialised) {
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 var smoothScroll = true
-                if(abs(curPageNumber-pageNumber) > 3) smoothScroll = false
+                if (abs(curPageNumber - pageNumber) > 3) smoothScroll = false
 
-                oldJumpToPageNumber = pageNumber.toInt()-1
+                oldJumpToPageNumber = pageNumber.toInt() - 1
                 binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
             }
         }
 
         binding.menuBarView.viewModel.drawingMode.observe(viewLifecycleOwner) { drawingMode ->
-            if(binding.pdfRenderView.pdfRendererCoreInitialised) {
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 binding.pdfRenderView.setEnableDrawing(drawingMode)
-                binding.floatingDrawingToolbox.visibility = if(drawingMode) View.VISIBLE else View.GONE
+                binding.floatingDrawingToolbox.visibility =
+                    if (drawingMode) View.VISIBLE else View.GONE
             }
         }
 
@@ -128,7 +132,8 @@ class PdfViewerFragment : Fragment() {
         binding.searchBarView.viewModel.eventSearch.observe(viewLifecycleOwner) { searchText ->
             model.doSearchLine(searchText)
             binding.searchBarView.setSearchCount(model.listSearchResult.size)
-            model.curSearchResultNum = binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+            model.curSearchResultNum =
+                binding.pdfRenderView.setListSearchResult(model.listSearchResult)
         }
 
         binding.searchBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
@@ -139,25 +144,25 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.searchBarView.viewModel.eventBtnClickedPrevious.observe(viewLifecycleOwner) {
-            if(curSearchResultInCurPage()) {
+            if (curSearchResultInCurPage()) {
                 val index = model.previousSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
-            }else{
+            } else {
                 binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
             }
         }
 
         binding.searchBarView.viewModel.eventBtnClickedNext.observe(viewLifecycleOwner) {
-            if(curSearchResultInCurPage()) {
+            if (curSearchResultInCurPage()) {
                 val index = model.nextSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
-            }else{
+            } else {
                 binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
             }
         }
     }
 
-    private fun initEditPageBarView(){
+    private fun initEditPageBarView() {
         binding.editPageBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
             binding.editPageBarView.visibility = View.GONE
             model.eventChangeEditPageMode.postValue(false)
@@ -165,9 +170,9 @@ class PdfViewerFragment : Fragment() {
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
-            val message = "${curPageNumber+1}페이지에 새로운 페이지를 추가하시겠습니까?"
+            val message = "${curPageNumber + 1}페이지에 새로운 페이지를 추가하시겠습니까?"
             showAlertDialog("알림", message) {
-                if(binding.pdfRenderView.addPdfPage(curPageNumber)) {
+                if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
                     binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
@@ -177,13 +182,13 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
-                if(binding.pdfRenderView.subPdfPage(curPageNumber)) {
+                if (binding.pdfRenderView.subPdfPage(curPageNumber)) {
                     binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner){
+        binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner) {
 
         }
 
@@ -203,11 +208,11 @@ class PdfViewerFragment : Fragment() {
             initFloatingDrawingToolbox()
         }
 
-        binding.pdfRenderView.eventGotoSearchResultIndex.observe(viewLifecycleOwner){ curSearchResultNum ->
+        binding.pdfRenderView.eventGotoSearchResultIndex.observe(viewLifecycleOwner) { curSearchResultNum ->
             model.curSearchResultNum = curSearchResultNum
         }
 
-        binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner){ ctrlLog ->
+        binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner) { ctrlLog ->
             Log.d("SQN", "ppcEvent: ${ctrlLog.ctrl.id}, ${ctrlLog.ctrl.type}, ${ctrlLog.value}")
             if (ctrlLog.value.isEmpty()) ctrlLog.value = "empty"
             SendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
@@ -216,7 +221,7 @@ class PdfViewerFragment : Fragment() {
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
             override fun onPdfRenderSuccess() {
                 Thread {
-                    model.extractTextPdfFile()
+                    model.extractTextPdfFile(requireContext())
                     model.isLoadingListPdfLineInfo.postValue(false)
                     Log.w("WORD", "isLoadingListPdfLineInfo(false)")
                 }.start()
@@ -244,6 +249,7 @@ class PdfViewerFragment : Fragment() {
 
             override fun onPdfLoadSuccess(absolutePath: String) {
             }
+
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 curPageNumber = currentPage
@@ -251,7 +257,11 @@ class PdfViewerFragment : Fragment() {
                 val showBtnShowGroupBox = haveDialogGrupInPage(currentPage)
                 val showBtnQrCode = false
 
-                binding.menuBarView.setCurrentPageNumber("$currentPage", showBtnShowGroupBox, showBtnQrCode)
+                binding.menuBarView.setCurrentPageNumber(
+                    "$currentPage",
+                    showBtnShowGroupBox,
+                    showBtnQrCode
+                )
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
             }
         }
@@ -272,22 +282,12 @@ class PdfViewerFragment : Fragment() {
         }
     }
 
-    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
-        model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
-        model.pdfFile?.let {
-            binding.pdfRenderView.initWithFile(it)
-        }
-
-        model.controlsJsonPath?.let { assetName ->
-            binding.pdfRenderView.loadAssetTemplate(assetName)
-        }
-
-        model.constraintsJsonPath?.let { assetName ->
-            binding.pdfRenderView.loadAssetConstraints(assetName)
-        }
-    }
-
-    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
+    fun loadPdfFileFromAssets(
+        pdfFilePath: String,
+        pdfPassword: String? = null,
+        controlsJsonPath: String? = null,
+        constraintsJsonPath: String? = null
+    ) {
         copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
             model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
             model.pdfFile?.let {
@@ -323,7 +323,7 @@ class PdfViewerFragment : Fragment() {
     }
 
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
-    private fun curSearchResultInCurPage(): Boolean{
+    private fun curSearchResultInCurPage(): Boolean {
         val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
         model.templateManager?.let { templateManager ->
             if (templateManager.isInitialized) {
@@ -332,8 +332,8 @@ class PdfViewerFragment : Fragment() {
                     //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
                     if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false
                 }
-            }else{
-                if (curSearchResult != null){
+            } else {
+                if (curSearchResult != null) {
                     //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, curPageNumber = ${curPageNumber}")
                     if (abs(curSearchResult.page - curPageNumber) > 1) return false
                 }
@@ -343,7 +343,7 @@ class PdfViewerFragment : Fragment() {
         return true
     }
 
-    private fun showAlertDialog(title:String, message:String, positiveLisener:() -> Unit){
+    private fun showAlertDialog(title: String, message: String, positiveLisener: () -> Unit) {
         AlertDialog.Builder(requireContext())
             .setTitle(title)
             .setMessage(message)
@@ -372,10 +372,12 @@ class PdfViewerFragment : Fragment() {
                     == PackageManager.PERMISSION_GRANTED -> {
                 openCamera()
             }
+
             shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) -> {
                 Toast.makeText(requireContext(), "카메라 사용 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
+
             else -> {
                 cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
             }
@@ -397,10 +399,14 @@ class PdfViewerFragment : Fragment() {
             val savedPath = saveBitmapToInternalStorage(requireContext(), bitmap)
 
             // 커스텀 뷰에 전달
-            model.tempCameraBox?.let{ cameraBox ->
+            model.tempCameraBox?.let { cameraBox ->
                 cameraBox.setFilePath(savedPath)
                 val info = cameraBox.tag as ControlInfo
-                model.templateManager?.changeImagePathCameraAttachmentCtrlInPage(info.pageNo, info.id, savedPath)
+                model.templateManager?.changeImagePathCameraAttachmentCtrlInPage(
+                    info.pageNo,
+                    info.id,
+                    savedPath
+                )
             }
 
         }
@@ -420,11 +426,12 @@ class PdfViewerFragment : Fragment() {
         )
     }
 
-    private fun haveDialogGrupInPage(currentPage: Int): Boolean{
+    private fun haveDialogGrupInPage(currentPage: Int): Boolean {
         binding.pdfRenderView.templateManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
-            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)?.let{ constraintsInPage ->
-                return !constraintsInPage.dialoges.isNullOrEmpty()
-            }
+            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
+                ?.let { constraintsInPage ->
+                    return !constraintsInPage.dialoges.isNullOrEmpty()
+                }
         }
         return false
     }
@@ -438,5 +445,25 @@ class PdfViewerFragment : Fragment() {
             out.flush()
         }
         return file.absolutePath
+    }
+
+    fun loadPdfFile(
+        pdfFilePath: String,
+        pdfPassword: String? = null,
+        controlsJsonPath: String? = null,
+        constraintsJsonPath: String? = null
+    ) {
+        val pdfFile = File(pdfFilePath)
+
+        if (!pdfFile.exists()) {
+            Log.e("PDF", "PDF 파일이 존재하지 않음: $pdfFilePath")
+            return
+        }
+
+        model.loadPdfFile(pdfFilePath, pdfPassword, controlsJsonPath, constraintsJsonPath)
+
+        model.pdfFile?.let {
+            binding.pdfRenderView.initWithFile(it)
+        }
     }
 }

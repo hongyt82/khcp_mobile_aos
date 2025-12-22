@@ -57,7 +57,7 @@ class SingleTabLayoutViewModel : ViewModel() {
 
         pdfFragment.viewLifecycleOwnerLiveData.observe(lifecycleOwner!!) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {
-                pdfFragment.loadPdfFile(
+                pdfFragment.loadPdfFileFromAssets(
                     pdfPath!!,
                     pdfPassword,
                     controlsJsonPath,

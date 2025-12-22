@@ -87,7 +87,7 @@ class TabLayoutContainerFragment : Fragment() {
             viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
                 if (viewLifecycleOwner != null) {
                     val model = SingleMainViewModel()
-                    viewModel.pdfViewerFragment?.loadPdfFile(
+                    viewModel.pdfViewerFragment?.loadPdfFileFromAssets(
                         model.pdfPath,
                                 model.pdfPassword,
                         model.controlsJsonPath,

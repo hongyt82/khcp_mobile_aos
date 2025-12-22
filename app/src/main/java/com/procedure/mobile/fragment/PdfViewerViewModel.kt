@@ -16,9 +16,7 @@ import java.io.File
 import kotlin.text.replace
 
 class PdfViewerViewModel : ViewModel() {
-    lateinit var context: Context
-
-    var pdfFile: File? = null
+     var pdfFile: File? = null
     var pdfPassword: String? = null
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
@@ -49,7 +47,7 @@ class PdfViewerViewModel : ViewModel() {
         this.constraintsJsonPath = constraintsJsonPath
     }
 
-    fun extractTextPdfFile(){
+    fun extractTextPdfFile(context: Context){
         val pdfTextExtractor = PdfTextExtractor(context)
         if (pdfFile != null) {
             //listPdfCharInfo = pdfTextExtractor.extractAllPages(pdfFile!!)

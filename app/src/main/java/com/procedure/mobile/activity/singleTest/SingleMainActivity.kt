@@ -46,7 +46,7 @@ class SingleMainActivity : AppCompatActivity(){
 
         pdfViewerFragment.viewLifecycleOwnerLiveData.observe(this) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {
-                pdfViewerFragment.loadPdfFile(model.pdfPath,
+                pdfViewerFragment.loadPdfFileFromAssets(model.pdfPath,
                     model.pdfPassword,
                     model.controlsJsonPath,
                     model.constraintsJsonPath)

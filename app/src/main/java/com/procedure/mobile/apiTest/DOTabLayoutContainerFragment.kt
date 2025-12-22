@@ -84,24 +84,25 @@ class DOTabLayoutContainerFragment : Fragment(){
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
-        if (viewModel.pdfViewerFragment == null) {
+        //if (viewModel.pdfViewerFragment == null) {
             viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
 
             viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
                 if (viewLifecycleOwner != null) {
-                    val model = SingleMainViewModel()
+                    //val model = SingleMainViewModel()
                     viewModel.pdfViewerFragment?.loadPdfFile(
-                        model.pdfPath,
-                        model.pdfPassword,
-                        model.controlsJsonPath,
-                        model.constraintsJsonPath)
+                        file.path,
+                        null,
+                        null,
+                        null
+                    )
                 }
             }
 
             trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
-        } else {
-            //viewModel.pdfViewerFragment?.updatePdf(pdfPath) // 이미 존재하면 내용 변경 처리
-        }
+        //} else {
+        //    viewModel.pdfViewerFragment?.updatePdfFile(file.path) // 이미 존재하면 내용 변경 처리
+        //}
 
         // 리스트 숨기기
         viewModel.pdfListFragment.let { trans.hide(it) }
