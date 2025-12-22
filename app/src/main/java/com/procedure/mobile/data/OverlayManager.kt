@@ -26,7 +26,7 @@ class OverlayManager {
 //    @Volatile
 //    private var pdfPageInfos = ArrayList<PdfPageInfo>()
 
-    val initializedTemplateEvent = MutableLiveData<Boolean>(false)
+    val initializedOverlayEvent = MutableLiveData<Boolean>(false)
 
     /** 값이 세팅되어 있는지 여부 */
     val isInitialized: Boolean
@@ -42,10 +42,10 @@ class OverlayManager {
             val parsed = gson.fromJson(json, OverlayInfo::class.java)
                 ?: throw IllegalArgumentException("Parsed Template is null")
             cached = parsed
-            initializedTemplateEvent.postValue(true)
+            initializedOverlayEvent.postValue(true)
             return parsed
         } catch (e: Exception) {
-            Log.d("TemplateManager","${e.message}")
+            Log.d("overlayManager","${e.message}")
             throw IllegalArgumentException("Failed to parse Template from JSON: ${e.message}", e)
         }
     }
@@ -54,7 +54,7 @@ class OverlayManager {
     @Synchronized
     fun set(overlayInfo: OverlayInfo) {
         cached = overlayInfo
-        initializedTemplateEvent.postValue(true)
+        initializedOverlayEvent.postValue(true)
     }
 
     /** null 허용 조회 */
@@ -70,7 +70,7 @@ class OverlayManager {
     @Synchronized
     fun clear() {
         cached = null
-        initializedTemplateEvent.postValue(false)
+        initializedOverlayEvent.postValue(false)
         //pdfPageInfos.clear()
     }
 
@@ -92,7 +92,7 @@ class OverlayManager {
 
             pageTpl.pathData!!.clear()
             pageTpl.pathData!!.addAll(paths.toPathDataList())
-            //Log.d("test", "templateManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
+            //Log.d("test", "overlayManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
         }
         return pageTpl?.pathData
     }

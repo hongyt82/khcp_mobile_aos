@@ -70,11 +70,11 @@ class PdfViewerFragment : Fragment() {
         initPdfRenderView()
         initEditPageBarView()
 
-        model.overlayManager?.let { templateManager ->
-            templateManager.initializedTemplateEvent.observe(viewLifecycleOwner) { initialized ->
+        model.overlayManager?.let { overlayManager ->
+            overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
                 binding.menuBarView.showEditPageButton(initialized)
             }
-            binding.menuBarView.showEditPageButton(templateManager.isInitialized)
+            binding.menuBarView.showEditPageButton(overlayManager.isInitialized)
         }
 
         model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
@@ -321,9 +321,9 @@ class PdfViewerFragment : Fragment() {
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
     private fun curSearchResultInCurPage(): Boolean {
         val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
-        model.overlayManager?.let { templateManager ->
-            if (templateManager.isInitialized) {
-                val pagPtl = templateManager.getPageTpl(curPageNumber)
+        model.overlayManager?.let { overlayManager ->
+            if (overlayManager.isInitialized) {
+                val pagPtl = overlayManager.getPageTpl(curPageNumber)
                 if (curSearchResult != null && pagPtl != null) {
                     //Log.d("WORD", " curSearchResult.page = ${curSearchResult.page}, pagPtl.pdfPageNo = ${pagPtl.pdfPageNo}")
                     if (abs(curSearchResult.page - pagPtl.pdfPageNo) > 1) return false

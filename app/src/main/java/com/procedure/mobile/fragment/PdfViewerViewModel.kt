@@ -6,12 +6,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.data.SearchLineInfo
-import com.procedure.mobile.data.PageTextInfo
 import com.procedure.mobile.data.PdfTextExtractor
 import com.procedure.mobile.data.OverlayManager
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import java.io.File
 import kotlin.text.replace
 
@@ -21,7 +17,7 @@ class PdfViewerViewModel : ViewModel() {
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
     var overlayManager: OverlayManager? = null
-    var listPdfCharInfo: List<PageTextInfo>? = null
+    //var listPdfCharInfo: List<PageTextInfo>? = null
     var listPdfLineInfo: List<SearchLineInfo>? = null
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
     val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
@@ -29,9 +25,6 @@ class PdfViewerViewModel : ViewModel() {
     val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
     val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
     var tempCameraBox:DO_EditableCameraBox? = null
-
-    private val viewModelJob = SupervisorJob()
-    private val viewModelScope = CoroutineScope(Dispatchers.Main + viewModelJob)
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)
