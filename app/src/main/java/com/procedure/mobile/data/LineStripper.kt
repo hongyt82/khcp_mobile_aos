@@ -22,7 +22,7 @@ data class CharInfo(
 data class SearchLineInfo(
     val page: Int,
     val lineText: String,
-    val chars: List<CharInfo>,
+    //val chars: List<CharInfo>,
     val x: Float,
     val y: Float,
     val width: Float,
@@ -122,7 +122,7 @@ class LineStripper : PDFTextStripper() {
                 SearchLineInfo(
                     page = currentPageNo,
                     lineText = text,
-                    chars = chars,
+                    //chars = chars,
                     x = minX,
                     y = minY,
                     width = maxX - minX,

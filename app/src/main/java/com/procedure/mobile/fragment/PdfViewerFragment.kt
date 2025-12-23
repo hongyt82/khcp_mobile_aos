@@ -21,9 +21,13 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.data.ControlInfo
+import com.procedure.mobile.data.PdfTextLineManager
 import com.procedure.mobile.pdfviewer.PdfRendererView
 import com.procedure.mobile.databinding.FragmentPdfViewerBinding
 import com.procedure.mobile.network.SendQueueManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -36,6 +40,9 @@ class PdfViewerFragment : Fragment() {
     private var oldJumpToPageNumber = 0
     private var curPageNumber = 0
     private var parserPageNum = 0
+
+    private val pdfTextLineManager = PdfTextLineManager()
+    private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var imageUri: Uri? = null
 
@@ -69,7 +76,12 @@ class PdfViewerFragment : Fragment() {
         initSearchBarView()
         initPdfRenderView()
         initEditPageBarView()
+        initObserver()
 
+        return binding.root
+    }
+
+    private fun initObserver(){
         model.overlayManager?.let { overlayManager ->
             overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
                 binding.menuBarView.showEditPageButton(initialized)
@@ -86,7 +98,17 @@ class PdfViewerFragment : Fragment() {
             binding.searchBarView.setLoadingViewVisibility(isLoading)
         }
 
-        return binding.root
+        pdfTextLineManager.eventExtractorComplated.observe(viewLifecycleOwner) {
+            model.isLoadingListPdfLineInfo.postValue(false)
+            Log.w("WORD", "isLoadingListPdfLineInfo(false)")
+        }
+
+        pdfTextLineManager.eventSearched.observe(viewLifecycleOwner) {
+            binding.searchBarView.setSearchCount(pdfTextLineManager.listSearchResult.size)
+            pdfTextLineManager.curSearchResultNum =
+                binding.pdfRenderView.setListSearchResult(pdfTextLineManager.listSearchResult)
+            model.isLoadingListPdfLineInfo.postValue(false)
+        }
     }
 
     private fun initMenuBarView() {
@@ -126,34 +148,32 @@ class PdfViewerFragment : Fragment() {
 
     private fun initSearchBarView() {
         binding.searchBarView.viewModel.eventSearch.observe(viewLifecycleOwner) { searchText ->
-            model.doSearchLine(searchText)
-            binding.searchBarView.setSearchCount(model.listSearchResult.size)
-            model.curSearchResultNum =
-                binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+            model.isLoadingListPdfLineInfo.postValue(true)
+            pdfTextLineManager.doSearchLineBinaryAsync(searchText, searchScope)
         }
 
         binding.searchBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
             binding.searchBarView.visibility = View.GONE
             binding.searchBarView.initSearching()
-            model.listSearchResult.clear()
-            binding.pdfRenderView.setListSearchResult(model.listSearchResult)
+            pdfTextLineManager.clearSearchResult()
+            binding.pdfRenderView.setListSearchResult(pdfTextLineManager.listSearchResult)
         }
 
         binding.searchBarView.viewModel.eventBtnClickedPrevious.observe(viewLifecycleOwner) {
             if (curSearchResultInCurPage()) {
-                val index = model.previousSearchResult()
+                val index = pdfTextLineManager.previousSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
             } else {
-                binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
+                binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
             }
         }
 
         binding.searchBarView.viewModel.eventBtnClickedNext.observe(viewLifecycleOwner) {
             if (curSearchResultInCurPage()) {
-                val index = model.nextSearchResult()
+                val index = pdfTextLineManager.nextSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
             } else {
-                binding.pdfRenderView.gotoNearstSearchResult(model.listSearchResult)
+                binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
             }
         }
     }
@@ -205,7 +225,7 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.pdfRenderView.eventGotoSearchResultIndex.observe(viewLifecycleOwner) { curSearchResultNum ->
-            model.curSearchResultNum = curSearchResultNum
+            pdfTextLineManager.curSearchResultNum = curSearchResultNum
         }
 
         binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner) { ctrlLog ->
@@ -216,11 +236,10 @@ class PdfViewerFragment : Fragment() {
 
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
             override fun onPdfRenderSuccess() {
-                Thread {
-                    model.extractTextPdfFile(requireContext())
-                    model.isLoadingListPdfLineInfo.postValue(false)
-                    Log.w("WORD", "isLoadingListPdfLineInfo(false)")
-                }.start()
+                model.pdfFile?.let {
+                    model.isLoadingListPdfLineInfo.postValue(true)
+                    pdfTextLineManager.extractTextPdfFile(requireContext(), it)
+                }
             }
 
             override fun onError(error: Throwable) {
@@ -320,7 +339,7 @@ class PdfViewerFragment : Fragment() {
 
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
     private fun curSearchResultInCurPage(): Boolean {
-        val curSearchResult = model.listSearchResult.getOrNull(model.curSearchResultNum)
+        val curSearchResult = pdfTextLineManager.listSearchResult.getOrNull(pdfTextLineManager.curSearchResultNum)
         model.overlayManager?.let { overlayManager ->
             if (overlayManager.isInitialized) {
                 val pagPtl = overlayManager.getPageTpl(curPageNumber)

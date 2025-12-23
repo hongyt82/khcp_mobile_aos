@@ -12,16 +12,15 @@ import java.io.File
 import kotlin.text.replace
 
 class PdfViewerViewModel : ViewModel() {
-     var pdfFile: File? = null
+    var pdfFile: File? = null
     var pdfPassword: String? = null
     var controlsJsonPath: String? = null
     var constraintsJsonPath: String? = null
+
     var overlayManager: OverlayManager? = null
-    //var listPdfCharInfo: List<PageTextInfo>? = null
-    var listPdfLineInfo: List<SearchLineInfo>? = null
-    val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
+
     val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
-    var curSearchResultNum: Int = 0
+
     val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
     val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
     var tempCameraBox:DO_EditableCameraBox? = null
@@ -45,52 +44,5 @@ class PdfViewerViewModel : ViewModel() {
         this.pdfPassword = pdfPassword
         this.controlsJsonPath = controlsJsonPath
         this.constraintsJsonPath = constraintsJsonPath
-    }
-
-    fun extractTextPdfFile(context: Context){
-        val pdfTextExtractor = PdfTextExtractor(context)
-        if (pdfFile != null) {
-            //listPdfCharInfo = pdfTextExtractor.extractAllPages(pdfFile!!)
-            Log.w("WORD", "extractTextPdfFile() start()")
-            listPdfLineInfo = pdfTextExtractor.extractLinesAndChars(pdfFile!!)
-            Log.w("WORD", "extractTextPdfFile() listPdfLineInfo.size = ${listPdfLineInfo?.size}")
-            Log.w("WORD", "extractTextPdfFile() end()")
-//            for (line in listPdfLineInfo!!) {
-//                Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
-//            }
-        }
-    }
-
-    fun doSearchLine(searchText:String) {
-        listSearchResult.clear()
-        if (listPdfLineInfo == null || searchText.isEmpty() || searchText == " ") return
-
-        for (line in listPdfLineInfo!!) {
-            val lineText = line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")
-            if (lineText.contains(searchText.replace(Regex("[\\s\\p{Cntrl}]+"), ""))) {
-                listSearchResult.add(line)
-            }
-        }
-
-//        for (line in listSearchResult) {
-//            Log.d("WORD", "page: ${line.page}, word: ${line.lineText}")
-//            Log.d("WORD", "page: ${line.page}, word: ${line.lineText.replace(Regex("[\\s\\p{Cntrl}]+"), "")}")
-//        }
-    }
-
-    fun previousSearchResult():Int{
-        curSearchResultNum--
-        if (curSearchResultNum < 0) {
-            curSearchResultNum = 0
-        }
-        return curSearchResultNum
-    }
-
-    fun nextSearchResult():Int{
-        curSearchResultNum++
-        if (curSearchResultNum >= listSearchResult.size) {
-            curSearchResultNum = listSearchResult.size - 1
-        }
-        return curSearchResultNum
     }
 }
