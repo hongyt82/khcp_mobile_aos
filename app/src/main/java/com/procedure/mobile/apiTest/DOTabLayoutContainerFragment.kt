@@ -91,7 +91,7 @@ class DOTabLayoutContainerFragment : Fragment(){
                 if (viewLifecycleOwner != null) {
                     //val model = SingleMainViewModel()
                     viewModel.pdfViewerFragment?.loadPdfFile(
-                        file.path,
+                        file,
                         null,
                         null,
                         null

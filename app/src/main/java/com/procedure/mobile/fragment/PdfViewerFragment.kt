@@ -451,12 +451,21 @@ class PdfViewerFragment : Fragment() {
     ) {
         val pdfFile = File(pdfFilePath)
 
+        loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+    }
+
+    fun loadPdfFile(
+        pdfFile: File,
+        pdfPassword: String? = null,
+        controlsJsonPath: String? = null,
+        constraintsJsonPath: String? = null
+    ) {
         if (!pdfFile.exists()) {
-            Log.e("PDF", "PDF 파일이 존재하지 않음: $pdfFilePath")
+            Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
 
-        model.loadPdfFile(pdfFilePath, pdfPassword, controlsJsonPath, constraintsJsonPath)
+        model.loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it)
