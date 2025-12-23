@@ -17,9 +17,14 @@ import com.procedure.mobile.fragment.PdfViewerFragment
 import java.io.File
 
 class DOTabLayoutContainerFragment : Fragment(){
-    lateinit var loginInfo: DOLoginResult
     private lateinit var binding: FragmentDoTabLayoutContainerBinding
     lateinit var viewModel: DOTabLayoutContainerViewModel
+
+    companion object {
+        fun newInstance(): DOTabLayoutContainerFragment {
+            return DOTabLayoutContainerFragment()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,10 +47,6 @@ class DOTabLayoutContainerFragment : Fragment(){
             loadPdfViewer(file)
         }
 
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
-            handleBackPressed()
-        }
-
         return binding.root
     }
 
@@ -53,7 +54,7 @@ class DOTabLayoutContainerFragment : Fragment(){
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
-        viewModel.pdfListFragment = DOPdfListFragment.newInstance("TabList", loginInfo)
+        viewModel.pdfListFragment = DOPdfListFragment.newInstance("TabList")
         viewModel.pdfListFragment.setEventOpenDocument(viewModel.eventOpenDocument)
 
         trans.add(R.id.containerLayout, viewModel.pdfListFragment, "TabList")
@@ -70,7 +71,10 @@ class DOTabLayoutContainerFragment : Fragment(){
         val trans = fm.beginTransaction()
 
         // PDF가 떠 있다면 hide
-        viewModel.pdfViewerFragment?.let { trans.hide(it) }
+        viewModel.pdfViewerFragment?.let { fragment ->
+            trans.remove(fragment)
+        }
+        viewModel.pdfViewerFragment = null
 
         // 리스트 show
         trans.show(viewModel.pdfListFragment)
@@ -117,16 +121,14 @@ class DOTabLayoutContainerFragment : Fragment(){
      *  PdfViewer → TabList로 전환
      *  --------------------------- */
     fun handleBackPressed(): Boolean {
-        val isPdfVisible = viewModel.pdfViewerFragment?.isVisible == true
+        var isPdfVisible = false
+        if(viewModel.pdfViewerFragment?.isVisible == true) isPdfVisible = true
 
         return if (isPdfVisible) {
             loadTabListFragment()
             true
-       // } else if(viewModel.pdfListFragment.handleBackPressed()){
-       //     true
         } else {
-            showDialogAskFinish()
-            true
+            false
         }
     }
 
@@ -136,15 +138,5 @@ class DOTabLayoutContainerFragment : Fragment(){
         }
     }
 
-    fun showDialogAskFinish(){
-        val dialog = AlertDialog.Builder(context)
-            .setTitle("알림")
-            .setMessage("프로그램을 종료하겠습니까?")
-            .setPositiveButton("확인") { _, _ ->
-                requireActivity().finish()
-            }
-            .setNegativeButton("취소", null)
-            .create()
-        dialog.show()
-    }
+
 }

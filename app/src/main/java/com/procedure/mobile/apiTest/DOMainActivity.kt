@@ -1,10 +1,13 @@
 package com.procedure.mobile.apiTest
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import com.google.android.material.tabs.TabLayout
@@ -23,15 +26,7 @@ class DOMainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        viewModel.loginInfo =  if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra("result_info", DOLoginResult::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra("result_info")
-        }
-
         binding = DataBindingUtil.setContentView(this, R.layout.activity_do_main)
-        binding.viewModel = viewModel
         binding.lifecycleOwner = this
 
         networkMonitor = NetworkMonitor(this) { isConnected ->
@@ -39,89 +34,135 @@ class DOMainActivity : AppCompatActivity() {
         }
 
         TokenManager.init(this)
-        TokenManager.saveTokens(viewModel.loginInfo?.accessToken ?: "", viewModel.loginInfo?.refreshToken ?: "")
+        TokenManager.saveTokens(GlobalData.loginInfo?.accessToken ?: "", GlobalData.loginInfo?.refreshToken ?: "")
 
         setupObservers()
+        setupTabLayout()
         setupAddTabButton()
+        setupBackPress()
 
-        viewModel.addTab()
+        viewModel.addTab() // 최초 탭
     }
 
+    // ---------------------------
+    // LiveData Observe
+    // ---------------------------
     private fun setupObservers() {
+
         viewModel.tabs.observe(this) { tabs ->
             binding.tabLayout.removeAllTabs()
-            tabs.forEachIndexed { index, tabItem ->
-                val tab = binding.tabLayout.newTab()
-                tab.customView = createTabView(tabItem, index)
-                binding.tabLayout.addTab(tab)
+            tabs.forEachIndexed { index, tab ->
+                val tabView = createTabView(tab, index)
+                binding.tabLayout.addTab(
+                    binding.tabLayout.newTab().setCustomView(tabView),
+                    index == viewModel.selectedTabIndex.value
+                )
             }
         }
 
         viewModel.selectedTabIndex.observe(this) { index ->
-            showSelectedTabFragment(index)
+            showFragment(index)
+            binding.tabLayout.getTabAt(index)?.select()
         }
+    }
 
+    // ---------------------------
+    // TabLayout
+    // ---------------------------
+    private fun setupTabLayout() {
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
-                val tabView = tab.customView
-                tabView?.findViewById<TextView>(R.id.tab_title)?.setTextColor(Color.BLACK)
-                viewModel.selectedTabIndex.postValue(tab.position)
+                viewModel.selectedTabIndex.value = tab.position
             }
 
-            override fun onTabUnselected(tab: TabLayout.Tab) {
-                val tabView = tab.customView
-                tabView?.findViewById<TextView>(R.id.tab_title)?.setTextColor(Color.GRAY)
-            }
-
+            override fun onTabUnselected(tab: TabLayout.Tab) {}
             override fun onTabReselected(tab: TabLayout.Tab) {}
         })
     }
 
     private fun setupAddTabButton() {
         binding.btnAddTab.setOnClickListener {
-            val newIndex = viewModel.addTab()
-            binding.tabLayout.getTabAt(newIndex)?.select()
+            viewModel.addTab()
         }
     }
 
-    private fun createTabView(tabItem: TabItem, index: Int): View {
-        val tabView = layoutInflater.inflate(R.layout.daon_tab, null)
-        val titleView = tabView.findViewById<TextView>(R.id.tab_title)
-        val btnClose = tabView.findViewById<ImageButton>(R.id.btn_close_tab)
+    private fun createTabView(tab: TabItem, index: Int): View {
+        val view = layoutInflater.inflate(R.layout.daon_tab, null)
+        val title = view.findViewById<TextView>(R.id.tab_title)
+        val close = view.findViewById<ImageButton>(R.id.btn_close_tab)
 
-        if  (index == 0){
-            btnClose.visibility = View.GONE
-        }
+        title.text = tab.title
 
-        titleView.text = tabItem.title
-
-        btnClose.setOnClickListener {
+        if (index == 0) close.visibility = View.GONE
+        close.setOnClickListener {
             viewModel.removeTab(index)
         }
-
-        return tabView
+        return view
     }
 
-    fun showSelectedTabFragment(tabIndex: Int) {
-        val tab = viewModel.tabs.value!![tabIndex]
-        val fragment = viewModel.getFragment(tab.id) ?: tab.fragment
+    // ---------------------------
+    // Fragment 처리 (핵심)
+    // ---------------------------
+    private fun showFragment(index: Int) {
+        val tab = viewModel.getTab(index) ?: return
+        val fm = supportFragmentManager
+        val tx = fm.beginTransaction()
 
-        // replace 대신 show/hide 방식으로 기존 Fragment 재사용
-        val transaction = supportFragmentManager.beginTransaction()
+        val tag = tab.id
+        var target = fm.findFragmentByTag(tag)
 
-        // 이미 추가된 Fragment는 hide
-        viewModel.tabs.value!!.forEach {
-            val frag = viewModel.getFragment(it.id)
-            if (frag != null && frag.isAdded) transaction.hide(frag)
+        if (target == null) {
+            target = DOTabLayoutContainerFragment.newInstance()
+            tx.add(R.id.fragmentContainer, target, tag)
         }
 
-        if (fragment.isAdded) {
-            transaction.show(fragment)
-        } else {
-            transaction.add(R.id.fragmentContainer, fragment, tab.id)
+        fm.fragments.forEach {
+            if (it == target) tx.show(it)
+            else tx.hide(it)
         }
 
-        transaction.commitAllowingStateLoss()
+        tx.commitAllowingStateLoss()
+    }
+
+    // ---------------------------
+    // Back Press
+    // ---------------------------
+    private fun setupBackPress() {
+        onBackPressedDispatcher.addCallback(this) {
+            val index = viewModel.selectedTabIndex.value ?: 0
+            val fm = supportFragmentManager
+            val tab = viewModel.getTab(index) ?: return@addCallback
+            val tag = tab.id
+            val target = fm.findFragmentByTag(tag) as DOTabLayoutContainerFragment
+
+            if (target.handleBackPressed()) return@addCallback
+
+            if (index == 0) {
+                showExitDialog()
+            } else {
+                showCloseTabDialog(index)
+            }
+        }
+    }
+
+    private fun showCloseTabDialog(index: Int) {
+        AlertDialog.Builder(this)
+            .setTitle("알림")
+            .setMessage("현재 탭을 종료하시겠습니까?")
+            .setPositiveButton("확인") { _, _ ->
+                viewModel.removeTab(index)
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
+    private fun showExitDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("알림")
+            .setMessage("프로그램을 종료하시겠습니까?")
+            .setPositiveButton("확인") { _, _ -> finish() }
+            .setNegativeButton("취소", null)
+            .show()
     }
 
     private fun updateNetworkStatusIcon(isConnected: Boolean) {

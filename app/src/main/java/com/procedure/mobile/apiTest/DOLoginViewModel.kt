@@ -32,6 +32,5 @@ class DOLoginViewModel(
                 loginFailEvent.postValue("네트워크 확인이 필요합니다.\n${e.message}")
             }
         }
-
     }
 }

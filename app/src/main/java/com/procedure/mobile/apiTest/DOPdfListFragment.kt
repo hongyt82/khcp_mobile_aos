@@ -22,7 +22,6 @@ import java.io.File
 import kotlin.getValue
 
 class DOPdfListFragment : Fragment(){
-    lateinit var loginInfo: DOLoginResult
     private var eventOpenDocument:MutableLiveData<File>? = null
 
     private lateinit var binding: FragmentDoPdflistBinding
@@ -38,9 +37,8 @@ class DOPdfListFragment : Fragment(){
     private var parentTag: String? = null
 
     companion object {
-        fun newInstance(tag: String, loginInfo: DOLoginResult): DOPdfListFragment {
+        fun newInstance(tag: String): DOPdfListFragment {
             val fragment = DOPdfListFragment()
-            fragment.loginInfo = loginInfo
             fragment.arguments = Bundle().apply { putString("tag", tag) }
             return fragment
         }

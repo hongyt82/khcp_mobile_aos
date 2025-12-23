@@ -11,6 +11,8 @@ import com.procedure.mobile.apiTest.api.DOApiClientLogin
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.repository.DOLoginRepository
 import com.procedure.mobile.apiTest.api.repository.DOLoginViewModelFactory
+import com.procedure.mobile.data.GlobalData
+import com.procedure.mobile.data.TokenManager
 import com.procedure.mobile.databinding.ActivityDoLoginBinding
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.showMessage
@@ -55,7 +57,8 @@ class DOLogInActivity : AppCompatActivity() {
         }
 
         viewModel.loginSuccessEvent.observe(this) { result ->
-            startMainActivity(result)
+            GlobalData.loginInfo = result
+            startMainActivity()
         }
 
         viewModel.loginFailEvent.observe(this) {
@@ -63,9 +66,8 @@ class DOLogInActivity : AppCompatActivity() {
         }
     }
 
-    private fun startMainActivity(result: DOLoginResult) {
+    private fun startMainActivity() {
         val intent = android.content.Intent(this, DOMainActivity::class.java)
-        intent.putExtra("result_info", result)
         startActivity(intent)
         finish()
     }
