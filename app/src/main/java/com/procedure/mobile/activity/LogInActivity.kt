@@ -20,6 +20,7 @@ import com.procedure.mobile.isPhone
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.onRequestPermissionsResultCustom
 import com.procedure.mobile.R
+import com.procedure.mobile.common.LoadingDialogManager
 import com.procedure.mobile.data.AccountStorage
 import com.procedure.mobile.databinding.ActivityLoginBinding
 import com.procedure.mobile.network.repository.LoginRepository
@@ -81,10 +82,12 @@ class LogInActivity : AppCompatActivity() {
         }
 
         viewModel.loginSuccessEvent.observe(this) {
+            LoadingDialogManager.hide()
             startMainActivity()
         }
 
         viewModel.loginFailEvent.observe(this) {
+            LoadingDialogManager.hide()
             showMessage("로그인 실패", it)
         }
 
@@ -94,6 +97,11 @@ class LogInActivity : AppCompatActivity() {
                     viewModel.sabunText.value = account
                 }
             }
+        }
+
+        viewModel.showLoadingDialog.observe(this) { show ->
+            if (show) LoadingDialogManager.show(this, "로그인 중입니다...")
+            else LoadingDialogManager.hide()
         }
     }
 

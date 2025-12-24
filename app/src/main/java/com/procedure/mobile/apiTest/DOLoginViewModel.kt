@@ -15,6 +15,8 @@ class DOLoginViewModel(
     val showToastEvent = MutableLiveData<String>()
     val loginSuccessEvent = MutableLiveData<DOLoginResult>()
     val loginFailEvent = MutableLiveData<String>()
+    val showLoadingDialog = MutableLiveData<Boolean>()
+
 
     fun onLoginClick(){
         val id = idText.value ?: ""
@@ -24,6 +26,8 @@ class DOLoginViewModel(
             showToastEvent.value = "아이디와 비밀번호를 입력해주세요."
             return
         }
+        showLoadingDialog.value = true
+
         viewModelScope.launch {
             try {
                 val result = repo.login(id, password)

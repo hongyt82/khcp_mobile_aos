@@ -23,6 +23,7 @@ class LoginViewModel(
     val loginSuccessEvent = MutableLiveData<Unit>()
     val loginFailEvent = MutableLiveData<String>()
     val toggleTestEvent = MutableLiveData<Unit>()
+    val showLoadingDialog = MutableLiveData<Boolean>()
 
     private var modeCount = 2
     var testCount = 0
@@ -63,6 +64,8 @@ class LoginViewModel(
             showToastEvent.value = "사번을 입력해주세요."
             return
         }
+
+        showLoadingDialog.value = true
 
         viewModelScope.launch {
             try {
