@@ -52,20 +52,20 @@ class PdfViewAdapter(
     var docId:String = "5455n"
 
     // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
-    private val adapterJob = SupervisorJob()
-    private val adapterScope = CoroutineScope(adapterJob + Dispatchers.Main.immediate)
+//    private val adapterJob = SupervisorJob()
+    private val adapterScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     // 🟩 Single-thread dispatcher for PDF rendering to avoid concurrent renderer races
-    private val pdfDispatcher = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "pdf-render-thread").apply { isDaemon = true }
-    }.asCoroutineDispatcher()
+//    private val pdfDispatcher = Executors.newSingleThreadExecutor { r ->
+//        Thread(r, "pdf-render-thread").apply { isDaemon = true }
+//    }.asCoroutineDispatcher()
 
     fun clearDrawing() { doClearDraw = true; notifyDataSetChanged() }
 
     fun reDrawing() { notifyDataSetChanged() }
 
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
-    override fun getItemCount(): Int = if(overlayManager.isInitialized)overlayManager.getPageCount() else renderer.getPageCount()//템플릿 json 페이지로 페이지 설정
+    override fun getItemCount(): Int = if(overlayManager.isInitialized)overlayManager.getPageCount() else renderer.pageCount()//템플릿 json 페이지로 페이지 설정
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
         PdfPageViewHolder(
@@ -79,7 +79,7 @@ class PdfViewAdapter(
 
     override fun onViewRecycled(holder: PdfPageViewHolder) {
         super.onViewRecycled(holder)
-        holder.cancelJobs()
+        holder.recycle()
     }
 
     fun setSearchResult(searchResults:List<SearchLineInfo>) {
@@ -87,6 +87,12 @@ class PdfViewAdapter(
         listSearchResult.addAll(searchResults)
         notifyDataSetChanged()
     }
+
+//    fun clear() {
+//        adapterJob.cancelChildren()
+//        adapterJob.cancel()
+//        pdfDispatcher.close()
+//    }
 
     inner class PdfPageViewHolder(private val itemBinding: ListItemPdfPageBinding) :
         RecyclerView.ViewHolder(itemBinding.root) {
@@ -101,6 +107,8 @@ class PdfViewAdapter(
             Log.d("PDF_BIND", "bind position=$position")
             cancelJobs()
             hasRealBitmap = false
+
+            itemBinding.pageView.setImageDrawable(null)
 
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
@@ -138,34 +146,20 @@ class PdfViewAdapter(
         }
 
         private fun loadPage(position: Int) {
+            currentBoundPage = position //새로 추가했으나 제대로 동작하는 확인 필요
+
             loadJob = adapterScope.launch {
+                val boundPage = currentBoundPage
                 waitForLayout(itemBinding.pageView)
-                if (currentBoundPage != position) return@launch
-
-                val size: Size = renderer.awaitPageDimensions(position) ?: return@launch
-
-                val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
-                    ?: itemBinding.root.width.takeIf { it > 0 }
-                    ?: context.resources.displayMetrics.widthPixels
-                val height = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
-                itemBinding.updateLayoutParams(height)
-
-                val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(position) }
-                if (cached != null && currentBoundPage == position) {
-                    Log.d("PDF_BIND", "applyBitmap(pageN0=${position})")
-                    applyBitmap(position, cached)
-                    return@launch
+                if (currentBoundPage != boundPage) return@launch
+                itemBinding.pageView.post {
+                    val width = itemBinding.pageView.width
+                    renderer.requestBitmap(boundPage, width) { bitmap ->
+                        bitmap?.let { bm ->
+                            applyBitmap(boundPage, bm)
+                        }
+                    }
                 }
-
-                val rendered = withContext(pdfDispatcher) {
-                    Log.d("PDF_BIND", "renderer.renderPageAwait(pageN0=${position}, actualWidth=${actualWidth}, height=${height})")
-                    renderer.renderPageAwait(position, actualWidth, height)
-                }
-                if (rendered != null && currentBoundPage == position) {
-                    Log.d("PDF_BIND", "renderer.pageN0=${position} success")
-                    applyBitmap(position, rendered)
-                    renderer.schedulePrefetch(position, actualWidth, height, parentView.getScrollDirection())
-                } else retryRenderOnce(position, actualWidth, height)
             }
 
             startPersistentFallbackRender(position)
@@ -173,45 +167,48 @@ class PdfViewAdapter(
 
 
         private fun applyBitmap(page: Int, bmp: Bitmap) {
+            if (page != currentBoundPage) return   // ⭐ 핵심 방어
+
             itemBinding.pageView.setImageBitmap(bmp)
             hasRealBitmap = true
             applyFadeInAnimation(itemBinding.pageView)
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility = View.GONE
         }
 
-        private fun retryRenderOnce(page: Int, width: Int, height: Int) {
-            Log.d("PDF_BIND", "retryRenderOnce(page=${page}, width=${width}, height=${height})")
-            adapterScope.launch {
-                val rendered = withContext(pdfDispatcher) { renderer.renderPageAwait(page, width, height) }
-                if (rendered != null && page == currentBoundPage && !hasRealBitmap) applyBitmap(page, rendered)
-            }
-        }
+//        private fun retryRenderOnce(page: Int, width: Int, height: Int) {
+//            Log.d("PDF_BIND", "retryRenderOnce(page=${page}, width=${width}, height=${height})")
+//            adapterScope.launch {
+//                val rendered = withContext(pdfDispatcher) { renderer.renderPageAwait(page, width, height) }
+//                if (rendered != null && page == currentBoundPage && !hasRealBitmap) applyBitmap(page, rendered)
+//            }
+//        }
 
 
         private fun startPersistentFallbackRender(page: Int, retries: Int = 8, delayMs: Long = 250L) {
-            fallbackRunnable?.let { fallbackHandler.removeCallbacks(it) }
-            var attempt = 0
-
-            // task 변수를 먼저 선언
-            lateinit var task: Runnable
-            task = object : Runnable {
-                override fun run() {
-                    if (currentBoundPage != page || hasRealBitmap) return
-
-                    adapterScope.launch {
-                        val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(page) }
-                        if (cached != null && currentBoundPage == page) {
-                            applyBitmap(page, cached)
-                        } else if (++attempt < retries) {
-                            // Runnable 변수 task를 사용
-                            fallbackHandler.postDelayed(task, delayMs)
-                        }
-                    }
-                }
-            }
-
-            fallbackRunnable = task
-            fallbackHandler.postDelayed(task, delayMs)
+//            fallbackRunnable?.let { fallbackHandler.removeCallbacks(it) }
+//            val boundPage = currentBoundPage
+//            var attempt = 0
+//
+//            // task 변수를 먼저 선언
+//            lateinit var task: Runnable
+//            task = object : Runnable {
+//                override fun run() {
+//                    if (currentBoundPage != boundPage || hasRealBitmap) return
+//
+//                    adapterScope.launch {
+//                        val cached = withContext(Dispatchers.IO) { renderer.getBitmapFromCache(boundPage) }
+//                        if (cached != null && currentBoundPage == boundPage) {
+//                            applyBitmap(boundPage, cached)
+//                        } else if (++attempt < retries) {
+//                            // Runnable 변수 task를 사용
+//                            fallbackHandler.postDelayed(task, delayMs)
+//                        }
+//                    }
+//                }
+//            }
+//
+//            fallbackRunnable = task
+//            fallbackHandler.postDelayed(task, delayMs)
         }
 
 
@@ -225,17 +222,17 @@ class PdfViewAdapter(
 
         // recalc when bind called during scrolling
         fun recalculateSize() {
-            val page = currentBoundPage
-            if (page < 0) return
-            renderer.getPageDimensionsAsync(page) { size ->
-                itemBinding.pageView.post {
-                    val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
-                        ?: itemBinding.root.width.takeIf { it > 0 }
-                        ?: context.resources.displayMetrics.widthPixels
-                    val h = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
-                    if (h != itemBinding.root.height) itemBinding.updateLayoutParams(h)
-                }
-            }
+//            val page = currentBoundPage
+//            if (page < 0) return
+//            renderer.getPageDimensionsAsync(page) { size ->
+//                itemBinding.pageView.post {
+//                    val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
+//                        ?: itemBinding.root.width.takeIf { it > 0 }
+//                        ?: context.resources.displayMetrics.widthPixels
+//                    val h = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
+//                    if (h != itemBinding.root.height) itemBinding.updateLayoutParams(h)
+//                }
+//            }
         }
 
         private fun initDrawingController(position: Int) {
@@ -277,10 +274,19 @@ class PdfViewAdapter(
         }
 
         fun cancelJobs() {
-            try { if (currentBoundPage >= 0) renderer.cancelRender(currentBoundPage) } catch (_: Exception) {}
+            try {
+                if (currentBoundPage >= 0) renderer.cancel(currentBoundPage)
+            } catch (_: Exception) {}
+
             loadJob?.cancel()
             loadJob = null
-            fallbackRunnable?.let { fallbackHandler.removeCallbacks(it); fallbackRunnable = null }
+
+            fallbackRunnable?.let {
+                fallbackHandler.removeCallbacks(it)
+                fallbackRunnable = null
+            }
+
+            hasRealBitmap = false
         }
 
         private fun ListItemPdfPageBinding.updateLayoutParams(height: Int) {
@@ -299,11 +305,11 @@ class PdfViewAdapter(
                 duration = 300
             })
         }
+
+        fun recycle() {
+            currentBoundPage = -1
+        }
     }
 
-    fun clear() {
-        adapterJob.cancelChildren()
-        adapterJob.cancel()
-        pdfDispatcher.close()
-    }
+
 }

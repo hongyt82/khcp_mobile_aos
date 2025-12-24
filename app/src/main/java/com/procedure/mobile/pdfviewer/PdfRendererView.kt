@@ -144,7 +144,7 @@ class PdfRendererView @JvmOverloads constructor(
             if (overlayManager.isInitialized) {
                 return overlayManager.getPageCount()
             }
-            return pdfRendererCore.getPageCount() //기존 pdf 페이지 수
+            return pdfRendererCore.pageCount() //기존 pdf 페이지 수
         }
 
     val eventInitedRenderCore = MutableLiveData<Unit>()
@@ -239,9 +239,9 @@ class PdfRendererView @JvmOverloads constructor(
         statusListener?.onPdfRenderStart()
         viewScope.launch {
             try {
-                val fileDescriptor = PdfRendererCore.getFileDescriptor(file)
+                val fileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
                 val renderer =
-                    PdfRendererCore.create(context, fileDescriptor, cacheIdentifier, cacheStrategy)
+                    PdfRendererCore.create(fileDescriptor)
                 withContext(Dispatchers.Main) {
                     initializeRenderer(renderer)
                     statusListener?.onPdfLoadSuccess(file.absolutePath)
@@ -269,7 +269,7 @@ class PdfRendererView @JvmOverloads constructor(
                 val fileDescriptor =
                     context.contentResolver.openFileDescriptor(uri, "r") ?: return@launch
                 val renderer =
-                    PdfRendererCore.create(context, fileDescriptor, cacheIdentifier, cacheStrategy)
+                    PdfRendererCore.create(fileDescriptor)
                 withContext(Dispatchers.Main) {
                     initializeRenderer(renderer)
                     statusListener?.onPdfLoadSuccess("uri:$uri")
@@ -332,7 +332,7 @@ class PdfRendererView @JvmOverloads constructor(
                 totalPageCount = { totalPageCount },
                 updatePage = { updatePageNumberDisplay(it) },
                 schedulePrefetch = { page ->
-                    pdfRendererCore.schedulePrefetch(page, recyclerView.width, recyclerView.height, 0)
+                    //pdfRendererCore.schedulePrefetch(page, recyclerView.width, recyclerView.height, 0)
                 }
             )
         )
@@ -486,13 +486,18 @@ class PdfRendererView @JvmOverloads constructor(
      */
     fun closePdfRender() {
         if (pdfRendererCoreInitialised) {
-            pdfRendererCore.closePdfRender()
+            pdfRendererCore.clear()
             pdfRendererCoreInitialised = false
         }
     }
 
-    private suspend fun getBitmapByPage(page: Int): Bitmap? {
-        return pdfRendererCore.getBitmapFromCache(page)
+//    private suspend fun getBitmapByPage(page: Int): Bitmap? {
+//        return pdfRendererCore.
+//    }
+
+    private fun getBitmapByPage(page: Int, callback: (Bitmap?) -> Unit){
+        val reqWidth = recyclerView.width
+        pdfRendererCore.requestBitmap(page, reqWidth, callback)
     }
 
     /**
@@ -500,11 +505,11 @@ class PdfRendererView @JvmOverloads constructor(
      *
      * @return List of Bitmap pages.
      */
-    suspend fun getLoadedBitmaps(): List<Bitmap> {
-        return (0 until totalPageCount).mapNotNull { page ->
-            getBitmapByPage(page)
-        }
-    }
+//    suspend fun getLoadedBitmaps(): List<Bitmap> {
+//        return (0 until totalPageCount).mapNotNull { page ->
+//            getBitmapByPage(page)
+//        }
+//    }
 
     /**
      * Enables or disables zoom functionality on the PDF pages.
@@ -521,13 +526,13 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     private fun preloadCacheIntoMemory() {
-        viewScope.launch {
-            pdfRendererCore.let { renderer ->
-                (0 until renderer.getPageCount()).forEach { pageNo ->
-                    renderer.getBitmapFromCache(pageNo)
-                }
-            }
-        }
+//        viewScope.launch {
+//            pdfRendererCore.let { renderer ->
+//                (0 until renderer.pageCount()).forEach { pageNo ->
+//                    renderer.getBitmapFromCache(pageNo)
+//                }
+//            }
+//        }
     }
 
     override fun onDetachedFromWindow() {
@@ -606,11 +611,11 @@ class PdfRendererView @JvmOverloads constructor(
         Log.d("test","Pdf Rendee reDrawing")
     }
 
-    suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
-        if(!pdfRendererCore.getIsRenderOpen()) return null
-        Log.d("test","getBitmapFromPdfPage()")
-        return pdfRendererCore.getBitmapFromCache(pageNo)
-    }
+//    suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
+//        if(!pdfRendererCore.getIsRenderOpen()) return null
+//        Log.d("test","getBitmapFromPdfPage()")
+//        return pdfRendererCore.getBitmapFromCache(pageNo)
+//    }
 
     override fun onConfigurationChanged(newConfig: Configuration?) {
         super.onConfigurationChanged(newConfig)
