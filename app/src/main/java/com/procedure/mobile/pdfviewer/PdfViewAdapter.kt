@@ -162,7 +162,7 @@ class PdfViewAdapter(
                 }
             }
 
-            startPersistentFallbackRender(position)
+            //startPersistentFallbackRender(position)
         }
 
 
@@ -184,7 +184,7 @@ class PdfViewAdapter(
 //        }
 
 
-        private fun startPersistentFallbackRender(page: Int, retries: Int = 8, delayMs: Long = 250L) {
+//        private fun startPersistentFallbackRender(page: Int, retries: Int = 8, delayMs: Long = 250L) {
 //            fallbackRunnable?.let { fallbackHandler.removeCallbacks(it) }
 //            val boundPage = currentBoundPage
 //            var attempt = 0
@@ -209,7 +209,7 @@ class PdfViewAdapter(
 //
 //            fallbackRunnable = task
 //            fallbackHandler.postDelayed(task, delayMs)
-        }
+//        }
 
 
         // waits until view has a width > 0 (one-shot)
@@ -222,17 +222,17 @@ class PdfViewAdapter(
 
         // recalc when bind called during scrolling
         fun recalculateSize() {
-//            val page = currentBoundPage
-//            if (page < 0) return
-//            renderer.getPageDimensionsAsync(page) { size ->
-//                itemBinding.pageView.post {
-//                    val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
-//                        ?: itemBinding.root.width.takeIf { it > 0 }
-//                        ?: context.resources.displayMetrics.widthPixels
-//                    val h = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
-//                    if (h != itemBinding.root.height) itemBinding.updateLayoutParams(h)
-//                }
-//            }
+            val page = currentBoundPage
+            if (page < 0) return
+            renderer.getPageDimensionsAsync(page) { size ->
+                itemBinding.pageView.post {
+                    val actualWidth = itemBinding.pageView.width.takeIf { it > 0 }
+                        ?: itemBinding.root.width.takeIf { it > 0 }
+                        ?: context.resources.displayMetrics.widthPixels
+                    val h = max(1, (actualWidth / size.width.toFloat() * size.height).toInt())
+                    if (h != itemBinding.root.height) itemBinding.updateLayoutParams(h)
+                }
+            }
         }
 
         private fun initDrawingController(position: Int) {

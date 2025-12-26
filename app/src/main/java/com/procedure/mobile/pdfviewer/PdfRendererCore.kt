@@ -16,6 +16,7 @@ import kotlinx.coroutines.sync.withLock
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.collections.filter
 import kotlin.math.abs
 import kotlin.coroutines.resume
 
@@ -53,7 +54,7 @@ class PdfRendererCore private constructor(
         width: Int,
         callback: (Bitmap?) -> Unit
     ) {
-        val key = "p$page-$width"
+        val key = "p$page"
 
         cache.get(key)?.let {
             callback(it)
@@ -75,5 +76,46 @@ class PdfRendererCore private constructor(
                 withContext(Dispatchers.Main) { callback(null) }
             }
         }
+    }
+
+    fun getPageDimensionsAsync(pageNo: Int, callback: (Size) -> Unit) {
+        val key = "p$pageNo"
+
+        cache.get(key)?.let {
+            callback(Size(it.width, it.height))
+            return
+        }
+
+        scope.launch {
+            val size = withPdfPage(pageNo) { Size(it.width, it.height) } ?: Size(1,1)
+            withContext(Dispatchers.Main) { callback(size) }
+        }
+    }
+
+    private suspend fun <T> withPdfPage(pageNo: Int, block: (PdfRenderer.Page) -> T): T? =
+        withContext(Dispatchers.IO) {
+            try {
+                pdfRenderer.openPage(pageNo).use(block)
+            } catch (_: Exception) { null }
+        }
+
+    fun schedulePrefetch(currentPage: Int, width: Int, height: Int, direction: Int) {
+//        prefetchJob?.cancel()
+//        prefetchJob = scope.launch {
+//            delay(100)
+//            val range = when(direction) {
+//                1 -> (currentPage+1)..(currentPage+prefetchDistance)
+//                -1 -> (currentPage-prefetchDistance) until currentPage
+//                else -> (currentPage-prefetchDistance)..(currentPage+prefetchDistance)
+//            }
+//            range.filter { it in 0 until getPageCount() }.forEach { pageNo ->
+//                if (!cacheManager.pageExistsInCache(pageNo)) {
+//                    val size = pageDimensionCache[pageNo] ?: Size(width, height)
+//                    val aspectRatio = size.width.toFloat()/size.height.toFloat()
+//                    val h = (width / aspectRatio).toInt()
+//                    scope.launch { renderPageAwait(pageNo, width, h) }
+//                }
+//            }
+//        }
     }
 }

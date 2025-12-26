@@ -332,7 +332,7 @@ class PdfRendererView @JvmOverloads constructor(
                 totalPageCount = { totalPageCount },
                 updatePage = { updatePageNumberDisplay(it) },
                 schedulePrefetch = { page ->
-                    //pdfRendererCore.schedulePrefetch(page, recyclerView.width, recyclerView.height, 0)
+                    pdfRendererCore.schedulePrefetch(page, recyclerView.width, recyclerView.height, 0)
                 }
             )
         )
@@ -360,7 +360,7 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
         // Start preloading cache into memory immediately after setting up adapter and RecyclerView
-        preloadCacheIntoMemory()
+        //preloadCacheIntoMemory()
         eventInitedRenderCore.postValue(Unit)
 
         pdfViewAdapter.ppcEvent.observe(lifecycleOwner) { ppcEvent.postValue(it) }
@@ -525,7 +525,7 @@ class PdfRendererView @JvmOverloads constructor(
         return isZoomEnabled
     }
 
-    private fun preloadCacheIntoMemory() {
+//    private fun preloadCacheIntoMemory() {
 //        viewScope.launch {
 //            pdfRendererCore.let { renderer ->
 //                (0 until renderer.pageCount()).forEach { pageNo ->
@@ -533,7 +533,7 @@ class PdfRendererView @JvmOverloads constructor(
 //                }
 //            }
 //        }
-    }
+//    }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
