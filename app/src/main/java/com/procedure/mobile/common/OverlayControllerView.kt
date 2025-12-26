@@ -43,6 +43,7 @@ import com.procedure.mobile.data.PdfOverlayControl
 import com.procedure.mobile.data.SizePt
 import com.procedure.mobile.data.OverlayInfo
 import com.procedure.mobile.data.OverlayManager
+import com.procedure.mobile.data.TreeItem
 import com.procedure.mobile.dialog.DateTimePickerDialog
 import java.util.Calendar
 import org.mariuszgromada.math.mxparser.*
@@ -70,6 +71,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private val snapRange = 20.dp
     private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
+    var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, eventChangeEditPageMode: MutableLiveData<Boolean>? = null) {
         this.lifecycleOwner = lifecycleOwner
@@ -258,7 +260,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 when(ctrlInfo.type){
                     "textbox" -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
-                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
                     "calendar" -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
@@ -696,6 +698,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                         component: Component,
                                         pageNo: Int,
                                         pageSize: SizePt,
+                                        treeItem: TreeItem?=null,
                                         constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_CircleSlash(context).apply {
             when(component.value) {
@@ -713,9 +716,11 @@ class OverlayControllerView @JvmOverloads constructor(
             when(state) {
                 DO_CircleSlash.State.Cirecle -> value = "c"
                 DO_CircleSlash.State.CircleSliash -> value = "cs"
-                DO_CircleSlash.State.NA -> value = "na"
+                DO_CircleSlash.State.NA -> value = "na";
                 else -> value = "none"
             }
+
+            if (state == DO_CircleSlash.State.NA) setNACircleSlashChildren(treeItem)
 
             val ctrlLog = CtrlLog(
                 DocInfo(
@@ -732,6 +737,30 @@ class OverlayControllerView @JvmOverloads constructor(
             )
 
             ppcEvent.postValue(ctrlLog)
+        }
+        eventSetNACircleSlash?.observe(lifecycleOwner) { list ->
+            setNACircleSlash(list, component.id, ctrl)
+        }
+    }
+
+    private fun setNACircleSlash(list:List<TreeItem>, id:String, ctrl:DO_CircleSlash){
+        Log.d("test", "setNACircleSlash")
+        list.forEach { treeItem ->
+            if (treeItem.id == id) {
+                ctrl.state = DO_CircleSlash.State.NA
+                return
+            }
+            treeItem.children?.let { childItems ->
+                setNACircleSlash(childItems, id, ctrl)
+            }
+        }
+    }
+
+    private fun setNACircleSlashChildren(treeItem: TreeItem?=null){
+        treeItem?.let { item ->
+            item.children?.let { list ->
+                eventSetNACircleSlash?.postValue(list)
+            }
         }
     }
 

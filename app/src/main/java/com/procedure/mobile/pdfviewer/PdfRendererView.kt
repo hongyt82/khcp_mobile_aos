@@ -41,6 +41,7 @@ import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.OverlayManager
+import com.procedure.mobile.data.TreeItem
 import com.procedure.mobile.dialog.DialogGroupInPdfPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,6 +135,8 @@ class PdfRendererView @JvmOverloads constructor(
 
     var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
+
+    var eventSetNACircleSlash = MutableLiveData<List<TreeItem>>()
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
 //    private var overlayProvider: ((Int) -> OverlayPageData<Any?>?)? = null
@@ -312,7 +315,8 @@ class PdfRendererView @JvmOverloads constructor(
             constraintsManager,
             drawingSettings,
             eventChangeEditPageMode,
-            eventRequestCameraOpen
+            eventRequestCameraOpen,
+            eventSetNACircleSlash
         )
 
         recyclerView.apply {
@@ -364,6 +368,23 @@ class PdfRendererView @JvmOverloads constructor(
         eventInitedRenderCore.postValue(Unit)
 
         pdfViewAdapter.ppcEvent.observe(lifecycleOwner) { ppcEvent.postValue(it) }
+
+        eventSetNACircleSlash.observe(lifecycleOwner){ list ->
+            setNACircleSlashInOverlayManager(list)
+        }
+    }
+
+    private fun setNACircleSlashInOverlayManager(list: List<TreeItem>?){
+        list?.let { treeItems ->
+            treeItems.forEach { treeItem ->
+                overlayManager.findCtrl(treeItem.id)?.let { item ->
+                    if(item.type == "circleslash") {
+                        item.value = "na"
+                    }
+                }
+                setNACircleSlashInOverlayManager(treeItem.children)
+            }
+        }
     }
 
     fun loadAssetTemplate(assetName:String){

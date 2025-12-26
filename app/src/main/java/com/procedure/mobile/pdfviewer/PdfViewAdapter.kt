@@ -26,6 +26,7 @@ import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.databinding.ListItemPdfPageBinding
 import com.procedure.mobile.data.OverlayManager
 import com.procedure.mobile.data.PageTpl
+import com.procedure.mobile.data.TreeItem
 import kotlinx.coroutines.*
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
@@ -43,13 +44,15 @@ class PdfViewAdapter(
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,
     private val eventChangeEditPageMode: MutableLiveData<Boolean>? = null,
-    private val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
+    private val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null,
+    private var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
     val ppcEvent = MutableLiveData<CtrlLog>()
     private var doClearDraw = false
     var docId:String = "5455n"
+
 
     // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
 //    private val adapterJob = SupervisorJob()
@@ -116,6 +119,7 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.overlayManager = overlayManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
+            itemBinding.overlayContainer.eventSetNACircleSlash = eventSetNACircleSlash
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
             if(overlayManager.isInitialized){

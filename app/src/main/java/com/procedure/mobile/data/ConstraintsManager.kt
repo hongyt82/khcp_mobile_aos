@@ -60,4 +60,20 @@ class ConstraintsManager {
         }
         return null
     }
+
+    fun getTreeItem(id:String): TreeItem? {
+        if(cached == null || cached?.treelist.isNullOrEmpty()) return null
+        return findTreeItem(id, cached!!.treelist!!)
+    }
+
+    private fun findTreeItem(id:String, treelist:List<TreeItem>):TreeItem? {
+        for(item in treelist) {
+            if (item.id == id) return item
+            if (!item.children.isNullOrEmpty()) {
+                val result = findTreeItem(id, item.children)
+                if (result != null) return result
+            }
+        }
+        return null
+    }
 }

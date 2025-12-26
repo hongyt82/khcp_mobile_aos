@@ -3,6 +3,7 @@ package com.procedure.mobile.data
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.Log
+import androidx.compose.runtime.retain.retain
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
 import java.time.LocalDateTime
@@ -244,6 +245,18 @@ class OverlayManager {
                 }
             }
         }
+        return null
+    }
+
+    fun findCtrl(ctrlId: String): Component? {
+        if (cached != null) {
+            for (page in cached!!.pages) {
+                page.components.forEach {
+                    if (it.id == ctrlId) return it
+                }
+            }
+        }
+
         return null
     }
 }

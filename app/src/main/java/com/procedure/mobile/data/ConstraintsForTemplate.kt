@@ -1,8 +1,8 @@
 package com.procedure.mobile.data
 
 data class ConstraintsForTemplate (
-    val pages: List<ConstraintsInPage>
-
+    val pages: List<ConstraintsInPage>,
+    val treelist: List<TreeItem>?
 )
 
 data class ConstraintsInPage (
@@ -45,3 +45,11 @@ data class DialogColumn(
     val title: String?,
     val controls: List<ControllInfo>
 )
+
+data class TreeItem(
+    val id:String,
+    val title:String?,
+    val children:List<TreeItem>?
+)
+
+
