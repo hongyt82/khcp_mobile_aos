@@ -43,10 +43,25 @@ class PdfRendererCore private constructor(
         renderJobs.remove(page)?.cancel()
     }
 
-    fun clear() {
+//    fun clear() {
+//        renderJobs.values.forEach { it.cancel() }
+//        cache.clear()
+//        pdfRenderer.close()
+//    }
+
+    fun destroy() {
+        // 1. 모든 렌더 Job 중단
         renderJobs.values.forEach { it.cancel() }
+        renderJobs.clear()
+
+        // 2. CoroutineScope 완전 종료
+        scope.cancel()
+
+        // 3. Bitmap 전부 제거
         cache.clear()
-        pdfRenderer.close()
+
+        // 4. PdfRenderer 닫기
+        runCatching { pdfRenderer.close() }
     }
 
     fun requestBitmap(

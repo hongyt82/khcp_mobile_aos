@@ -490,4 +490,9 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.initWithFile(it)
         }
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        binding.pdfRenderView.release()
+    }
 }

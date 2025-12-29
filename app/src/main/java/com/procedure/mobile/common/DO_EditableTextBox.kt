@@ -25,6 +25,9 @@ class DO_EditableTextBox @JvmOverloads constructor(
         setBackgroundColor(Color.TRANSPARENT)
         isSingleLine = false
         gravity = android.view.Gravity.CENTER
+        includeFontPadding = false
+        textSize = 23f
+        setLineSpacing(0f, 1.0f)
 
         // Text 변경 시 크기 조정
         addTextChangedListener(object : TextWatcher {

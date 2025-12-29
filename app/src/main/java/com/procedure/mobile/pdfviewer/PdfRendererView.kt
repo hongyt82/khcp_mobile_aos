@@ -505,9 +505,24 @@ class PdfRendererView @JvmOverloads constructor(
     /**
      * Closes the current PDF rendering session and frees associated resources.
      */
-    fun closePdfRender() {
+//    fun closePdfRender() {
+//        if (pdfRendererCoreInitialised) {
+//            pdfRendererCore.clear()
+//            pdfRendererCoreInitialised = false
+//        }
+//    }
+
+    fun release() {
+        if (::recyclerView.isInitialized) {
+            recyclerView.adapter = null
+        }
+
+        if (::pdfViewAdapter.isInitialized) {
+            pdfViewAdapter.release()
+        }
+
         if (pdfRendererCoreInitialised) {
-            pdfRendererCore.clear()
+            pdfRendererCore.destroy()
             pdfRendererCoreInitialised = false
         }
     }
@@ -562,7 +577,7 @@ class PdfRendererView @JvmOverloads constructor(
         if (this::recyclerView.isInitialized) {
             recyclerView.adapter = null
         }
-        closePdfRender()
+        //closePdfRender()
     }
 
     override fun onSaveInstanceState(): Parcelable {

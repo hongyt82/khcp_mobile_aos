@@ -91,6 +91,11 @@ class PdfViewAdapter(
         notifyDataSetChanged()
     }
 
+    fun release() {
+        adapterScope.cancel()   // 🔥 매우 중요
+        notifyDataSetChanged()
+    }
+
 //    fun clear() {
 //        adapterJob.cancelChildren()
 //        adapterJob.cancel()

@@ -408,7 +408,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                     pageNo: Int,
                                     pageSize: SizePt,
                                     constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = TextView(context).apply {
+        val ctrl = DO_Textbox(context).apply {
             //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
@@ -518,6 +518,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
             text = attachment.text?:""
             editMode = eventChangeEditPageMode?.value?:false
+
 
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
@@ -1027,6 +1028,9 @@ class OverlayControllerView @JvmOverloads constructor(
             //hint = "입력하세요"
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_DONE
+            includeFontPadding = false
+            textSize = 23f
+            setLineSpacing(0f, 1.0f)
 
             if(option != null) {
                 when (option) {
@@ -1079,6 +1083,9 @@ class OverlayControllerView @JvmOverloads constructor(
             gravity = android.view.Gravity.TOP
             imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            includeFontPadding = false
+            textSize = 23f
+            setLineSpacing(0f, 1.0f)
 
             if(option != null) {
                 when(option) {

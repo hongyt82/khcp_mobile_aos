@@ -45,6 +45,7 @@
                 android:focusableInTouchMode="true"
                 android:gravity="center"
                 android:imeOptions="actionGo"
+                android:includeFontPadding="false"
                 android:inputType="number"
                 android:text="@={viewModel.currentPageNumber}" />
 
