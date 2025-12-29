@@ -28,6 +28,7 @@ import com.procedure.mobile.network.SendQueueManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -494,5 +495,6 @@ class PdfViewerFragment : Fragment() {
     override fun onDestroy() {
         super.onDestroy()
         binding.pdfRenderView.release()
+        searchScope.cancel()
     }
 }

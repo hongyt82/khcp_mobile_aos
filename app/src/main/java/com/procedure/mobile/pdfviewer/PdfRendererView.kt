@@ -46,6 +46,7 @@ import com.procedure.mobile.dialog.DialogGroupInPdfPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.TestOnly
@@ -525,6 +526,8 @@ class PdfRendererView @JvmOverloads constructor(
             pdfRendererCore.destroy()
             pdfRendererCoreInitialised = false
         }
+
+        viewScope.cancel()
     }
 
 //    private suspend fun getBitmapByPage(page: Int): Bitmap? {
