@@ -1,8 +1,8 @@
 package com.procedure.mobile.data
 
 data class DocInfo(
-    val id: String,
-    val usingId: String,
+    val id: String, //문서번호
+    val publishId: String, //사용번호
     val pageNo: Int
 )
 

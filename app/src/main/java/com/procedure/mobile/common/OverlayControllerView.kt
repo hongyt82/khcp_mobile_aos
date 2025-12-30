@@ -59,13 +59,11 @@ class OverlayControllerView @JvmOverloads constructor(
     private var ppcManager = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
-    val pointEvent = MutableLiveData<Pair<Float, Float>>()
-    val scrollingEvent = MutableLiveData<Pair<Int, Int>>()
-    var docId:String = "5455n"
     private var curPageTpl: PageTpl? = null
     private var constraintsCtrlInPage: ConstraintsInPage? = null
     private var curPageNum: Int = 0 //현재 페이지 번호
     var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
+    var userId:String = "dide"
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
     private val snapRange = 20.dp
@@ -310,15 +308,15 @@ class OverlayControllerView @JvmOverloads constructor(
             val value = if(ctrl.isChecked) "y" else "n"
             val ctrlLog = CtrlLog(
                 DocInfo(
-                    docId,
-                    "20250930",
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
                     "checkbox"
                 ),
-                "dide",
+                userId,
                 value
             )
             ppcEvent.postValue(ctrlLog)
@@ -353,30 +351,30 @@ class OverlayControllerView @JvmOverloads constructor(
                     }
                     val ctrlLog = CtrlLog(
                         DocInfo(
-                            docId,
-                            "20250930",
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
                             targetId,
                             "checkbox"
                         ),
-                        "dide",
+                        userId,
                         resultValue
                     )
                     ppcEvent.postValue(ctrlLog)
                 }else{
                     val ctrlLog = CtrlLog(
                         DocInfo(
-                            docId,
-                            "20250930",
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
                             targetId!!,
                             "checkbox"
                         ),
-                        "dide",
+                        userId,
                         ""
                     )
                     ppcEvent.postValue(ctrlLog)
@@ -432,15 +430,15 @@ class OverlayControllerView @JvmOverloads constructor(
                 val ctrlInfo = ctrl.tag as ControlInfo
                 val ctrlLog = CtrlLog(
                     DocInfo(
-                        docId,
-                        "20250930",
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
                         "textbox"
                     ),
-                    "dide",
+                    userId,
                     enteredText
                 )
                 ppcEvent.postValue(ctrlLog)
@@ -725,15 +723,15 @@ class OverlayControllerView @JvmOverloads constructor(
 
             val ctrlLog = CtrlLog(
                 DocInfo(
-                    docId,
-                    "20250930",
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
                     "circleslash"
                 ),
-                "dide",
+                userId,
                 value
             )
 
@@ -800,15 +798,15 @@ class OverlayControllerView @JvmOverloads constructor(
 
                     val ctrlLog = CtrlLog(
                         DocInfo(
-                            docId,
-                            "20250930",
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
                             ctrlInfo.id,
                             "calenda"
                         ),
-                        "dide",
+                        userId,
                         value
                     )
 
@@ -847,15 +845,15 @@ class OverlayControllerView @JvmOverloads constructor(
             val ctrlInfo = ctrl.tag as ControlInfo
             val ctrlLog = CtrlLog(
                 DocInfo(
-                    docId,
-                    "20250930",
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
                     "signature"
                 ),
-                "dide",
+                userId,
                 value
             )
             ppcEvent.postValue(ctrlLog)
@@ -895,15 +893,15 @@ class OverlayControllerView @JvmOverloads constructor(
 
             val ctrlLog = CtrlLog(
                 DocInfo(
-                    docId,
-                    "20250930",
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
                     "satisfactionbox"
                 ),
-                "dide",
+                userId,
                 value
             )
             ppcEvent.postValue(ctrlLog)
