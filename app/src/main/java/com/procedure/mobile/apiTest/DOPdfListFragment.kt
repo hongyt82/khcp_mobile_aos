@@ -4,7 +4,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -12,8 +15,6 @@ import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.adapter.DOPdfListAdapter
 import com.procedure.mobile.apiTest.api.DOApiClient
-import com.procedure.mobile.apiTest.api.data.DOLoginResult
-import com.procedure.mobile.apiTest.api.data.DOPdfInfo
 import com.procedure.mobile.apiTest.api.repository.DOApiPdfListViewModelFactory
 import com.procedure.mobile.apiTest.api.repository.DOApiRepository
 import com.procedure.mobile.data.TokenManager
@@ -35,6 +36,8 @@ class DOPdfListFragment : Fragment(){
     }
 
     private var parentTag: String? = null
+
+    private var downloadDialog: AlertDialog? = null
 
     companion object {
         fun newInstance(tag: String): DOPdfListFragment {
@@ -96,8 +99,35 @@ class DOPdfListFragment : Fragment(){
             viewModel.showLoading.value = false
             eventOpenDocument?.value = file
         }
+
+        viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->
+            if (downloading) showDownloadDialog()
+            else hideDownloadDialog()
+        }
     }
 
+    private fun showDownloadDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_download, null)
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+        val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+
+        downloadDialog = AlertDialog.Builder(requireContext())
+            .setView(view)
+            .setCancelable(false) // ❗ 다운로드 중 터치 방지
+            .create()
+
+        viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+            progressBar.progress = progress
+            tvPercent.text = "$progress%"
+        }
+
+        downloadDialog?.show()
+    }
+
+    private fun hideDownloadDialog() {
+        downloadDialog?.dismiss()
+        downloadDialog = null
+    }
 
 
     //backPressed 작업을 했나?

@@ -35,6 +35,19 @@ object DOApiClient {
     }
 }
 
+object DOApiClientPdf {
+    private const val BASE_URL = "http://192.168.0.124:3110/api/"
+
+    val instance: DOApiService by lazy {
+        Retrofit.Builder()
+            .baseUrl(BASE_URL)
+            .client(providePdfOkHttpClient()) // ❗ 로그 없음
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(DOApiService::class.java)
+    }
+}
+
 fun provideOkHttpClientLogin(): OkHttpClient {
     val logging = HttpLoggingInterceptor { msg ->
         // Timber 쓰면 Timber.tag("HTTP").d(msg) 식으로 바꿔도 됨
@@ -59,7 +72,7 @@ fun provideOkHttpClient(): OkHttpClient {
         // Timber 쓰면 Timber.tag("HTTP").d(msg) 식으로 바꿔도 됨
         android.util.Log.d("HTTP", msg)
     }.apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.HEADERS
         // 민감정보는 가리는 게 안전
         redactHeader("Authorization")
         redactHeader("Cookie")
@@ -73,6 +86,15 @@ fun provideOkHttpClient(): OkHttpClient {
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
+        .build()
+}
+
+fun providePdfOkHttpClient(): OkHttpClient {
+    return OkHttpClient.Builder()
+        .addInterceptor(AuthInterceptor())
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS) // PDF는 여유
+        .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 }
 

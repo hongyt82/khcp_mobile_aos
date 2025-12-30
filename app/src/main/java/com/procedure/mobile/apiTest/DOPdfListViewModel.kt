@@ -6,9 +6,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.procedure.mobile.apiTest.api.DOApiClientPdf
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
 import com.procedure.mobile.apiTest.api.repository.DOApiRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class DOPdfListViewModel(
@@ -30,6 +33,9 @@ class DOPdfListViewModel(
 
     val showLoading = MutableLiveData(false)
     val eventSelectedItem = MutableLiveData<DOPdfInfo>()
+
+    val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
+    val isDownloading = MutableLiveData(false)
 
     // ======================
     // PDF 리스트 조회
@@ -60,53 +66,59 @@ class DOPdfListViewModel(
     // ======================
     fun downloadPdf(pdfInfo: DOPdfInfo) {
         viewModelScope.launch {
+            showLoading.value = true
+            isDownloading.value = true
+            downloadProgress.value = 0
+
             try {
-                showLoading.value = true
-
-                val checkfile = File(
-                    getApplication<Application>().getExternalFilesDir(null),
-                    "${pdfInfo.file_name ?: "document.pdf"}"
-                )
-                if (checkfile.exists() && checkfile.length()>0) {
-                    // ✅ 다운로드 완료 이벤트
-                    _downloadedPdfFile.value = checkfile
-                    return@launch
-                }
-
-                val response = repo.downloadPdf(pdfInfo.id)
-
-                if (!response.isSuccessful) {
-                    _errorMessage.value = "서버 응답 오류 (${response.code()})"
-                    return@launch
-                }
-
-                val body = response.body()
-                if (body == null) {
-                    _errorMessage.value = "PDF 데이터가 비어있습니다."
-                    return@launch
-                }
-
-                // 📁 앱 전용 저장소
                 val file = File(
                     getApplication<Application>().getExternalFilesDir(null),
-                    "${pdfInfo.file_name ?: "document.pdf"}"
+                    pdfInfo.file_name ?: "document.pdf"
                 )
 
-                // 💾 파일 저장 (Streaming)
-                body.byteStream().use { input ->
-                    file.outputStream().use { output ->
-                        input.copyTo(output)
+                if (file.exists() && file.length() > 0) {
+                    _downloadedPdfFile.value = file
+                    return@launch
+                }
+
+                withContext(Dispatchers.IO) {
+                    val response = DOApiClientPdf.instance.downloadPdf(pdfInfo.id)
+
+                    if (!response.isSuccessful) {
+                        throw IllegalStateException("서버 오류 ${response.code()}")
+                    }
+
+                    val body = response.body() ?: throw IllegalStateException("PDF body null")
+                    val totalSize = body.contentLength()
+
+                    body.byteStream().use { input ->
+                        file.outputStream().use { output ->
+                            val buffer = ByteArray(8 * 1024)
+                            var bytesRead: Int
+                            var downloaded = 0L
+
+                            while (input.read(buffer).also { bytesRead = it } != -1) {
+                                output.write(buffer, 0, bytesRead)
+                                downloaded += bytesRead
+
+                                if (totalSize > 0) {
+                                    val progress =
+                                        ((downloaded * 100) / totalSize).toInt()
+                                    downloadProgress.postValue(progress)
+                                }
+                            }
+                        }
                     }
                 }
 
-                // ✅ 다운로드 완료 이벤트
                 _downloadedPdfFile.value = file
 
             } catch (e: Exception) {
                 e.printStackTrace()
-                _errorMessage.value = "PDF 문서를 불러오는데 실패했습니다."
+                _errorMessage.value = e.message ?: "PDF 다운로드 실패"
             } finally {
                 showLoading.value = false
+                isDownloading.value = false
             }
         }
     }
