@@ -259,4 +259,24 @@ class OverlayManager {
 
         return null
     }
+
+    fun findCtrl(ctrlId: String, pageNum: Int): Component? {
+        if (cached != null) {
+            for (page in cached!!.pages) {
+                if (page.page != pageNum) continue
+                page.components.forEach {
+                    if (it.id == ctrlId) return it
+                }
+            }
+        }
+
+        return null
+    }
+
+    fun setValue(ctrlId: String, pageNum: Int, value: String) {
+        findCtrl(ctrlId, pageNum)?.let {
+            it.value = value
+        }
+
+    }
 }

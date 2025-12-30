@@ -37,7 +37,6 @@ class PdfViewAdapter(
     private val owner: ViewModelStoreOwner,
     private val lifecycleOwner: LifecycleOwner,
     private val renderer: PdfRendererCore,
-    private val parentView: PdfRendererView,
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean,
     private val overlayManager: OverlayManager,
@@ -51,8 +50,6 @@ class PdfViewAdapter(
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
     val ppcEvent = MutableLiveData<CtrlLog>()
     private var doClearDraw = false
-    var docId:String = "5455n"
-
 
     // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
 //    private val adapterJob = SupervisorJob()
@@ -256,12 +253,17 @@ class PdfViewAdapter(
                     val pageNo = pair.first
                     val paths = pair.second
                     val listPathData = overlayManager.setPagePath(pageNo, paths)
-                    val ctrlLog = CtrlLog(DocInfo(docId, "20250930", pageNo),
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            overlayManager.getOrNull()?.doc?.id ?: "",
+                            overlayManager.getOrNull()?.doc?.publishId ?: "",
+                            pageNo),
                         CtrlInfo("${pageNo}0000","drawing"), "dide", "{\"paths\"=${listPathData}}")
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
 
                     ppcEvent.postValue(ctrlLog)
+                    overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
             }
         }

@@ -26,6 +26,7 @@ import androidx.core.view.children
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
+import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.io.output.ByteArrayOutputStream
 import com.procedure.mobile.R
 import com.procedure.mobile.data.Attachment
 import com.procedure.mobile.data.ConstraintsInComponent
@@ -320,6 +321,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 value
             )
             ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
     }
 
@@ -346,8 +348,14 @@ class OverlayControllerView @JvmOverloads constructor(
                 if (isChecked){
                     var resultValue = ""
                     for ((index, ctrlId) in groups.withIndex()) {
-                        if (ctrlId != ctrlInfo.id) setCheckButton(ctrlId, "n")
-                        else resultValue = (index).toString()
+                        if (ctrlId != ctrlInfo.id) {
+                            setCheckButton(ctrlId, "n")
+                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "n")
+                        }
+                        else {
+                            resultValue = (index).toString()
+                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "y")
+                        }
                     }
                     val ctrlLog = CtrlLog(
                         DocInfo(
@@ -371,13 +379,14 @@ class OverlayControllerView @JvmOverloads constructor(
                             ctrlInfo.pageNo
                         ),
                         CtrlInfo(
-                            targetId!!,
+                            targetId,
                             "checkbox"
                         ),
                         userId,
                         ""
                     )
                     ppcEvent.postValue(ctrlLog)
+                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "empty")
                 }
                 return true
             }
@@ -442,6 +451,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     enteredText
                 )
                 ppcEvent.postValue(ctrlLog)
+                overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
 
                 var status:String? = null
                 var resultValue: Double = 0.0
@@ -736,6 +746,7 @@ class OverlayControllerView @JvmOverloads constructor(
             )
 
             ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
         eventSetNACircleSlash?.observe(lifecycleOwner) { list ->
             setNACircleSlash(list, component.id, ctrl)
@@ -811,6 +822,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     )
 
                     ppcEvent.postValue(ctrlLog)
+                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
             ).show()
         }
@@ -841,7 +853,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
         add(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
         ctrl.onSignatureSaved = { bitmap ->
-            val value = "signature"
+            val value = encodeBitmapToBase64(bitmap)
             val ctrlInfo = ctrl.tag as ControlInfo
             val ctrlLog = CtrlLog(
                 DocInfo(
@@ -857,6 +869,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 value
             )
             ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
     }
 
@@ -905,6 +918,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 value
             )
             ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
     }
 
@@ -1176,15 +1190,48 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     fun decodeBase64ToBitmap(base64DataUri: String): Bitmap? {
-        // "data:image/png;base64," 이후 부분만 추출
-        val base64Data = base64DataUri.substringAfter("base64,", "")
-        if (base64Data.isEmpty()) return null
+        return try {
+            // data:image/png;base64, 제거
+            val base64Data = base64DataUri.substringAfter("base64,", base64DataUri)
+            if (base64Data.isBlank()) return null
 
-        // Base64 → ByteArray
-        val imageBytes = Base64.decode(base64Data, Base64.DEFAULT)
+            val imageBytes = Base64.decode(base64Data, Base64.DEFAULT)
 
-        // ByteArray → Bitmap
-        return BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+            val options = BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+
+            BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, options)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    fun encodeBitmapToBase64(
+        bitmap: Bitmap,
+        format: Bitmap.CompressFormat = Bitmap.CompressFormat.PNG,
+        quality: Int = 100,
+        withDataUri: Boolean = true
+    ): String {
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(format, quality, outputStream)
+
+        val base64 = Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP)
+
+        return if (withDataUri) {
+            val mimeType = when (format) {
+                Bitmap.CompressFormat.PNG -> "image/png"
+                Bitmap.CompressFormat.JPEG -> "image/jpeg"
+                Bitmap.CompressFormat.WEBP,
+                Bitmap.CompressFormat.WEBP_LOSSY,
+                Bitmap.CompressFormat.WEBP_LOSSLESS -> "image/webp"
+                else -> "image/png"
+            }
+            "data:$mimeType;base64,$base64"
+        } else {
+            base64
+        }
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {

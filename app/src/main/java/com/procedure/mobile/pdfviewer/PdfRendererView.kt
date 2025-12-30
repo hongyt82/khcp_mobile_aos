@@ -309,7 +309,6 @@ class PdfRendererView @JvmOverloads constructor(
             viewModelStoreOwner,
             lifecycleOwner,
             pdfRendererCore,
-            this,
             pageMargin,
             enableLoadingForPages,
             overlayManager,
