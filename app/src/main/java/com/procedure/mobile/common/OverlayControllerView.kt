@@ -386,7 +386,7 @@ class OverlayControllerView @JvmOverloads constructor(
                         ""
                     )
                     ppcEvent.postValue(ctrlLog)
-                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "empty")
+                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "")
                 }
                 return true
             }
