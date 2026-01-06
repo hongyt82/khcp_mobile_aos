@@ -57,7 +57,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private lateinit var lifecycleOwner: LifecycleOwner
     var overlayManager: OverlayManager? = null
     var constraintsManager: ConstraintsManager? = null
-    private var ppcManager = ArrayList<PdfOverlayControl>()
+    private var ppcList = ArrayList<PdfOverlayControl>()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
     private var curPageTpl: PageTpl? = null
@@ -67,7 +67,7 @@ class OverlayControllerView @JvmOverloads constructor(
     var userId:String = "dide"
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
-    private val snapRange = 20.dp
+    private val SNAP_RANGE = 20.dp
     private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
     var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
@@ -236,10 +236,6 @@ class OverlayControllerView @JvmOverloads constructor(
             params.marginStart = xpos
             params.topMargin = ypos
 
-//            Log.d("test", "attachment id:${attachment.id} xpos:${attachment.x} ypos:${attachment.y} width:${attachment.width} height:${attachment.height}")
-//            Log.d("test", "attachment containerWidth:${containerWidth} containerHeight:${containerHeight} pageSize(${pageSize.w}, ${pageSize.h})")
-//            Log.d("test", "attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
-
             layoutParams = params
         }
     }
@@ -290,7 +286,6 @@ class OverlayControllerView @JvmOverloads constructor(
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_Checkbox(context).apply {
-            //setBackgroundColor(Color.YELLOW)
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
             setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
@@ -416,7 +411,6 @@ class OverlayControllerView @JvmOverloads constructor(
                                     pageSize: SizePt,
                                     constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = DO_Textbox(context).apply {
-            //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             text = component.value
@@ -521,7 +515,6 @@ class OverlayControllerView @JvmOverloads constructor(
                                        pageSize: SizePt
     ){
         val ctrl = DO_EditableTextBox(context).apply {
-            //setBackgroundColor(Color.GREEN)
             setBackgroundResource(R.drawable.border_textview)
 
             text = attachment.text?:""
@@ -843,7 +836,6 @@ class OverlayControllerView @JvmOverloads constructor(
                                          pageSize: SizePt,
                                          constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = SignatureBox(context).apply {
-            //setBackgroundColor(Color.CYAN)
             if (component.value.contains("data:image/png;base64,")) {
                 val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
                 if (bitmap != null) {
@@ -977,12 +969,12 @@ class OverlayControllerView @JvmOverloads constructor(
         }
         addView(controller)
         val ppc = PdfOverlayControl(pageNo, component.id, type, controller);
-        ppcManager.add(ppc)
+        ppcList.add(ppc)
         return ppc
     }
 
     private fun findController(id:String):PdfOverlayControl?{
-        for (ppc in ppcManager){
+        for (ppc in ppcList){
             if(ppc.id == id) return ppc
         }
         return null
@@ -1010,7 +1002,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
 
     private fun isExist(pageNo:Int):Boolean{
-        for (ppc in ppcManager){
+        for (ppc in ppcList){
             if(ppc.pageNo == pageNo) return true
         }
         return false
@@ -1018,16 +1010,16 @@ class OverlayControllerView @JvmOverloads constructor(
 
     private fun remove(pageNo:Int){
         val removelist = ArrayList<PdfOverlayControl>()
-        for (ppc in ppcManager){
+        for (ppc in ppcList){
             if(ppc.pageNo == pageNo) {
                 removelist.add(ppc)
             }
         }
 
         for (delppc in removelist){
-            for(ppc in ppcManager){
+            for(ppc in ppcList){
                 if(ppc.id == delppc.id) {
-                    ppcManager.remove(ppc)
+                    ppcList.remove(ppc)
                     break
                 }
             }
@@ -1142,7 +1134,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
     fun showLogSubControllersStateInCurrentPage(){
         Log.d("TAG","============================== controller list stats =================================================")
-        for(ppc in ppcManager){
+        for(ppc in ppcList){
             Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
             when(ppc.type) {
                 ControllerType.checkbox -> {
@@ -1266,13 +1258,13 @@ class OverlayControllerView @JvmOverloads constructor(
 
             // X축 스냅 시각 가이드만, 좌표 변경 X
             val diffX = child.x - view.x
-            if (abs(diffX) < snapRange) {
+            if (abs(diffX) < SNAP_RANGE) {
                 // guide line 표시 (예: draw line)만
             }
 
             // 중앙 정렬 스냅 시각 가이드만
             val centerDiff = (child.x + child.width/2) - (view.x + view.width/2)
-            if (abs(centerDiff) < snapRange) {
+            if (abs(centerDiff) < SNAP_RANGE) {
                 // guide line 표시만
             }
         }

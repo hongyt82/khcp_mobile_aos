@@ -37,7 +37,9 @@ import com.procedure.mobile.common.DO_EditableCameraBox
 import com.procedure.mobile.pdfviewer.util.CacheManager
 import com.procedure.mobile.pdfviewer.util.CacheStrategy
 import com.procedure.mobile.data.ConstraintsManager
+import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
+import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.DrawingSettings
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.OverlayManager
@@ -377,9 +379,23 @@ class PdfRendererView @JvmOverloads constructor(
     private fun setNACircleSlashInOverlayManager(list: List<TreeItem>?){
         list?.let { treeItems ->
             treeItems.forEach { treeItem ->
-                overlayManager.findCtrl(treeItem.id)?.let { item ->
+                val (resultPageNo, resultItem) = overlayManager.findCtrl(treeItem.id)
+                resultItem?.let { item ->
                     if(item.type == "circleslash") {
                         item.value = "na"
+
+                        ppcEvent.postValue(
+                            CtrlLog(
+                                DocInfo(overlayManager.getOrNull()?.doc?.id ?: "",
+                                    overlayManager.getOrNull()?.doc?.publishId ?: "",
+                                    resultPageNo),
+                                CtrlInfo(
+                                    item.id,
+                                    item.type
+                                ),
+                                "userId",
+                                "na")
+                        )
                     }
                 }
                 setNACircleSlashInOverlayManager(treeItem.children)

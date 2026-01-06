@@ -52,22 +52,22 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize|stateHidden">
-           <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            <!--<intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter>-->
+         </activity>
 
-        <activity
-            android:name=".activity.singleTest.SingleMainActivity"
-            android:configChanges="orientation|screenSize"
-            android:exported="true"
-            android:theme="@style/AppThemeMaterial"
-            android:windowSoftInputMode="adjustResize|stateHidden">
-           <!-- <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter> -->
+         <activity
+             android:name=".activity.singleTest.SingleMainActivity"
+             android:configChanges="orientation|screenSize"
+             android:exported="true"
+             android:theme="@style/AppThemeMaterial"
+             android:windowSoftInputMode="adjustResize|stateHidden">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+             </intent-filter>
         </activity>
 
         <activity

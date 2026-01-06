@@ -165,6 +165,14 @@ class OverlayManager {
         return false
     }
 
+    /**
+     * 지정된 페이지에 새로운 첨부 파일 컨트롤(예: 텍스트, 카메라)을 추가합니다.
+     *
+     * @param pageNum 첨부 파일을 추가할 페이지 번호.
+     * @param type 추가할 첨부 파일의 종류 (예: "text", "camera").
+     * @return 첨부 파일 추가에 성공하면 true, 그렇지 않으면 false를 반환합니다.
+     *         (예: 페이지 번호가 유효하지 않거나, 오버레이 정보가 초기화되지 않은 경우)
+     */
     fun addAttachmentCtrlInPage(pageNum:Int, type:String): Boolean{
         if (cached != null) {
             if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
@@ -248,16 +256,26 @@ class OverlayManager {
         return null
     }
 
-    fun findCtrl(ctrlId: String): Component? {
+    /**
+     * Finds a component by its ID across all pages.
+     *
+     * This function iterates through all pages and their components in the cached `OverlayInfo`
+     * to find a component that matches the given `ctrlId`.
+     *
+     * @param ctrlId The unique ID of the component to find.
+     * @return A [Pair] containing the page number (1-based) and the found [Component].
+     *         If the component is not found, it returns a Pair with page number 1 and a null component.
+     **/
+    fun findCtrl(ctrlId: String): Pair<Int, Component?> {
         if (cached != null) {
-            for (page in cached!!.pages) {
+            for ((index, page) in cached!!.pages.withIndex()) {
                 page.components.forEach {
-                    if (it.id == ctrlId) return it
+                    if (it.id == ctrlId) return Pair(index+1, it)
                 }
             }
         }
 
-        return null
+        return Pair(1, null)
     }
 
     fun findCtrl(ctrlId: String, pageNum: Int): Component? {
