@@ -18,8 +18,20 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.procedure.mobile.R
+import com.procedure.mobile.apiTest.DOOpenDocumentInfo
+import com.procedure.mobile.apiTest.DOPdfListViewModel
+import com.procedure.mobile.apiTest.api.DOApiClient
+import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.apiTest.api.data.DOTemplateData
+import com.procedure.mobile.apiTest.api.data.saveFile
+import com.procedure.mobile.apiTest.api.data.toOverlayInfo
+import com.procedure.mobile.apiTest.api.repository.ApiPdfViewModelFactory
+import com.procedure.mobile.apiTest.api.repository.DOApiPdfListViewModelFactory
+import com.procedure.mobile.apiTest.api.repository.DOApiRepository
 import com.procedure.mobile.data.ControlInfo
 import com.procedure.mobile.data.PdfTextLineManager
 import com.procedure.mobile.pdfviewer.PdfRendererView
@@ -29,13 +41,20 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.getValue
 import kotlin.math.abs
 
 class PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
-    private lateinit var model: PdfViewerViewModel
+
+    private val model: PdfViewerViewModel by viewModels {
+        ApiPdfViewModelFactory(
+            requireActivity().application
+        )
+    }
 
     private val TAG: String = "PdfViewerFragment"
     private var oldJumpToPageNumber = 0
@@ -46,12 +65,6 @@ class PdfViewerFragment : Fragment() {
     private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var imageUri: Uri? = null
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        model = ViewModelProvider(this).get(PdfViewerViewModel::class.java)
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,6 +85,18 @@ class PdfViewerFragment : Fragment() {
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
 
         model.overlayManager = binding.pdfRenderView.overlayManager
+
+        model.downloadedOverlayJson.observe(viewLifecycleOwner) { data ->
+            data?.let {
+                val docinfo = it.template.doc
+                //1. 파일로 저장
+                it.saveFile(requireContext(), "${docinfo.id}_${docinfo.publishId}_template.json")
+                //2. overlayInfo로 변경
+                val overlayInfo = it.template.toOverlayInfo()
+                //3. overlayInfo로 컨트롤 로드
+                model.overlayManager?.set(overlayInfo)
+            }
+        }
 
         initMenuBarView()
         initSearchBarView()
@@ -490,6 +515,27 @@ class PdfViewerFragment : Fragment() {
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it)
         }
+    }
+
+    fun loadPdfFile(
+        docInfo: DOOpenDocumentInfo,
+        pdfPassword: String? = null,
+        controlsJsonPath: String? = null,
+        constraintsJsonPath: String? = null
+    ) {
+        val pdfFile = docInfo.File
+        if (!pdfFile.exists()) {
+            Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            return
+        }
+
+        model.loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+
+        model.pdfFile?.let {
+            binding.pdfRenderView.initWithFile(it)
+        }
+
+        model.downloadOverlay(docInfo.pdfInfo)
     }
 
     override fun onDestroy() {

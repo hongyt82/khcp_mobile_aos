@@ -1,5 +1,7 @@
 package com.procedure.mobile.apiTest.api
 
+import com.procedure.mobile.apiTest.api.DOApiClientLogin.getRetrofit
+import com.procedure.mobile.data.GlobalData
 import com.procedure.mobile.data.TokenManager
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -10,41 +12,81 @@ import okhttp3.logging.HttpLoggingInterceptor
 import java.util.concurrent.TimeUnit
 
 object DOApiClientLogin {
-    private const val BASE_URL = "http://192.168.0.124:3110/api/"//"http://10.0.2.2:3000/" // 에뮬레이터 localhost
+    @Volatile
+    private var retrofit: Retrofit? = null
 
-    val instance: DOApiService by lazy {
-        val retrofit = Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(provideOkHttpClientLogin()) //로그용 -> release시 삭제
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-        retrofit.create(DOApiService::class.java)
+    fun getService(): DOApiService {
+        return getRetrofit().create(DOApiService::class.java)
+    }
+
+    private fun getRetrofit(): Retrofit {
+        val baseUrl = GlobalData.BASE_URL
+
+        return retrofit ?: synchronized(this) {
+            retrofit ?: Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .client(provideOkHttpClientLogin())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .also { retrofit = it }
+        }
+    }
+
+    fun reset() {
+        retrofit = null // ⭐ IP 변경 시 호출
     }
 }
 
-object DOApiClient {
-    private const val BASE_URL = "http://192.168.0.124:3110/api/"//"http://10.0.2.2:3000/" // 에뮬레이터 localhost
 
-    val instance: DOApiService by lazy {
-        val retrofit = Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(provideOkHttpClient()) //로그용 -> release시 삭제
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-        retrofit.create(DOApiService::class.java)
+object DOApiClient {
+    @Volatile
+    private var retrofit: Retrofit? = null
+
+    fun getService(): DOApiService {
+        return getRetrofit().create(DOApiService::class.java)
+    }
+
+    private fun getRetrofit(): Retrofit {
+        val baseUrl = GlobalData.BASE_URL
+
+        return DOApiClient.retrofit ?: synchronized(this) {
+            DOApiClient.retrofit ?: Retrofit.Builder()
+                .baseUrl(GlobalData.BASE_URL)
+                .client(provideOkHttpClient()) //로그용 -> release시 삭제
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .also { DOApiClient.retrofit = it }
+        }
+    }
+
+    fun reset() {
+        DOApiClient.retrofit = null // ⭐ IP 변경 시 호출
     }
 }
 
 object DOApiClientPdf {
-    private const val BASE_URL = "http://192.168.0.124:3110/api/"
+    @Volatile
+    private var retrofit: Retrofit? = null
 
-    val instance: DOApiService by lazy {
-        Retrofit.Builder()
-            .baseUrl(BASE_URL)
-            .client(providePdfOkHttpClient()) // ❗ 로그 없음
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(DOApiService::class.java)
+    fun getService(): DOApiService {
+        return getRetrofit().create(DOApiService::class.java)
+    }
+
+    private fun getRetrofit(): Retrofit {
+        val baseUrl = GlobalData.BASE_URL
+
+        return DOApiClientPdf.retrofit ?: synchronized(this) {
+            DOApiClientPdf.retrofit ?: Retrofit.Builder()
+                .baseUrl(GlobalData.BASE_URL)
+                .client(providePdfOkHttpClient())
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .also { DOApiClientPdf.retrofit = it }
+        }
+    }
+
+    fun reset() {
+        DOApiClientPdf.retrofit = null // ⭐ IP 변경 시 호출
     }
 }
 

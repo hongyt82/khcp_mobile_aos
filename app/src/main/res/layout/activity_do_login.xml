@@ -23,6 +23,15 @@
             android:padding="16dp"
             android:orientation="vertical">
             <!--        android:background="@drawable/login_form_background"-->
+            <EditText
+                android:id="@+id/etIP"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ems="10"
+                android:hint="접속IP"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:text="@={viewModel.networkIP}" />
 
             <TextView
                 android:id="@+id/title"
@@ -55,7 +64,6 @@
                 android:textAlignment="center"
                 android:textSize="21sp" />
             <!--        android:textColor="@android:color/white"-->
-
 
             <EditText
                 android:id="@+id/editTextId"

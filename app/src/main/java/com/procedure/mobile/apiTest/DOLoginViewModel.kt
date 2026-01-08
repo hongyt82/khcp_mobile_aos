@@ -5,10 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.repository.DOLoginRepository
+import com.procedure.mobile.data.GlobalData
 import kotlinx.coroutines.launch
 
 class DOLoginViewModel(
-    private val repo: DOLoginRepository
+    var repo: DOLoginRepository
 ) : ViewModel(){
     val idText = MutableLiveData<String>("admin")
     val passwordText = MutableLiveData<String>("Rap246810*")
@@ -16,6 +17,8 @@ class DOLoginViewModel(
     val loginSuccessEvent = MutableLiveData<DOLoginResult>()
     val loginFailEvent = MutableLiveData<String>()
     val showLoadingDialog = MutableLiveData<Boolean>()
+    val networkIP = MutableLiveData<String>(GlobalData.BASE_URL)
+
 
 
     fun onLoginClick(){

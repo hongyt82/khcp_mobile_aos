@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.procedure.mobile.apiTest.api.DOApiClientPdf
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.apiTest.api.data.DOTemplateData
 import com.procedure.mobile.apiTest.api.repository.DOApiRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -15,9 +16,8 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 class DOPdfListViewModel(
-    application: Application,
     private val repo: DOApiRepository
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
     // ======================
     // LiveData
@@ -64,7 +64,7 @@ class DOPdfListViewModel(
     // ======================
     // PDF 다운로드
     // ======================
-    fun downloadPdf(pdfInfo: DOPdfInfo) {
+    fun downloadPdf(application: Application, pdfInfo: DOPdfInfo) {
         viewModelScope.launch {
             showLoading.value = true
             isDownloading.value = true
@@ -72,17 +72,17 @@ class DOPdfListViewModel(
 
             try {
                 val file = File(
-                    getApplication<Application>().getExternalFilesDir(null),
+                    application.getExternalFilesDir(null),
                     pdfInfo.file_name ?: "document.pdf"
                 )
 
                 if (file.exists() && file.length() > 0) {
-                    _downloadedPdfFile.value = file
+                    _downloadedPdfFile.postValue(file)
                     return@launch
                 }
 
                 withContext(Dispatchers.IO) {
-                    val response = DOApiClientPdf.instance.downloadPdf(pdfInfo.id)
+                    val response = DOApiClientPdf.getService().downloadPdf(pdfInfo.id)
 
                     if (!response.isSuccessful) {
                         throw IllegalStateException("서버 오류 ${response.code()}")
@@ -111,7 +111,7 @@ class DOPdfListViewModel(
                     }
                 }
 
-                _downloadedPdfFile.value = file
+                _downloadedPdfFile.postValue( file)
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -122,4 +122,6 @@ class DOPdfListViewModel(
             }
         }
     }
+
+
 }

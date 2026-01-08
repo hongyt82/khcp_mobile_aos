@@ -97,7 +97,6 @@
             android:textSize="21sp" />
 <!--        android:textColor="@android:color/white"-->
 
-
         <LinearLayout
             android:layout_width="192dp"
             android:layout_height="wrap_content"

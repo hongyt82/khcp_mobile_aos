@@ -3,6 +3,7 @@ package com.procedure.mobile.apiTest.api
 import com.procedure.mobile.apiTest.api.data.DOLoginRequest
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.apiTest.api.data.DOTemplateResponse
 import com.procedure.mobile.network.ApiService
 import com.procedure.mobile.network.baseUrl
 import okhttp3.ResponseBody
@@ -44,6 +45,13 @@ interface DOApiService {
     suspend fun downloadPdf(
         @Path("id") id: Int
     ): Response<ResponseBody>
+
+    // POF Overlay.json 조회
+    @GET("pdf/{pdfId}/template")
+    suspend fun getTemplate(
+        @Path("pdfId") pdfId: Int
+    ): Response<DOTemplateResponse>
+
 }
 
 

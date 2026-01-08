@@ -9,5 +9,5 @@ class DOTabLayoutContainerViewModel : ViewModel() {
     lateinit var pdfListFragment: DOPdfListFragment
     var pdfViewerFragment: PdfViewerFragment? = null
 
-    val eventOpenDocument = MutableLiveData<File>()
+    val eventOpenDocument = MutableLiveData<DOOpenDocumentInfo>()
 }

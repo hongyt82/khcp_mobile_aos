@@ -43,8 +43,8 @@ class DOTabLayoutContainerFragment : Fragment(){
         // 초기 로드
         initTabListFragment()
 
-        viewModel.eventOpenDocument.observe(viewLifecycleOwner) { file ->
-            loadPdfViewer(file)
+        viewModel.eventOpenDocument.observe(viewLifecycleOwner) { docinfo ->
+            loadPdfViewer(docinfo)
         }
 
         return binding.root
@@ -84,7 +84,7 @@ class DOTabLayoutContainerFragment : Fragment(){
     /** ---------------------------
      *  PdfViewerFragment 표시
      *  --------------------------- */
-    fun loadPdfViewer(file: File) {
+    fun loadPdfViewer(openDocInfo: DOOpenDocumentInfo) {
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
@@ -95,7 +95,7 @@ class DOTabLayoutContainerFragment : Fragment(){
                 if (viewLifecycleOwner != null) {
                     //val model = SingleMainViewModel()
                     viewModel.pdfViewerFragment?.loadPdfFile(
-                        file,
+                        openDocInfo,
                         null,
                         null,
                         null

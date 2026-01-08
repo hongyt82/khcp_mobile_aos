@@ -2,12 +2,14 @@ package com.procedure.mobile.apiTest
 
 import android.content.res.Configuration
 import android.os.Bundle
+import android.view.inputmethod.EditorInfo
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.DOApiClient
 import com.procedure.mobile.apiTest.api.DOApiClientLogin
+import com.procedure.mobile.apiTest.api.DOApiClientPdf
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.repository.DOLoginRepository
 import com.procedure.mobile.apiTest.api.repository.DOLoginViewModelFactory
@@ -23,11 +25,7 @@ import kotlin.getValue
 class DOLogInActivity : AppCompatActivity() {
     private lateinit var binding : ActivityDoLoginBinding
     private val viewModel: DOLoginViewModel by viewModels {
-        DOLoginViewModelFactory(
-            DOLoginRepository(
-                DOApiClientLogin.instance
-            )
-        )
+        DOLoginViewModelFactory()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,6 +70,25 @@ class DOLogInActivity : AppCompatActivity() {
         viewModel.showLoadingDialog.observe(this) { show ->
             if (show) LoadingDialogManager.show(this, "로그인 중입니다...")
             else LoadingDialogManager.hide()
+        }
+
+        binding.etIP.setOnEditorActionListener { _, actionId, event ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                val newUrl = viewModel.networkIP.value ?: return@setOnEditorActionListener true
+
+                if (GlobalData.BASE_URL != newUrl) {
+                    GlobalData.BASE_URL = newUrl
+                    DOApiClientLogin.reset() // ⭐ Retrofit 재생성
+                    DOApiClient.reset()
+                    DOApiClientPdf.reset()
+
+                    toast("서버 주소 변경 완료")
+                }
+                true // 이벤트 소비
+
+            } else {
+                false
+            }
         }
     }
 

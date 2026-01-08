@@ -181,3 +181,16 @@ fun PathData.toPair(): Pair<Path, Paint> {
 
 fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
     this.map { it.toPair() }
+
+fun PageTpl.copyDeep(): PageTpl {
+    return PageTpl(
+        page = page,
+        pdfPageNo = pdfPageNo,
+        width = width,
+        height = height,
+        isChange = isChange,
+        components = components.map { it.copy() },
+        pathData = pathData?.map { it.copy() }?.toMutableList(),
+        attachments = attachments?.map { it.copy() }?.toMutableList()
+    )
+}
