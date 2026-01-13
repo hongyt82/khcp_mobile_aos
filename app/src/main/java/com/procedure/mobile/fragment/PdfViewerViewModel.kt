@@ -24,7 +24,7 @@ class PdfViewerViewModel (
 ) : AndroidViewModel(application) {
     var pdfFile: File? = null
     var pdfPassword: String? = null
-    var controlsJsonPath: String? = null
+    var overlayJsonPath: String? = null
     var constraintsJsonPath: String? = null
 
     var overlayManager: OverlayManager? = null
@@ -37,24 +37,24 @@ class PdfViewerViewModel (
 
     val downloadedOverlayJson = MutableLiveData<DOTemplateData>()
 
-    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
+    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)
         this.pdfPassword = pdfPassword
-        this.controlsJsonPath = controlsJsonPath
+        this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
     }
 
-    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null){
+    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = pdfFile
         this.pdfPassword = pdfPassword
-        this.controlsJsonPath = controlsJsonPath
+        this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
     }
 
-    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, controlsJsonPath:String?=null, constraintsJsonPath:String?=null) {
+    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null) {
         this.pdfFile = pdfFile
         this.pdfPassword = pdfPassword
-        this.controlsJsonPath = controlsJsonPath
+        this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
     }
 

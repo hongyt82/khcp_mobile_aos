@@ -10,11 +10,9 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -24,18 +22,17 @@ import android.widget.TextView
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.marginRight
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
-import com.procedure.mobile.common.DOControlType
+import com.procedure.mobile.data.DOControlType
 import com.procedure.mobile.common.DO_BUTTON_OXNT_TYPE
 import com.procedure.mobile.common.DO_ButtonInDialogGroup
 import com.procedure.mobile.common.DO_Checkbox
 import com.procedure.mobile.common.DO_CircleSlash
 import com.procedure.mobile.common.DO_TEXTBOX_TYPE
-import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.ConstraintsInPage
 import com.procedure.mobile.data.ControllInfo
+import com.procedure.mobile.data.DialogControlOption
 import com.procedure.mobile.data.DialogInComponent
 import com.procedure.mobile.data.PageTpl
 import kotlin.math.min
@@ -212,7 +209,54 @@ class DialogGroupInPdfPage(
     }
 
     private fun addButtonOXTNInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, ctrlType: DO_BUTTON_OXNT_TYPE) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val params = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                weight = 1f
+            }
+            layoutParams = params
+        }
 
+        val list = mutableListOf<DialogControlOption>()
+        list.add(DialogControlOption("o", "O"))
+        list.add(DialogControlOption("x", "X"))
+        if (ctrlType == DO_BUTTON_OXNT_TYPE.OXT || ctrlType == DO_BUTTON_OXNT_TYPE.OXTN) {
+            list.add(DialogControlOption("t", "△"))
+        }
+        if(ctrlType == DO_BUTTON_OXNT_TYPE.OXN || ctrlType == DO_BUTTON_OXNT_TYPE.OXTN) {
+            list.add(DialogControlOption("n", "N/A"))
+        }
+
+        list.forEach { option ->
+            val btn = DO_ButtonInDialogGroup(context).apply {
+                ctrlid = controlInfo.id
+                ctrlValue = option.value
+                text = option.label
+
+                val params = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    weight = 1f
+                }
+                params.marginStart = 10.dp.value.toInt()
+                layoutParams = params
+
+                setOnClickListener {
+                    layout.children.forEach { view ->
+                        if (view is DO_ButtonInDialogGroup) {
+                            if (view != this) view.isSelected = false
+                        }
+                    }
+                }
+            }
+            layout.addView(btn)
+        }
+
+        parentsView.addView(layout)
     }
 
     private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, textboxType:DO_TEXTBOX_TYPE) {

@@ -48,7 +48,7 @@ class SingleMainActivity : AppCompatActivity(){
             if (viewLifecycleOwner != null) {
                 pdfViewerFragment.loadPdfFileFromAssets(model.pdfPath,
                     model.pdfPassword,
-                    model.controlsJsonPath,
+                    model.overlayJsonPath,
                     model.constraintsJsonPath)
             }
         }
@@ -58,7 +58,7 @@ class SingleMainActivity : AppCompatActivity(){
         val tabFragment = supportFragmentManager.findFragmentById(R.id.containerFragment) as SingleTabLayoutFragment
         tabFragment.viewModel.pdfPath = model.pdfPath
         tabFragment.viewModel.pdfPassword = model.pdfPassword
-        tabFragment.viewModel.controlsJsonPath = model.controlsJsonPath
+        tabFragment.viewModel.overlayJsonPath = model.overlayJsonPath
         tabFragment.viewModel.constraintsJsonPath = model.constraintsJsonPath
     }
 

@@ -9,7 +9,7 @@ import com.procedure.mobile.fragment.PdfViewerFragment
 class SingleTabLayoutViewModel : ViewModel() {
     var pdfPath:String? = null
     var pdfPassword:String? = null
-    var controlsJsonPath: String? = null
+    var overlayJsonPath: String? = null
     var constraintsJsonPath: String? = null
     var lifecycleOwner: LifecycleOwner? = null
 
@@ -60,7 +60,7 @@ class SingleTabLayoutViewModel : ViewModel() {
                 pdfFragment.loadPdfFileFromAssets(
                     pdfPath!!,
                     pdfPassword,
-                    controlsJsonPath,
+                    overlayJsonPath,
                     constraintsJsonPath)
             }
         }

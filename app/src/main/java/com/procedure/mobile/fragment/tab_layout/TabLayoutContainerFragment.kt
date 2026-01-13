@@ -90,7 +90,7 @@ class TabLayoutContainerFragment : Fragment() {
                     viewModel.pdfViewerFragment?.loadPdfFileFromAssets(
                         model.pdfPath,
                                 model.pdfPassword,
-                        model.controlsJsonPath,
+                        model.overlayJsonPath,
                         model.constraintsJsonPath)
                 }
             }

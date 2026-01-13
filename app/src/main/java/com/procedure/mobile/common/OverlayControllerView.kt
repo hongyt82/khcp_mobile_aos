@@ -39,6 +39,8 @@ import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.Component
+import com.procedure.mobile.data.DOAttachmentType
+import com.procedure.mobile.data.DOControlType
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
@@ -1012,8 +1014,6 @@ class OverlayControllerView @JvmOverloads constructor(
 
         return Pair(metrics.widthPixels, metrics.heightPixels)
     }
-
-
 
     private fun isExist(pageNo:Int):Boolean{
         for (ppc in ppcList){

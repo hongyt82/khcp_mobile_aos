@@ -326,17 +326,17 @@ class PdfViewerFragment : Fragment() {
     fun loadPdfFileFromAssets(
         pdfFilePath: String,
         pdfPassword: String? = null,
-        controlsJsonPath: String? = null,
+        overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null
     ) {
         copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
-            model.loadPdfFileFromAssets(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+            model.loadPdfFileFromAssets(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
             model.pdfFile?.let {
                 binding.pdfRenderView.initWithFile(it)
             }
         }
 
-        model.controlsJsonPath?.let { assetName ->
+        model.overlayJsonPath?.let { assetName ->
             binding.pdfRenderView.loadAssetTemplate(assetName)
         }
 
@@ -491,18 +491,18 @@ class PdfViewerFragment : Fragment() {
     fun loadPdfFile(
         pdfFilePath: String,
         pdfPassword: String? = null,
-        controlsJsonPath: String? = null,
+        overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null
     ) {
         val pdfFile = File(pdfFilePath)
 
-        loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
     }
 
     fun loadPdfFile(
         pdfFile: File,
         pdfPassword: String? = null,
-        controlsJsonPath: String? = null,
+        overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null
     ) {
         if (!pdfFile.exists()) {
@@ -510,7 +510,7 @@ class PdfViewerFragment : Fragment() {
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it)
@@ -520,7 +520,7 @@ class PdfViewerFragment : Fragment() {
     fun loadPdfFile(
         docInfo: DOOpenDocumentInfo,
         pdfPassword: String? = null,
-        controlsJsonPath: String? = null,
+        overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null
     ) {
         val pdfFile = docInfo.File
@@ -529,7 +529,7 @@ class PdfViewerFragment : Fragment() {
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, controlsJsonPath, constraintsJsonPath)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it)

@@ -1,4 +1,4 @@
-package com.procedure.mobile.common
+package com.procedure.mobile.data
 
 enum class DOControlType(val value: String) {
     TEXTBOX("textbox"),
