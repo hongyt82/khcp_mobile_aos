@@ -106,3 +106,10 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         viewModel.setState(OXState.EMPTY)
     }
 }
+
+enum class DO_BUTTON_OXNT_TYPE {
+    OX,
+    OXN,
+    OXT,
+    OXTN
+}

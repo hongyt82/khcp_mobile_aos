@@ -8,7 +8,8 @@ data class ConstraintsForTemplate (
 data class ConstraintsInPage (
     val page: Int,
     val components: List<ConstraintsInComponent>,
-    val dialoges: List<DialogInComponent>?
+    val dialoges: List<DialogInComponent>?,
+    val qr_dialoges: List<QRDialogInComponent>?
 )
 
 data class ConstraintsInComponent (
@@ -32,18 +33,37 @@ data class EventInfo(
 
 data class ControllInfo(
     val id: String,
-    val title: String?,
-    val type: String?
+    val type: String,
+    var value: String="",
+    val title: String?=null,
+    val options: List<DialogControlOption>?=null,
+    val unit: String?=null
 )
 
 data class DialogInComponent(
+    val sectionId:String?, //컬럼 Id
     val title: String?,
     val columnes: List<DialogColumn>
 )
 
 data class DialogColumn(
+    val sectionId:String?,
     val title: String?,
     val controls: List<ControllInfo>
+)
+
+data class DialogControlOption(
+    val value: String,
+    val label: String
+)
+
+
+data class QRDialogInComponent(
+    val sectionId:String?,
+    val title:String,
+    val qr:String,
+    val targetPdfPageNo:Int,
+    val columnes: List<DialogColumn>?
 )
 
 data class TreeItem(

@@ -2,14 +2,19 @@ package com.procedure.mobile.dialog
 
 import android.content.Context
 import android.content.res.Resources
+import android.graphics.Color
 import android.os.Bundle
 import android.text.TextPaint
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.inputmethod.EditorInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -22,13 +27,18 @@ import androidx.core.view.children
 import androidx.core.view.marginRight
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
+import com.procedure.mobile.common.DOControlType
+import com.procedure.mobile.common.DO_BUTTON_OXNT_TYPE
+import com.procedure.mobile.common.DO_ButtonInDialogGroup
 import com.procedure.mobile.common.DO_Checkbox
 import com.procedure.mobile.common.DO_CircleSlash
+import com.procedure.mobile.common.DO_TEXTBOX_TYPE
 import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.ConstraintsInPage
 import com.procedure.mobile.data.ControllInfo
 import com.procedure.mobile.data.DialogInComponent
 import com.procedure.mobile.data.PageTpl
+import kotlin.math.min
 
 class DialogGroupInPdfPage(
     private val context: Context,
@@ -57,6 +67,7 @@ class DialogGroupInPdfPage(
         scrollView = view.findViewById(R.id.scrollView)
         containerView = view.findViewById(R.id.containerView)
 
+
         view.findViewById<ImageButton>(R.id.btnClose).setOnClickListener {
             dismiss()
             closeDialoglistener.invoke()
@@ -69,6 +80,15 @@ class DialogGroupInPdfPage(
         }
 
         return view
+    }
+
+    override fun onStart() {
+        super.onStart()
+
+        dialog?.window?.setLayout(
+            (min(resources.displayMetrics.widthPixels, resources.displayMetrics.heightPixels) * 0.9).toInt(), // width
+            ViewGroup.LayoutParams.WRAP_CONTENT                  // height
+        )
     }
 
     private fun parserSpinner():Boolean{
@@ -118,16 +138,24 @@ class DialogGroupInPdfPage(
             val columnView = LinearLayout(context)
             columnView.orientation = LinearLayout.HORIZONTAL
             if(isColumnOver) columnView.orientation = LinearLayout.VERTICAL
+            var params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
             columnView.setPadding(20, 20, 20, 20)
+            columnView.layoutParams = params
 
             val titleView = TextView(context).apply{
                 text = columnInfo.title
+                includeFontPadding = false
+                textSize = 20f
+                setLineSpacing(0f, 1.0f)
                 if (!isColumnOver) {
                     val params = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     )
-                    params.setMargins(0, 0, 20, 0)
+                    params.gravity = Gravity.CENTER_VERTICAL
                     layoutParams = params
                 }
             }
@@ -136,133 +164,242 @@ class DialogGroupInPdfPage(
 
             val controlsView = LinearLayout(context)
             controlsView.orientation = LinearLayout.HORIZONTAL
+            params = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                weight = 1f
+            }
+            controlsView.layoutParams = params
+
             columnView.addView(controlsView)
 
             for (controlInfo in columnInfo.controls) {
-                val listComponent = findRadio(controlInfo)
-                Log.d("GROUP", "listComponent size= ${listComponent.size}")
-                addComponentInColumnView(listComponent, controlsView)
+                //val listComponent = findRadio(controlInfo)
+                //Log.d("GROUP", "listComponent size= ${listComponent.size}")
+                val divider = View(context).apply {
+                    layoutParams =  LinearLayout.LayoutParams(
+                        20,
+                        ViewGroup.LayoutParams.MATCH_PARENT
+                    )
+                    setBackgroundColor(Color.TRANSPARENT)
+                }
+                controlsView.addView(divider)
+                addComponentInColumnView(controlInfo, controlsView)
             }
 
             containerView.addView(columnView)
         }
     }
 
-    private fun addComponentInColumnView(listComponent: List<Component>, parentsView: ViewGroup) {
-        listComponent.forEach { component ->
 
-            when (component.type) {
-                "textbox" -> {
-                    val textView = EditText(context).apply{
-                        tag = component
-                        setText(component.value)
-                        //height = 50
-                        width = (component.width * height/component.height).toInt()
-                    }
 
-                    parentsView.addView(textView)
-                }
-                "checkbox" -> {
-                    val checkbox = DO_Checkbox(context).apply{
-                        tag = component
-                        setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
-                        setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
-                        when(component.value )
-                        {
-                            "y" -> isChecked = true
-                            else -> isChecked = false
-                        }
+    private fun addComponentInColumnView(controlInfo: ControllInfo, parentsView: ViewGroup) {
+            when (DOControlType.from(controlInfo.type)) {
+                DOControlType.BUTTON_OX -> addButtonOXTNInControlView(controlInfo, parentsView,
+                    DO_BUTTON_OXNT_TYPE.OX)
+                DOControlType.BUTTON_OXN -> addButtonOXTNInControlView(controlInfo, parentsView, DO_BUTTON_OXNT_TYPE.OXN)
+                DOControlType.BUTTON_OXT -> addButtonOXTNInControlView(controlInfo, parentsView, DO_BUTTON_OXNT_TYPE.OXT)
+                DOControlType.RADIO -> addRadioInControlView(controlInfo, parentsView)
+                DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.nomal)
+                DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.number)
+                DOControlType.CHECKBOX -> addCheckBoxInControlView(controlInfo, parentsView)
+                DOControlType.CIRCLESLASH -> addCircleslashInControlView(controlInfo, parentsView)
+                else -> {}
+            }
 
-                        val params = LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        )
-                        params.setMargins(10, 0, 0, 0)
-                        layoutParams = params
+    }
 
-                        width = 30
-                        height = 30
-                    }
-                    parentsView.addView(checkbox)
+    private fun addButtonOXTNInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, ctrlType: DO_BUTTON_OXNT_TYPE) {
 
-                    checkbox.setOnClickListener {
-                        if (checkbox.isChecked) {
-                            component.value = "y"
-                            val listComponent = findRadio(ControllInfo(component.id, null, null))
-                            listComponent.forEach { subcp ->
-                                if (subcp.id != component.id){
-                                    subcp.value = "n"
+    }
 
-                                    parentsView.children.forEach { view ->
-                                        if (view is DO_Checkbox) {
-                                            val cp = view.tag as Component
-                                            if (cp.id == subcp.id) {
-                                                view.isChecked = false
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+    private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, textboxType:DO_TEXTBOX_TYPE) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val params = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                weight = 1f
+            }
+            layoutParams = params
+        }
 
-                        } else {
-                            component.value = "n"
-                        }
-                    }
-                }
-                "circleslash" -> {
-                    val circleslash = DO_CircleSlash(context).apply {
-                        tag = component
-                        when(component.value) {
-                            "c" -> state = DO_CircleSlash.State.Cirecle
-                            "cs" -> state = DO_CircleSlash.State.CircleSliash
-                            "na" -> state = DO_CircleSlash.State.NA
-                            else -> state = DO_CircleSlash.State.None
-                        }
-                    }
-                    parentsView.addView(circleslash)
-                }
+        val textView = EditText(context).apply{
+            tag = controlInfo
+            setText(controlInfo.value)
+            if (textboxType == DO_TEXTBOX_TYPE.number) {
+                inputType = EditorInfo.TYPE_CLASS_NUMBER
+            }
+            includeFontPadding = false
+            textSize = 20f
+            setLineSpacing(0f, 1.0f)
+            //width = (component.width * height/component.height).toInt()
+            val params = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                weight = 1f
+            }
+            layoutParams = params
+        }
+
+        layout.addView(textView)
+
+        controlInfo.unit?.let {
+            val tvUnit = TextView(context).apply {
+                text = it
+                textSize = 20f
+                setLineSpacing(0f, 1.0f)
+            }
+            layout.addView(tvUnit)
+        }
+
+        parentsView.addView(layout)
+    }
+
+    private fun addCheckBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
+        val checkbox = DO_Checkbox(context).apply{
+            tag = controlInfo
+            setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+            setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+
+            when(controlInfo.value )
+            {
+                "y" -> isChecked = true
+                else -> isChecked = false
+            }
+
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            params.setMargins(10, 0, 0, 0)
+            layoutParams = params
+
+            width = 30
+            height = 30
+        }
+        parentsView.addView(checkbox)
+
+        checkbox.setOnClickListener {
+            if (checkbox.isChecked) {
+                controlInfo.value = "y"
+                //val listComponent = findRadio(ControllInfo(controlInfo.id, null, controlInfo.value, null, null, null))
+//                            listComponent.forEach { subcp ->
+//                                if (subcp.id != controlInfo.id){
+//                                    subcp.value = "n"
+//
+//                                    parentsView.children.forEach { view ->
+//                                        if (view is DO_Checkbox) {
+//                                            val cp = view.tag as Component
+//                                            if (cp.id == subcp.id) {
+//                                                view.isChecked = false
+//                                            }
+//                                        }
+//                                    }
+//                                }
+//                            }
+
+            } else {
+                controlInfo.value = "n"
             }
         }
     }
 
-    private fun findRadio(controlInfo: ControllInfo):List<Component> {
-        val ctrlInfos: MutableList<ControllInfo> = mutableListOf()
-        ctrlInfos.add(controlInfo)
+    private fun addCircleslashInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
+        val circleslash = DO_CircleSlash(context).apply {
+            tag = controlInfo
+            when(controlInfo.value) {
+                "c" -> state = DO_CircleSlash.State.Cirecle
+                "cs" -> state = DO_CircleSlash.State.CircleSliash
+                "na" -> state = DO_CircleSlash.State.NA
+                else -> state = DO_CircleSlash.State.None
+            }
+        }
+        parentsView.addView(circleslash)
+    }
 
-        //라디오 버튼인지 판단
-        pageConstraints.components.forEach { component ->
-            if (component.id == controlInfo.id) {
-                component.groupby?.forEach { group ->
-                    ctrlInfos.add(group)
+    private fun addRadioInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            val params = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                weight = 1f
+            }
+            layoutParams = params
+        }
+
+        controlInfo.options?.forEach { option ->
+            val btn = DO_ButtonInDialogGroup(context).apply {
+                ctrlid = controlInfo.id
+                ctrlValue = option.value
+                text = option.label
+
+                val params = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    weight = 1f
                 }
-            }else{
-                var isGroup = false
-                component.groupby?.forEach { group ->
-                    if (controlInfo.id == group.id) isGroup =true
-                }
-                if (isGroup) {
-                    if (component.id!=null)
-                        ctrlInfos.add(ControllInfo(component.id, null, null))
-                    component.groupby?.forEach { group ->
-                        ctrlInfos.add(group)
+                params.marginStart = 10.dp.value.toInt()
+                layoutParams = params
+
+                setOnClickListener {
+                    layout.children.forEach { view ->
+                        if (view is DO_ButtonInDialogGroup) {
+                            if (view != this) view.isSelected = false
+                        }
                     }
                 }
             }
+            layout.addView(btn)
         }
 
-        // 컨트롤러 추가
-        val listComponent: MutableList<Component> = mutableListOf()
-        pageTemplate.components.forEach { component ->
-            ctrlInfos.forEach { ci ->
-                if (component.id == ci.id) {
-                    listComponent.add(component)
-                }
-            }
-        }
-
-        return listComponent
+        parentsView.addView(layout)
     }
+
+//    private fun findRadio(controlInfo: ControllInfo):List<Component> {
+//        val ctrlInfos: MutableList<ControllInfo> = mutableListOf()
+//        ctrlInfos.add(controlInfo)
+//
+//        //라디오 버튼인지 판단
+//        pageConstraints.components.forEach { component ->
+//            if (component.id == controlInfo.id) {
+//                component.groupby?.forEach { group ->
+//                    ctrlInfos.add(group)
+//                }
+//            }else{
+//                var isGroup = false
+//                component.groupby?.forEach { group ->
+//                    if (controlInfo.id == group.id) isGroup =true
+//                }
+//                if (isGroup) {
+//                    if (component.id!=null)
+//                        ctrlInfos.add(ControllInfo(component.id))
+//                    component.groupby?.forEach { group ->
+//                        ctrlInfos.add(group)
+//                    }
+//                }
+//            }
+//        }
+//
+//        // 컨트롤러 추가
+//        val listComponent: MutableList<Component> = mutableListOf()
+//        pageTemplate.components.forEach { component ->
+//            ctrlInfos.forEach { ci ->
+//                if (component.id == ci.id) {
+//                    listComponent.add(component)
+//                }
+//            }
+//        }
+//
+//        return listComponent
+//    }
 
 
     private fun isAnyColumnOverTwoThird(dialogInfo: DialogInComponent): Boolean {

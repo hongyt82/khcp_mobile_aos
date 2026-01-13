@@ -9,9 +9,9 @@ class SingleMainViewModel: ViewModel() {
     var pdfPassword:String? = null
     //var controlsJsonPath: String? = "formatted_sample_document_analyzer_2025-10-27_overlays.json"
     //var controlsJsonPath: String? = "template_2025-11-24.json"
-    //var controlsJsonPath: String? = "template_2025-12-02.json"
-    var controlsJsonPath: String? = "template_2025-12-26.json"
-    var constraintsJsonPath: String? = "constraints_251226.json"
+    var controlsJsonPath: String? = "template_2025-12-02.json"
+    //var controlsJsonPath: String? = "template_2025-12-26.json"
+    //var constraintsJsonPath: String? = "constraints_251226.json"
     //var constraintsJsonPath: String? = "formatted_sample_document_analyzer_2025-09-22_constraint.json"
-    //var constraintsJsonPath: String? = "template_2025-12-02_constraint.json"
+    var constraintsJsonPath: String? = "template_2025-12-02_constraint.json"
 }

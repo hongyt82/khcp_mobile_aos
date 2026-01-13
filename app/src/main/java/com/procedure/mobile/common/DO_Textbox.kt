@@ -9,6 +9,7 @@ class DO_Textbox  @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : AppCompatTextView(context, attrs, defStyleAttr){
+    var ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
 
     init {
         includeFontPadding = false
@@ -16,3 +17,10 @@ class DO_Textbox  @JvmOverloads constructor(
         setLineSpacing(0f, 1.0f)
     }
 }
+
+enum class DO_TEXTBOX_TYPE {
+    nomal,
+    number,
+    unsing
+}
+

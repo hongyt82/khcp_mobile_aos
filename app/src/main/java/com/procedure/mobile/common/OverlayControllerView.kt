@@ -26,6 +26,7 @@ import androidx.core.view.children
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.lifecycleScope
 import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.io.output.ByteArrayOutputStream
 import com.procedure.mobile.R
 import com.procedure.mobile.data.Attachment
@@ -46,6 +47,9 @@ import com.procedure.mobile.data.OverlayInfo
 import com.procedure.mobile.data.OverlayManager
 import com.procedure.mobile.data.TreeItem
 import com.procedure.mobile.dialog.DateTimePickerDialog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Calendar
 import org.mariuszgromada.math.mxparser.*
 import kotlin.math.abs
@@ -252,22 +256,24 @@ class OverlayControllerView @JvmOverloads constructor(
                     constraints = constraintsCtrl.components.find { it.id == ctrlInfo.id }
                 }
 
-                when(ctrlInfo.type){
-                    "textbox" -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    "checkbox" -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
-                    "circleslash" -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
-                    "calendar" -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    "signature" -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    "satisfactionbox" -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                when(DOControlType.from(ctrlInfo.type)){
+                    DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.number)
+                    DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
+                    DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
+                    DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     else -> continue
                 }
             }
 
             pageTpl.attachments?.let {
                 for(attachment in it) {
-                    when (attachment.type) {
-                        "text" -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
-                        "camera" -> addCameraboxOnAttachment(context, attachment, curPageNum, pagesize)
+                    when (DOAttachmentType.from(attachment.type)) {
+                        DOAttachmentType.TEXT -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
+                        DOAttachmentType.CAMERA -> addCameraboxOnAttachment(context, attachment, curPageNum, pagesize)
                     }
                 }
             }
@@ -409,7 +415,9 @@ class OverlayControllerView @JvmOverloads constructor(
                                     component: Component,
                                     pageNo: Int,
                                     pageSize: SizePt,
-                                    constraintsInfo : ConstraintsInComponent?=null){
+                                    constraintsInfo : ConstraintsInComponent?=null,
+                                    ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
+    ){
         val ctrl = DO_Textbox(context).apply {
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
@@ -427,6 +435,10 @@ class OverlayControllerView @JvmOverloads constructor(
         add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
 
         ctrl.setOnClickListener {
+            if(ctrlType == DO_TEXTBOX_TYPE.number) {
+                component.option = "number"
+            }
+
             showInputDialog(context, ctrl.text.toString(), component.option) { enteredText ->
                 ctrl.text = enteredText
 
@@ -845,6 +857,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
         add(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
         ctrl.onSignatureSaved = { bitmap ->
+            lifecycleOwner.lifecycleScope.launch {
             val value = encodeBitmapToBase64(bitmap)
             val ctrlInfo = ctrl.tag as ControlInfo
             val ctrlLog = CtrlLog(
@@ -862,6 +875,7 @@ class OverlayControllerView @JvmOverloads constructor(
             )
             ppcEvent.postValue(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+                }
         }
     }
 
@@ -1200,18 +1214,22 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    fun encodeBitmapToBase64(
+    suspend fun encodeBitmapToBase64(
         bitmap: Bitmap,
         format: Bitmap.CompressFormat = Bitmap.CompressFormat.PNG,
         quality: Int = 100,
         withDataUri: Boolean = true
-    ): String {
+    ): String = withContext(Dispatchers.IO) {
+
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(format, quality, outputStream)
 
-        val base64 = Base64.encodeToString(outputStream.toByteArray(), Base64.NO_WRAP)
+        val base64 = Base64.encodeToString(
+            outputStream.toByteArray(),
+            Base64.NO_WRAP
+        )
 
-        return if (withDataUri) {
+        if (withDataUri) {
             val mimeType = when (format) {
                 Bitmap.CompressFormat.PNG -> "image/png"
                 Bitmap.CompressFormat.JPEG -> "image/jpeg"
