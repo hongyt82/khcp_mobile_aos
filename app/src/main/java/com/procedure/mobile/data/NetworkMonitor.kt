@@ -8,8 +8,7 @@ import android.net.NetworkRequest
 import androidx.lifecycle.MutableLiveData
 
 class NetworkMonitor(
-    private val context: Context,
-    private val onChanged: (Boolean) -> Unit
+    private val context: Context
 ) : ConnectivityManager.NetworkCallback() {
     enum class NETWORK_STATUS{
         connected,
@@ -27,7 +26,6 @@ class NetworkMonitor(
         val request = NetworkRequest.Builder().build()
         connectivityManager.registerNetworkCallback(request, this)
         // 초기 상태 전달
-        onChanged(isNetworkAvailable())
         val networkStatus = if (isNetworkAvailable()) NETWORK_STATUS.connected else NETWORK_STATUS.disconnected
         changeNetworkStatus.postValue(networkStatus)
     }
@@ -37,12 +35,10 @@ class NetworkMonitor(
     }
 
     override fun onAvailable(network: Network) {
-        onChanged(true)
         changeNetworkStatus.postValue(NETWORK_STATUS.connected)
     }
 
     override fun onLost(network: Network) {
-        onChanged(false)
         changeNetworkStatus.postValue(NETWORK_STATUS.disconnected)
     }
 

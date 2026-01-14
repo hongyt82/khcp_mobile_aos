@@ -35,9 +35,7 @@ class MainActivity : AppCompatActivity(){
 
         loadTabList()
 
-        networkMonitor = NetworkMonitor(this) { isConnected ->
-            updateNetworkStatusIcon(isConnected)
-        }
+        networkMonitor = NetworkMonitor(this)
 
         networkMonitor.register()
 
@@ -74,16 +72,6 @@ class MainActivity : AppCompatActivity(){
 
     fun loadTabList(){
         val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
-    }
-
-    private fun updateNetworkStatusIcon(isConnected: Boolean) {
-        if (isConnected) {
-            // 네트워크 연결됨 아이콘
-            GlobalData.networkStatusResource.value = 0
-        } else {
-            // 네트워크 끊김 아이콘
-            GlobalData.networkStatusResource.value = R.drawable.ic_disconnect
-        }
     }
 
     fun updateGridColumns(screenWidth: Int) {

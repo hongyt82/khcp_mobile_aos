@@ -93,10 +93,6 @@ class MenuBarView  @JvmOverloads constructor(
                 }
             }
         }
-
-        GlobalData.networkStatusResource.observe(lifecycleOwner) { res ->
-            viewModel.networkStatusResId.postValue(res)
-        }
     }
 
     fun setPageTotalCount(totalCount:Int){

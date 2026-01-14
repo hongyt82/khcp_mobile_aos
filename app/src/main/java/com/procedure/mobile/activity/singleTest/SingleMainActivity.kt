@@ -29,9 +29,7 @@ class SingleMainActivity : AppCompatActivity(){
         //loadDocument()
         loadTabDocument()
 
-        networkMonitor = NetworkMonitor(this) { isConnected ->
-            updateNetworkStatusIcon(isConnected)
-        }
+        networkMonitor = NetworkMonitor(this)
 
         networkMonitor.register()
     }
@@ -60,15 +58,5 @@ class SingleMainActivity : AppCompatActivity(){
         tabFragment.viewModel.pdfPassword = model.pdfPassword
         tabFragment.viewModel.overlayJsonPath = model.overlayJsonPath
         tabFragment.viewModel.constraintsJsonPath = model.constraintsJsonPath
-    }
-
-    private fun updateNetworkStatusIcon(isConnected: Boolean) {
-        if (isConnected) {
-            // 네트워크 연결됨 아이콘
-            //imgStatus.setImageResource(R.drawable.ic_network_ok)
-        } else {
-            // 네트워크 끊김 아이콘
-            //imgStatus.setImageResource(R.drawable.ic_network_error)
-        }
     }
 }

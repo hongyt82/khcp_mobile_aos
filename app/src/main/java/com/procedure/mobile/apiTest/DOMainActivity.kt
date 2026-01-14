@@ -29,9 +29,8 @@ class DOMainActivity : AppCompatActivity() {
         binding = DataBindingUtil.setContentView(this, R.layout.activity_do_main)
         binding.lifecycleOwner = this
 
-        networkMonitor = NetworkMonitor(this) { isConnected ->
-            updateNetworkStatusIcon(isConnected)
-        }
+        networkMonitor = NetworkMonitor(this)
+        networkMonitor.register()
 
         TokenManager.init(this)
         TokenManager.saveTokens(GlobalData.loginInfo?.accessToken ?: "", GlobalData.loginInfo?.refreshToken ?: "")
@@ -42,6 +41,11 @@ class DOMainActivity : AppCompatActivity() {
         setupBackPress()
 
         viewModel.addTab() // 최초 탭
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        networkMonitor.unregister()
     }
 
     // ---------------------------
@@ -163,15 +167,5 @@ class DOMainActivity : AppCompatActivity() {
             .setPositiveButton("확인") { _, _ -> finish() }
             .setNegativeButton("취소", null)
             .show()
-    }
-
-    private fun updateNetworkStatusIcon(isConnected: Boolean) {
-        if (isConnected) {
-            // 네트워크 연결됨 아이콘
-            GlobalData.networkStatusResource.value = 0
-        } else {
-            // 네트워크 끊김 아이콘
-            GlobalData.networkStatusResource.value = R.drawable.ic_disconnect
-        }
     }
 }
