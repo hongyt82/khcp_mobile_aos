@@ -118,7 +118,7 @@
                 android:id="@+id/ivNetworkStatus"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
-                app:srcRes="@{viewModel.networkStatusResId}" />
+                app:srcCompat="@drawable/ic_disconnect" />
 
             <ImageView
                 android:id="@+id/ivSendQueueStatus"

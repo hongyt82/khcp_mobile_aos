@@ -5,6 +5,7 @@ import android.text.Editable
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
@@ -65,28 +66,30 @@ class MenuBarView  @JvmOverloads constructor(
                 false
             }
         }
+
         NetworkMonitor.changeNetworkStatus.observe(lifecycleOwner) { status ->
             when (status) {
                 NetworkMonitor.NETWORK_STATUS.connected -> {
-                    binding.ivNetworkStatus.setImageResource(0)
+                    //viewModel.networkStatusResId.value = 0
+                    binding.ivNetworkStatus.visibility = GONE
                 }
                 NetworkMonitor.NETWORK_STATUS.disconnected -> {
-                    binding.ivNetworkStatus.setImageResource(R.drawable.ic_disconnect)
+                    binding.ivNetworkStatus.visibility = VISIBLE
+                    //viewModel.networkStatusResId.value = R.drawable.ic_disconnect
                 }
-
             }
         }
 
         SendQueueManager.chageSendQueueStatus.observe(lifecycleOwner) { status ->
             when (status) {
                 SendQueueManager.SEND_QUEUE_STATUS.done ->{
-                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_send_complated)
+                    viewModel.sendQueueStatusResId.value = R.drawable.ic_send_complated
                 }
                 SendQueueManager.SEND_QUEUE_STATUS.sending -> {
-                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_sending)
+                    viewModel.sendQueueStatusResId.value = R.drawable.ic_sending
                 }
                 else -> {
-                    binding.ivSendQueueStatus.setImageResource(R.drawable.ic_notsend)
+                    viewModel.sendQueueStatusResId.value = R.drawable.ic_notsend
                 }
             }
         }
