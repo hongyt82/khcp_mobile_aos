@@ -63,7 +63,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private lateinit var lifecycleOwner: LifecycleOwner
     var overlayManager: OverlayManager? = null
     var constraintsManager: ConstraintsManager? = null
-    private var ppcList = ArrayList<PdfOverlayControl>()
+    private var ppcList:MutableMap<String, PdfOverlayControl> = mutableMapOf()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
     private var curPageTpl: PageTpl? = null
@@ -158,7 +158,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     }
                 }
             }
-            if (isChangeSized) invalidate()
+            if (isChangeSized) postInvalidateOnAnimation()
         }
 
         for (index in 0 until listSearchResult.size){
@@ -252,6 +252,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val listCtrl = pageTpl.components
             val pagesize = SizePt(pageTpl.width, pageTpl.height)
 
+            suppressLayout(true)
             for (ctrlInfo in listCtrl) {
                 var constraints : ConstraintsInComponent?=null
                 constraintsCtrlInPage?.let { constraintsCtrl ->
@@ -270,6 +271,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     else -> continue
                 }
             }
+            suppressLayout(false)
 
             pageTpl.attachments?.let {
                 for(attachment in it) {
@@ -285,7 +287,7 @@ class OverlayControllerView @JvmOverloads constructor(
         for (searchResult in listSearchResult) {
             addSearchResultBoxOnOverlay(context, searchResult, curPageNum)
         }
-        if (listSearchResult.isNotEmpty()) invalidate()
+        if (listSearchResult.isNotEmpty()) postInvalidateOnAnimation()
     }
 
     private fun addCheckboxOnOverlay(context: Context,
@@ -565,7 +567,7 @@ class OverlayControllerView @JvmOverloads constructor(
             ctrl.post {
                 this.removeView(ctrl)
                 this.requestLayout()
-                this.invalidate()
+                this.postInvalidateOnAnimation()
             }
         }
 
@@ -644,7 +646,7 @@ class OverlayControllerView @JvmOverloads constructor(
             ctrl.post {
                 this.removeView(ctrl)
                 this.requestLayout()
-                this.invalidate()
+                this.postInvalidateOnAnimation()
             }
         }
 
@@ -984,16 +986,14 @@ class OverlayControllerView @JvmOverloads constructor(
             tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
         }
         addView(controller)
+
         val ppc = PdfOverlayControl(pageNo, component.id, type, controller);
-        ppcList.add(ppc)
+        ppcList[ppc.id] = ppc
         return ppc
     }
 
     private fun findController(id:String):PdfOverlayControl?{
-        for (ppc in ppcList){
-            if(ppc.id == id) return ppc
-        }
-        return null
+        return ppcList[id]
     }
 
     private fun comSizeScreen(pageSize:Double, screenSize:Double, ctrlSize:Double):Int{
@@ -1016,7 +1016,7 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun isExist(pageNo:Int):Boolean{
-        for (ppc in ppcList){
+        for ((id, ppc) in ppcList){
             if(ppc.pageNo == pageNo) return true
         }
         return false
@@ -1024,19 +1024,14 @@ class OverlayControllerView @JvmOverloads constructor(
 
     private fun remove(pageNo:Int){
         val removelist = ArrayList<PdfOverlayControl>()
-        for (ppc in ppcList){
+        for ((id, ppc) in ppcList){
             if(ppc.pageNo == pageNo) {
                 removelist.add(ppc)
             }
         }
 
         for (delppc in removelist){
-            for(ppc in ppcList){
-                if(ppc.id == delppc.id) {
-                    ppcList.remove(ppc)
-                    break
-                }
-            }
+            ppcList.remove(delppc.id)
         }
     }
 
@@ -1146,54 +1141,54 @@ class OverlayControllerView @JvmOverloads constructor(
         dialog.show()
     }
 
-    fun showLogSubControllersStateInCurrentPage(){
-        Log.d("TAG","============================== controller list stats =================================================")
-        for(ppc in ppcList){
-            Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
-            when(ppc.type) {
-                ControllerType.checkbox -> {
-                    val ctrl: DO_Checkbox = ppc.controller as DO_Checkbox
-                    Log.d("TAG", "CheckBox -> checked:${ctrl.isChecked}")
-                }
-                ControllerType.textbox -> {
-                    val ctrl: TextView = ppc.controller as TextView
-                    Log.d("TAG", "TextBox -> text:${ctrl.text}")
-                }
-
-                ControllerType.circleSlash -> {
-                    val ctrl: DO_CircleSlash = ppc.controller as DO_CircleSlash
-                    var result = "none"
-                    when(ctrl.state) {
-                        DO_CircleSlash.State.Cirecle -> result = "c"
-                        DO_CircleSlash.State.CircleSliash -> result = "cs"
-                        DO_CircleSlash.State.NA -> result = "na"
-                        DO_CircleSlash.State.None -> result = "none"
-                    }
-
-                    Log.d("TAG", "CircleSlash -> state:${result}")
-                }
-                ControllerType.calendar -> {
-                    val ctrl: TextView = ppc.controller as TextView
-                    Log.d("TAG", "Calendar -> text:${ctrl.text}")
-                }
-                ControllerType.signaturebox -> {
-
-                }
-                ControllerType.satisfactionbox -> {
-                    val ctrl: SatisfactionBox = ppc.controller as SatisfactionBox
-                    var result = "none"
-                    when(ctrl.state) {
-                        SatisfactionBox.State.SATISFIED -> result = "만족"
-                        SatisfactionBox.State.DISSATISFIED -> result = "불만"
-                        SatisfactionBox.State.NONE -> result = "none"
-                    }
-                    Log.d("TAG", "SatisfactionBox -> state:${result}")
-                }
-                ControllerType.searchResultBox -> {}
-            }
-        }
-        Log.d("TAG","======================================================================================================")
-    }
+//    fun showLogSubControllersStateInCurrentPage(){
+//        Log.d("TAG","============================== controller list stats =================================================")
+//        for(ppc in ppcList){
+//            Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
+//            when(ppc.type) {
+//                ControllerType.checkbox -> {
+//                    val ctrl: DO_Checkbox = ppc.controller as DO_Checkbox
+//                    Log.d("TAG", "CheckBox -> checked:${ctrl.isChecked}")
+//                }
+//                ControllerType.textbox -> {
+//                    val ctrl: TextView = ppc.controller as TextView
+//                    Log.d("TAG", "TextBox -> text:${ctrl.text}")
+//                }
+//
+//                ControllerType.circleSlash -> {
+//                    val ctrl: DO_CircleSlash = ppc.controller as DO_CircleSlash
+//                    var result = "none"
+//                    when(ctrl.state) {
+//                        DO_CircleSlash.State.Cirecle -> result = "c"
+//                        DO_CircleSlash.State.CircleSliash -> result = "cs"
+//                        DO_CircleSlash.State.NA -> result = "na"
+//                        DO_CircleSlash.State.None -> result = "none"
+//                    }
+//
+//                    Log.d("TAG", "CircleSlash -> state:${result}")
+//                }
+//                ControllerType.calendar -> {
+//                    val ctrl: TextView = ppc.controller as TextView
+//                    Log.d("TAG", "Calendar -> text:${ctrl.text}")
+//                }
+//                ControllerType.signaturebox -> {
+//
+//                }
+//                ControllerType.satisfactionbox -> {
+//                    val ctrl: SatisfactionBox = ppc.controller as SatisfactionBox
+//                    var result = "none"
+//                    when(ctrl.state) {
+//                        SatisfactionBox.State.SATISFIED -> result = "만족"
+//                        SatisfactionBox.State.DISSATISFIED -> result = "불만"
+//                        SatisfactionBox.State.NONE -> result = "none"
+//                    }
+//                    Log.d("TAG", "SatisfactionBox -> state:${result}")
+//                }
+//                ControllerType.searchResultBox -> {}
+//            }
+//        }
+//        Log.d("TAG","======================================================================================================")
+//    }
 
     fun decodeBase64ToBitmap(base64DataUri: String): Bitmap? {
         return try {

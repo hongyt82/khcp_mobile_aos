@@ -15,6 +15,9 @@ class DO_Textbox  @JvmOverloads constructor(
         includeFontPadding = false
         textSize = 23f
         setLineSpacing(0f, 1.0f)
+
+        //isSingleLine = true // multiline 아닌 경우
+        //maxLines = 1
     }
 }
 
