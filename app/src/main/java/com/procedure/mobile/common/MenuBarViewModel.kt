@@ -1,10 +1,13 @@
 package com.procedure.mobile.common
 
+import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.procedure.mobile.R
 
 class MenuBarViewModel : ViewModel() {
+    var context: Context? = null
     private var pageTotalCount: Int = 0
     var lastCurPageNumber: String = "1"
         private set
@@ -20,7 +23,7 @@ class MenuBarViewModel : ViewModel() {
     val eventBtnSearch = MutableLiveData<Unit>()
     val eventBtnEditPage = MutableLiveData<Unit>()
     val eventBtnShowGroupBox = MutableLiveData<Unit>()
-
+    val eventBtnQrCode = MutableLiveData<String>()
 
     init {
         eventPageNumChange.value = 1
@@ -68,7 +71,12 @@ class MenuBarViewModel : ViewModel() {
 
 
     fun onClickedBtnQRCode(){
-
+        context?.let{
+            GmsBarcodeScanning.getClient(it).startScan()
+                .addOnSuccessListener { barcode ->
+                    eventBtnQrCode.postValue(barcode.rawValue)
+                }
+        }
     }
 
     fun onClickedBtnShowGroupBox(){

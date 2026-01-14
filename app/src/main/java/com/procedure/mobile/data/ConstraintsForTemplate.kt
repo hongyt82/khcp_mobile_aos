@@ -63,8 +63,16 @@ data class QRDialogInComponent(
     val title:String,
     val qr:String,
     val targetPdfPageNo:Int,
-    val columnes: List<DialogColumn>?
-)
+    val columnes: List<DialogColumn>
+){
+    fun toDialogInComponent(): DialogInComponent {
+        return DialogInComponent(
+            sectionId = sectionId,
+            title = title,
+            columnes = columnes
+        )
+    }
+}
 
 data class TreeItem(
     val id:String,

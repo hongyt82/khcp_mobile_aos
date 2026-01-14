@@ -365,9 +365,11 @@
     {
       "page": "33",
       "components": [],
-      "dialoges": [
+      "qr_dialoges": [
         {
+          "qr":"30분 주기 정기시험 결과기록지",
           "title": "00:00",
+          "targetPdfPageNo":"33",
           "columnes": [
             {
               "title": "고온관-항목1",

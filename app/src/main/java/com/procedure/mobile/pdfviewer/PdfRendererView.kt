@@ -41,10 +41,13 @@ import com.procedure.mobile.data.CtrlInfo
 import com.procedure.mobile.data.CtrlLog
 import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.DrawingSettings
+import com.procedure.mobile.data.GroupDialogProvider
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.OverlayManager
+import com.procedure.mobile.data.QRDialogInComponent
+import com.procedure.mobile.data.QRDialogProvider
 import com.procedure.mobile.data.TreeItem
-import com.procedure.mobile.dialog.DialogGroupInPdfPage
+import com.procedure.mobile.dialog.DialogInPdfPage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -64,6 +67,8 @@ class PdfRendererView @JvmOverloads constructor(
 
     private lateinit var viewModelStoreOwner: ViewModelStoreOwner
     private lateinit var lifecycleOwner: LifecycleOwner
+
+    private val QR_DIALOG_TAG = "QRDialogGroupInPdfPage"
 
     companion object {
         private const val LOG_TAG = "PdfRendererCore"
@@ -806,13 +811,62 @@ class PdfRendererView @JvmOverloads constructor(
         val pageTemplate = overlayManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
         val pageConstraints = constraintsManager.getPageInfo(pageTemplate.pdfPageNo) ?: return
 
-        val dialog = DialogGroupInPdfPage(
-                (context as AppCompatActivity),
-                pageTemplate,
-                pageConstraints
-            ){
+        val provider = GroupDialogProvider(pageConstraints)
+
+        val dialog = DialogInPdfPage(
+            (context as AppCompatActivity),
+            pageTemplate,
+            provider
+        ){
 
         }
         dialog.show((context as AppCompatActivity).supportFragmentManager, "DialogGroupInPdfPage")
+    }
+
+    fun showQrCodeInCurrentPage(barcode:String?) {
+        if (barcode.isNullOrEmpty()) return
+
+        val activity = context as? AppCompatActivity ?: return
+
+        // 🔒 이미 다이얼로그가 떠 있으면 return
+        if (activity.supportFragmentManager.findFragmentByTag(QR_DIALOG_TAG) != null) {
+            return
+        }
+
+        val pair = findPageWithQRCode(barcode)
+        val targetPdfPage = pair.first
+        val qrDialogInfo = pair.second
+        if (targetPdfPage <= 0 || qrDialogInfo == null) return
+
+        val pageTemplate =
+            overlayManager.getPageTplWithPdfPageNo(targetPdfPage) ?: return
+        val pageConstraints =
+            constraintsManager.getPageInfo(targetPdfPage) ?: return
+
+        val provider = QRDialogProvider(qrDialogInfo)
+
+        val dialog = DialogInPdfPage(
+            activity,
+            pageTemplate,
+            provider
+        ) {
+
+        }
+
+        dialog.show(activity.supportFragmentManager, QR_DIALOG_TAG)
+
+    }
+
+    private fun findPageWithQRCode(barcode:String):Pair<Int, QRDialogInComponent?>{
+        constraintsManager.getOrNull()?.let { constraints ->
+            constraints.pages.forEach { page ->
+                page.qr_dialoges?.forEach { qrDialog ->
+                    if(qrDialog.qr == barcode) {
+                        return Pair(page.page, qrDialog)
+                    }
+                }
+            }
+        }
+        return Pair(-1, null)
     }
 }

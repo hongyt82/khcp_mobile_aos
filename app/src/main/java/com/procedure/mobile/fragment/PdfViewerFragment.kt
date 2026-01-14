@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.DOOpenDocumentInfo
 import com.procedure.mobile.apiTest.DOPdfListViewModel
@@ -170,6 +171,10 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.eventBtnShowGroupBox.observe(viewLifecycleOwner) {
             binding.pdfRenderView.showDialogGroupInCurrentPage()
         }
+
+        binding.menuBarView.viewModel.eventBtnQrCode.observe(viewLifecycleOwner) { barcode ->
+            binding.pdfRenderView.showQrCodeInCurrentPage(barcode)
+        }
     }
 
     private fun initSearchBarView() {
@@ -296,7 +301,7 @@ class PdfViewerFragment : Fragment() {
                 curPageNumber = currentPage
 
                 val showBtnShowGroupBox = haveDialogGrupInPage(currentPage)
-                val showBtnQrCode = false
+                val showBtnQrCode = haveQRDialogGrupInPage(currentPage)
 
                 binding.menuBarView.setCurrentPageNumber(
                     "$currentPage",
@@ -472,6 +477,16 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
                 ?.let { constraintsInPage ->
                     return !constraintsInPage.dialoges.isNullOrEmpty()
+                }
+        }
+        return false
+    }
+
+    private fun haveQRDialogGrupInPage(currentPage: Int): Boolean {
+        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
+            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
+                ?.let { constraintsInPage ->
+                    return !constraintsInPage.qr_dialoges.isNullOrEmpty()
                 }
         }
         return false

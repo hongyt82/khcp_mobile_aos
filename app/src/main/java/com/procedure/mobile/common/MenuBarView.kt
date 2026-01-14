@@ -26,6 +26,7 @@ class MenuBarView  @JvmOverloads constructor(
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
+        viewModel.context = context
         binding.viewModel = viewModel
         binding.lifecycleOwner = lifecycleOwner
         initControllers(lifecycleOwner)

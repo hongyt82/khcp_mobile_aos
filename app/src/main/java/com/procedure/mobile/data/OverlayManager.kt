@@ -84,6 +84,15 @@ class OverlayManager {
         return null
     }
 
+    fun getPageTplWithPdfPageNo(pdfPageNo:Int):PageTpl? {
+        if (cached != null) {
+            for (pt in cached!!.pages) {
+                if (pdfPageNo == pt.pdfPageNo) return pt
+            }
+        }
+        return null
+    }
+
     fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>):List<PathData>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
