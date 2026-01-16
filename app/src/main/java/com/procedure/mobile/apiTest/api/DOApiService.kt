@@ -3,7 +3,10 @@ package com.procedure.mobile.apiTest.api
 import com.procedure.mobile.apiTest.api.data.DOLoginRequest
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.apiTest.api.data.DOTemplate
+import com.procedure.mobile.apiTest.api.data.DOTemplateData
 import com.procedure.mobile.apiTest.api.data.DOTemplateResponse
+import com.procedure.mobile.apiTest.api.data.DOUpdateTemplateResponse
 import com.procedure.mobile.network.ApiService
 import com.procedure.mobile.network.baseUrl
 import okhttp3.ResponseBody
@@ -51,6 +54,13 @@ interface DOApiService {
     suspend fun getTemplate(
         @Path("pdfId") pdfId: Int
     ): Response<DOTemplateResponse>
+
+    @POST("pdf/{pdfId}/template")
+    suspend fun uploadTemplate(
+        @Path("pdfId") pdfId: Int,
+        @Body data: DOTemplateData
+    ): Response<DOUpdateTemplateResponse>
+
 
 }
 

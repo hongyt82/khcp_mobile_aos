@@ -19,6 +19,9 @@ import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
@@ -67,6 +70,8 @@ class PdfViewerFragment : Fragment() {
 
     private var imageUri: Uri? = null
 
+    var eventUploadedOverlayJson:MutableLiveData<Boolean>? = null
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -114,6 +119,7 @@ class PdfViewerFragment : Fragment() {
                 binding.menuBarView.showEditPageButton(initialized)
             }
             binding.menuBarView.showEditPageButton(overlayManager.isInitialized)
+            binding.pdfRenderView.reDrawing()
         }
 
         model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
@@ -135,6 +141,14 @@ class PdfViewerFragment : Fragment() {
             pdfTextLineManager.curSearchResultNum =
                 binding.pdfRenderView.setListSearchResult(pdfTextLineManager.listSearchResult)
             model.isLoadingListPdfLineInfo.postValue(false)
+        }
+
+        model.eventUploadedOverlayJson.observe(viewLifecycleOwner) { success->
+            eventUploadedOverlayJson?.value = success
+        }
+
+        model.eventErrorMessage.observe(viewLifecycleOwner){ message ->
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -557,5 +571,9 @@ class PdfViewerFragment : Fragment() {
         super.onDestroy()
         binding.pdfRenderView.release()
         searchScope.cancel()
+    }
+
+    fun uploadOverlayJson(){
+        model.uploadOverlay()
     }
 }

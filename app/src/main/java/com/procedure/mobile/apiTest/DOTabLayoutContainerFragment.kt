@@ -47,6 +47,12 @@ class DOTabLayoutContainerFragment : Fragment(){
             loadPdfViewer(docinfo)
         }
 
+        viewModel.eventUploadedOverlayJson.observe(viewLifecycleOwner) { success ->
+            if (success) {
+                loadTabListFragment()
+            }
+        }
+
         return binding.root
     }
 
@@ -103,7 +109,11 @@ class DOTabLayoutContainerFragment : Fragment(){
                 }
             }
 
-            trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
+        viewModel.pdfViewerFragment?.eventUploadedOverlayJson = viewModel.eventUploadedOverlayJson
+
+
+
+        trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
         //} else {
         //    viewModel.pdfViewerFragment?.updatePdfFile(file.path) // 이미 존재하면 내용 변경 처리
         //}
@@ -121,15 +131,29 @@ class DOTabLayoutContainerFragment : Fragment(){
      *  PdfViewer → TabList로 전환
      *  --------------------------- */
     fun handleBackPressed(): Boolean {
-        var isPdfVisible = false
-        if(viewModel.pdfViewerFragment?.isVisible == true) isPdfVisible = true
+        val isPdfVisible = viewModel.pdfViewerFragment?.isVisible == true
 
         return if (isPdfVisible) {
-            loadTabListFragment()
+            showDialogSaveDoc()
             true
         } else {
             false
         }
+    }
+
+    fun showDialogSaveDoc(){
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("알림")
+            .setMessage("문서를 저장하시겠습니까?")
+            .setPositiveButton("저장") { _, _ ->
+                viewModel.pdfViewerFragment?.uploadOverlayJson()
+            }
+            .setNegativeButton("취소"){ _, _ ->
+                loadTabListFragment()
+            }
+            .create()
+        dialog.show()
+
     }
 
     fun updateGridColumns(screenWidth: Int){
@@ -137,6 +161,4 @@ class DOTabLayoutContainerFragment : Fragment(){
             //viewModel.pdfListFragment.updateGridColumns(screenWidth)
         }
     }
-
-
 }

@@ -3,10 +3,10 @@ package com.procedure.mobile.apiTest.api.repository
 import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import com.procedure.mobile.apiTest.DOLoginViewModel
 import com.procedure.mobile.apiTest.DOPdfListViewModel
 import com.procedure.mobile.apiTest.api.DOApiClient
-import com.procedure.mobile.apiTest.api.DOApiService
+import com.procedure.mobile.apiTest.api.data.DOTemplate
+import com.procedure.mobile.apiTest.api.data.DOTemplateData
 import com.procedure.mobile.fragment.PdfViewerViewModel
 
 class DOApiRepository {
@@ -15,6 +15,7 @@ class DOApiRepository {
     suspend fun getDocInfo(id: Int) = api.getPdfInfo(id)
     suspend fun downloadPdf(id: Int) = api.downloadPdf(id)
     suspend fun getTemplate(pdfId: Int) = api.getTemplate(pdfId)
+    suspend fun uploadTemplate(pdfId: Int, data: DOTemplateData) = api.uploadTemplate(pdfId, data)
 }
 
 class DOApiPdfListViewModelFactory : ViewModelProvider.Factory {

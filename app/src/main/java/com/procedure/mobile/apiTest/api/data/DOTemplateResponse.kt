@@ -6,6 +6,7 @@ import com.procedure.mobile.data.Document
 import com.procedure.mobile.data.OverlayInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.copyDeep
+import kotlinx.serialization.Serializable
 import java.io.File
 
 data class DOTemplateResponse(
@@ -13,16 +14,33 @@ data class DOTemplateResponse(
     val data : DOTemplateData
 )
 
+data class DOUpdateTemplateResponse(
+    val success: Boolean,
+    val message: String,
+    val data: DOUpdateTempateData
+)
+
+data class DOUpdateTempateData(
+    val templateId:Int,
+    val pdfId:Int,
+    val docId:String,
+    val version:Int,
+    val isActive: Boolean
+)
+
+@Serializable
 data class DOTemplateData(
     val pdfId: String,
     val template: DOTemplate
 )
 
+@Serializable
 data class DOTemplate(
     val doc: DOTemplateDoc,
-    val pages: List<PageTpl>
+    var pages: List<PageTpl>
 )
 
+@Serializable
 data class DOTemplateDoc(
     val id: String,
     val name: String,

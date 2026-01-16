@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PointF
+import kotlinx.serialization.Serializable
 
 /**
  * assets/template.json 의 사항을 기반으로 모델 형성함
@@ -35,6 +36,7 @@ data class Document(
     val doc_type: String //"주기 || 정기", // 문서 유형 W / P)
 )
 
+@Serializable
 data class PageTpl(
     var page:Int,
     var pdfPageNo:Int,
@@ -51,7 +53,7 @@ data class PageTpl(
  * type: "text" | "number" | "checkbox"
  * 각 오버레이 컴포넌트를 그리는 좌표 체계
  */
-
+@Serializable
 data class Component(
     val id: String,
     val type: String,
@@ -109,13 +111,13 @@ data class PdfInfo(
     val canvasWidth: Double,
     val canvasHeight: Double
 )
-
+@Serializable
 data class PathData(
     val points: List<PointF>, // Path를 구성하는 점 목록
     val color: Int,
     val strokeWidth: Float
 )
-
+@Serializable
 data class Attachment(
     var id:String,
     var type:String,

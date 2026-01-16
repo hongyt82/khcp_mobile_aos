@@ -27,6 +27,7 @@ import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -52,6 +53,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.TestOnly
@@ -665,10 +667,19 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun reDrawing(){
-        if (!::pdfViewAdapter.isInitialized) return
-        pdfViewAdapter.reDrawing()
-        Log.d("test","Pdf Rendee reDrawing")
+        lifecycleOwner.lifecycleScope.launch {
+            while (true) {
+                if (!::pdfViewAdapter.isInitialized) {
+                    delay(500)
+                }else {
+                    pdfViewAdapter.reDrawing()
+                    break
+                }
+            }
+        }
     }
+
+
 
 //    suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
 //        if(!pdfRendererCore.getIsRenderOpen()) return null

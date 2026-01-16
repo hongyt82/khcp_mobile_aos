@@ -10,4 +10,5 @@ class DOTabLayoutContainerViewModel : ViewModel() {
     var pdfViewerFragment: PdfViewerFragment? = null
 
     val eventOpenDocument = MutableLiveData<DOOpenDocumentInfo>()
+    val eventUploadedOverlayJson = MutableLiveData<Boolean>()
 }
