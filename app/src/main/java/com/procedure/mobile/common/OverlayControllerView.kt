@@ -41,6 +41,7 @@ import com.procedure.mobile.data.DocInfo
 import com.procedure.mobile.data.Component
 import com.procedure.mobile.data.DOAttachmentType
 import com.procedure.mobile.data.DOControlType
+import com.procedure.mobile.data.OverlayControlPool
 import com.procedure.mobile.data.SearchLineInfo
 import com.procedure.mobile.data.PageTpl
 import com.procedure.mobile.data.PdfOverlayControl
@@ -66,6 +67,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private var ppcList:MutableMap<String, PdfOverlayControl> = mutableMapOf()
     val ppcEvent = MutableLiveData<CtrlLog>()
     var sizeContainer: Size = Size(0, 0)
+    private val controlPool = OverlayControlPool()
     private var curPageTpl: PageTpl? = null
     private var constraintsCtrlInPage: ConstraintsInPage? = null
     private var curPageNum: Int = 0 //현재 페이지 번호
@@ -77,6 +79,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
     var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
+
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, eventChangeEditPageMode: MutableLiveData<Boolean>? = null) {
         this.lifecycleOwner = lifecycleOwner
@@ -92,8 +95,22 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    private fun findTypeFromView(view: View): ControllerType? {
+        return when (val tag = view.tag) {
+            is ControlInfo -> tag.type
+            else -> null
+        }
+    }
+
     fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
-        removeAllViews()
+        //removeAllViews()
+        for (child in children) {
+            val info = child.tag as? ControlInfo ?: continue
+            val type = findTypeFromView(child) ?: continue
+            controlPool.release(type, child)
+        }
+        removeAllViewsInLayout()
+
         remove(pageNo)
 
         curPageNum = pageNo + 1
@@ -295,7 +312,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                      pageNo: Int,
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = DO_Checkbox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.checkbox,
+            context
+        ) {
+            DO_Checkbox(context)
+        } as DO_Checkbox
+        ctrl.apply {
             setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
             setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
@@ -422,7 +445,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                     constraintsInfo : ConstraintsInComponent?=null,
                                     ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
     ){
-        val ctrl = DO_Textbox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.textbox,
+            context
+        ) {
+            DO_Textbox(context)
+        } as DO_Textbox
+        ctrl.apply {
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             text = component.value
@@ -530,7 +559,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                        pageNo: Int,
                                        pageSize: SizePt
     ){
-        val ctrl = DO_EditableTextBox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.editableTextBox,
+            context
+        ) {
+            DO_EditableTextBox(context)
+        } as DO_EditableTextBox
+        ctrl.apply {
             setBackgroundResource(R.drawable.border_textview)
 
             text = attachment.text?:""
@@ -555,7 +590,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
             layoutParams = params
 
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, true)
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableTextBox,true)
 
             Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
             Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
@@ -605,7 +640,14 @@ class OverlayControllerView @JvmOverloads constructor(
                                        pageNo: Int,
                                        pageSize: SizePt
     ){
-        val ctrl = DO_EditableCameraBox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.editableCameraBox,
+            context
+        ) {
+            DO_EditableCameraBox(context)
+        } as DO_EditableCameraBox
+
+        ctrl.apply {
             editMode = eventChangeEditPageMode?.value?:false
 
             this.eventRequestCameraOpen = this@OverlayControllerView.eventRequestCameraOpen
@@ -634,7 +676,7 @@ class OverlayControllerView @JvmOverloads constructor(
             if (!attachment.imagePath.isNullOrEmpty()) setFilePath(attachment.imagePath!!)
             //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
 
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, true)
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableCameraBox, true)
 
             Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
             Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
@@ -718,7 +760,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                         pageSize: SizePt,
                                         treeItem: TreeItem?=null,
                                         constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = DO_CircleSlash(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.circleSlash,
+            context
+        ) {
+            DO_CircleSlash(context)
+        } as DO_CircleSlash
+        ctrl.apply {
             when(component.value) {
                 "c" -> state = DO_CircleSlash.State.Cirecle
                 "cs" -> state = DO_CircleSlash.State.CircleSliash
@@ -788,7 +836,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                      pageNo: Int,
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = TextView(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.calendar,
+            context
+        ) {
+            TextView(context)
+        } as TextView
+        ctrl.apply {
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             hint = "0000.00.00 00:00"
@@ -851,7 +905,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                          pageNo: Int,
                                          pageSize: SizePt,
                                          constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = SignatureBox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.signaturebox,
+            context
+        ) {
+            SignatureBox(context)
+        } as SignatureBox
+        ctrl.apply {
             if (component.value.contains("data:image/png;base64,")) {
                 val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
                 if (bitmap != null) {
@@ -888,7 +948,13 @@ class OverlayControllerView @JvmOverloads constructor(
                                             pageNo: Int,
                                             pageSize: SizePt,
                                             constraintsInfo : ConstraintsInComponent?=null){
-        val ctrl = SatisfactionBox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.satisfactionbox,
+            context
+        ) {
+            SatisfactionBox(context)
+        } as SatisfactionBox
+        ctrl.apply {
             when(component.value){
                 "good" -> state = SatisfactionBox.State.SATISFIED
                 "bad" -> state = SatisfactionBox.State.DISSATISFIED
@@ -935,7 +1001,13 @@ class OverlayControllerView @JvmOverloads constructor(
     private fun addSearchResultBoxOnOverlay(context: Context,
                                             searchLineInfo: SearchLineInfo,
                                             pageNo: Int){
-        val ctrl = DO_SearchResultBox(context).apply {
+        val ctrl = controlPool.acquire(
+            ControllerType.searchResultBox,
+            context
+        ) {
+            DO_SearchResultBox(context)
+        } as DO_SearchResultBox
+        ctrl.apply {
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
 
@@ -953,7 +1025,8 @@ class OverlayControllerView @JvmOverloads constructor(
             params.topMargin = ypos
 
             layoutParams = params
-            tag = ControlInfo("00000000000000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+            tag = ControlInfo("00000000000000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(),
+                pageNo, ControllerType.searchResultBox)
         }
         addView(ctrl)
         listSearchResultCtrl.add(ctrl)
@@ -983,7 +1056,7 @@ class OverlayControllerView @JvmOverloads constructor(
             params.topMargin = ypos
 
             layoutParams = params
-            tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo)
+            tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, type)
         }
         addView(controller)
 

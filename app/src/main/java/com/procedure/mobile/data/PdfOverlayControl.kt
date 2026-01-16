@@ -16,5 +16,7 @@ enum class ControllerType {
     calendar,
     signaturebox,
     satisfactionbox,
-    searchResultBox
+    searchResultBox,
+    editableTextBox,
+    editableCameraBox
 }
