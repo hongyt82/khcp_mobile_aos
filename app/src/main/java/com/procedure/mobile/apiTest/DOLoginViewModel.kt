@@ -12,7 +12,7 @@ class DOLoginViewModel(
     var repo: DOLoginRepository
 ) : ViewModel(){
     val idText = MutableLiveData<String>("admin")
-    val passwordText = MutableLiveData<String>("Rap246810*")
+    val passwordText = MutableLiveData<String>("admin")//("daonhs123!")//("Rap246810*")
     val showToastEvent = MutableLiveData<String>()
     val loginSuccessEvent = MutableLiveData<DOLoginResult>()
     val loginFailEvent = MutableLiveData<String>()
