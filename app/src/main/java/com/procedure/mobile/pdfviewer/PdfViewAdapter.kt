@@ -44,6 +44,7 @@ class PdfViewAdapter(
     private val drawingInfo: DrawingSettings,
     private val eventChangeEditPageMode: MutableLiveData<Boolean>? = null,
     private val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null,
+    private val eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null,
     private var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
@@ -121,6 +122,7 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.overlayManager = overlayManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
+            itemBinding.overlayContainer.eventRequestGalleryOpen = eventRequestGalleryOpen
             itemBinding.overlayContainer.eventSetNACircleSlash = eventSetNACircleSlash
             itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 

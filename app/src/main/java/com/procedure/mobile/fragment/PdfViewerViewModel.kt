@@ -33,6 +33,7 @@ class PdfViewerViewModel (
 
     val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
     val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
+    val eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
     var tempCameraBox:DO_EditableCameraBox? = null
 
     val downloadedOverlayJson = MutableLiveData<DOTemplateData>()

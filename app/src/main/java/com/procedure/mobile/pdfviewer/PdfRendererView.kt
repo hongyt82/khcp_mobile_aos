@@ -145,7 +145,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
-
+    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
     var eventSetNACircleSlash = MutableLiveData<List<TreeItem>>()
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
@@ -325,6 +325,7 @@ class PdfRendererView @JvmOverloads constructor(
             drawingSettings,
             eventChangeEditPageMode,
             eventRequestCameraOpen,
+            eventRequestGalleryOpen,
             eventSetNACircleSlash
         )
 

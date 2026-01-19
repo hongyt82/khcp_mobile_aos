@@ -1,10 +1,12 @@
 package com.procedure.mobile.common
 
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.net.Uri
@@ -15,6 +17,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
+import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 
@@ -23,6 +26,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : DO_EditableContainerView(context, attrs) {
     var eventRequestCameraOpen:MutableLiveData<DO_EditableCameraBox>? = null
+    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
 
     private val imageView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
@@ -49,10 +53,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
         visibility = View.VISIBLE
 
         setOnClickListener {
-            if (eventRequestCameraOpen == null) {
-                Log.d("event", "eventRequestCameraOpen is null")
-            }
-            eventRequestCameraOpen?.postValue(this@DO_EditableCameraBox)
+            onClickedCameraButton()
         }
     }
 
@@ -64,6 +65,30 @@ class DO_EditableCameraBox @JvmOverloads constructor(
         addView(cameraButton)
         addView(overlayView)   // ⭐ 항상 제일 위 레이어
     }
+
+    private fun onClickedCameraButton(){
+        AlertDialog.Builder(context)
+            .setTitle("이미지 선택")
+            .setItems(arrayOf("촬영", "앨범")) { _, which ->
+                when (which) {
+                    0 -> {
+                        if (eventRequestCameraOpen == null) {
+                            Log.d("event", "eventRequestCameraOpen is null")
+                        }
+                        eventRequestCameraOpen?.postValue(this@DO_EditableCameraBox)
+                    }
+                    1 -> {
+                        if (eventRequestGalleryOpen == null) {
+                            Log.d("event", "eventRequestGalleryOpen is null")
+                        }
+                        eventRequestGalleryOpen?.postValue(this@DO_EditableCameraBox)
+                    }
+                }
+            }
+            .setNegativeButton("취소", null)
+            .show()
+    }
+
 
     /** 촬영된 사진을 박스에 표시 */
     fun setImage(bitmap: Bitmap) {
@@ -80,7 +105,9 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     }
 
     fun setFilePath(path:String) {
-        imageView.setImageBitmap(BitmapFactory.decodeFile(path))
+        val rawBitmap = BitmapFactory.decodeFile(path)
+        val fixedBitmap = fixBitmapOrientation(path, rawBitmap)
+        imageView.setImageBitmap(fixedBitmap)
         cameraButton.visibility = View.GONE
         invalidate()
     }
@@ -148,6 +175,35 @@ class DO_EditableCameraBox @JvmOverloads constructor(
                 null
             )
         }
+    }
+
+    fun fixBitmapOrientation(path: String, bitmap: Bitmap): Bitmap {
+        val exif = ExifInterface(path)
+        val orientation = exif.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        )
+
+        val matrix = Matrix()
+
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_VERTICAL -> matrix.postScale(1f, -1f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            else -> return bitmap
+        }
+
+        return Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
     }
 
     private val Int.dp get() = (this * resources.displayMetrics.density).toInt()

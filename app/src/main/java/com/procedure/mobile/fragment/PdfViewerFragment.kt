@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -17,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
+import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.LifecycleOwner
@@ -72,6 +74,30 @@ class PdfViewerFragment : Fragment() {
 
     var eventUploadedOverlayJson:MutableLiveData<Boolean>? = null
 
+    private val pickImageLauncher =
+        registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+
+            if (uri == null) return@registerForActivityResult
+
+            // Uri → Bitmap (+ 방향 보정)
+            val bitmap = loadBitmapWithExif(requireContext(), uri)
+
+            // 내부 저장소에 저장
+            val savedPath = saveBitmapToInternalStorage(requireContext(), bitmap)
+
+            // 결과 사용
+            model.tempCameraBox?.let { cameraBox ->
+                cameraBox.setFilePath(savedPath)
+
+                val info = cameraBox.tag as ControlInfo
+                model.overlayManager?.changeImagePathCameraAttachmentCtrlInPage(
+                    info.pageNo,
+                    info.id,
+                    savedPath
+                )
+            }
+        }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -83,6 +109,7 @@ class PdfViewerFragment : Fragment() {
 
         binding.pdfRenderView.eventChangeEditPageMode = model.eventChangeEditPageMode
         binding.pdfRenderView.eventRequestCameraOpen = model.eventRequestCameraOpen
+        binding.pdfRenderView.eventRequestGalleryOpen = model.eventRequestGalleryOpen
 
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
@@ -125,6 +152,11 @@ class PdfViewerFragment : Fragment() {
         model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
             model.tempCameraBox = cameraBox
             checkCameraPermissionAndOpen()
+        }
+
+        model.eventRequestGalleryOpen.observe(viewLifecycleOwner) { cameraBox ->
+            model.tempCameraBox = cameraBox
+            openGallery()
         }
 
         model.isLoadingListPdfLineInfo.observe(viewLifecycleOwner) { isLoading ->
@@ -450,17 +482,17 @@ class PdfViewerFragment : Fragment() {
 
             if (!success || imageUri == null) return@registerForActivityResult
 
-            // Bitmap으로 변환
-            val bitmap = BitmapFactory.decodeStream(
-                requireContext().contentResolver.openInputStream(imageUri!!)
-            ) ?: return@registerForActivityResult
+            // ⭐ URI 기반 보정 (path 사용 ❌)
+            val fixedBitmap = fixCameraImage(requireContext(), imageUri!!)
 
-            // PNG로 내부 저장소에 저장
-            val savedPath = saveBitmapToInternalStorage(requireContext(), bitmap)
+            val savedPath = saveBitmapToInternalStorage(
+                requireContext(),
+                fixedBitmap
+            )
 
-            // 커스텀 뷰에 전달
             model.tempCameraBox?.let { cameraBox ->
                 cameraBox.setFilePath(savedPath)
+
                 val info = cameraBox.tag as ControlInfo
                 model.overlayManager?.changeImagePathCameraAttachmentCtrlInPage(
                     info.pageNo,
@@ -468,8 +500,48 @@ class PdfViewerFragment : Fragment() {
                     savedPath
                 )
             }
-
         }
+
+    fun fixCameraImage(context: Context, uri: Uri): Bitmap {
+
+        val inputStream = context.contentResolver.openInputStream(uri)
+            ?: throw IllegalStateException("Cannot open input stream")
+
+        val bitmap = BitmapFactory.decodeStream(inputStream)
+
+        val exif = context.contentResolver.openInputStream(uri)?.use {
+            ExifInterface(it)
+        } ?: return bitmap
+
+        val orientation = exif.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        )
+
+        val matrix = Matrix()
+
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+            ExifInterface.ORIENTATION_TRANSVERSE -> {
+                matrix.postRotate(270f)
+                matrix.postScale(-1f, 1f)
+            }
+        }
+
+        return Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
+    }
+
 
     private fun openCamera() {
         imageUri = createTempImageUri()
@@ -575,5 +647,46 @@ class PdfViewerFragment : Fragment() {
 
     fun uploadOverlayJson(){
         model.uploadOverlay()
+    }
+
+    private fun openGallery() {
+        pickImageLauncher.launch("image/*")
+    }
+
+    private fun loadBitmapWithExif(context: Context, uri: Uri): Bitmap {
+
+        val resolver = context.contentResolver
+
+        val bitmap = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it)
+        } ?: throw IllegalStateException("Bitmap decode failed")
+
+        val exif = resolver.openInputStream(uri)?.use {
+            ExifInterface(it)
+        }
+
+        val orientation = exif?.getAttributeInt(
+            ExifInterface.TAG_ORIENTATION,
+            ExifInterface.ORIENTATION_NORMAL
+        ) ?: ExifInterface.ORIENTATION_NORMAL
+
+        val matrix = Matrix()
+
+        when (orientation) {
+            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
+            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
+            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
+            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
+        }
+
+        return Bitmap.createBitmap(
+            bitmap,
+            0,
+            0,
+            bitmap.width,
+            bitmap.height,
+            matrix,
+            true
+        )
     }
 }

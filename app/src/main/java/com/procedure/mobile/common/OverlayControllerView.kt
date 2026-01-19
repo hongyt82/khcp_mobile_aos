@@ -78,6 +78,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private val SNAP_RANGE = 20.dp
     private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
     var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
+    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
     var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
 
 
@@ -655,6 +656,11 @@ class OverlayControllerView @JvmOverloads constructor(
                 Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestCameraOpen is null")
             }
 
+            this.eventRequestGalleryOpen = this@OverlayControllerView.eventRequestGalleryOpen
+            if(eventRequestGalleryOpen == null){
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestGalleryOpen is null")
+            }
+
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
@@ -708,6 +714,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.eventRequestCameraOpen = eventRequestCameraOpen
+        ctrl.eventRequestGalleryOpen = eventRequestGalleryOpen
 
         addView(ctrl)
     }
