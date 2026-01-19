@@ -3,6 +3,8 @@ package com.procedure.mobile.apiTest.api
 import com.procedure.mobile.apiTest.api.data.DOLoginRequest
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.apiTest.api.data.DORefreshTokenRequest
+import com.procedure.mobile.apiTest.api.data.DORefreshTokenResult
 import com.procedure.mobile.apiTest.api.data.DOTemplate
 import com.procedure.mobile.apiTest.api.data.DOTemplateData
 import com.procedure.mobile.apiTest.api.data.DOTemplateResponse
@@ -26,6 +28,17 @@ interface DOApiService {
     suspend fun login(
         @Body request: DOLoginRequest
     ): DOLoginResult
+
+    @POST("auth/refresh")
+    suspend fun refresh(
+        @Body request: DORefreshTokenRequest
+    ): Response<DORefreshTokenResult>
+
+    // 토큰 무효화
+    @POST("auth/revoke")
+    suspend fun revoke(
+        @Body request: DORefreshTokenRequest
+    ): Response<Unit>
 
     // PDF 목록 조회
     @GET("pdf")

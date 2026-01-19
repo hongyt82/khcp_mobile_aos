@@ -18,6 +18,20 @@ data class DOLoginResult(
     val user: DOUserInfo
 ) : Parcelable
 
+data class DORefreshTokenRequest(
+    val refreshToken: String
+)
+
+@Parcelize
+data class DORefreshTokenResult(
+    val message: String,
+    val accessToken: String,
+    val refreshToken: String,
+    val expiresIn: String
+) : Parcelable
+
+
+
 @Parcelize
 data class DOUserInfo(
     val id: Int,
