@@ -27,6 +27,12 @@ object TokenManager {
             ?.apply()
     }
 
+    fun saveTokens(accessToken: String) {
+        prefs?.edit()
+            ?.putString(KEY_ACCESS_TOKEN, accessToken)
+            ?.apply()
+    }
+
     /**
      * Access Token 조회
      */

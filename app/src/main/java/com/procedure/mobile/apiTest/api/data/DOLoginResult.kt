@@ -26,7 +26,6 @@ data class DORefreshTokenRequest(
 data class DORefreshTokenResult(
     val message: String,
     val accessToken: String,
-    val refreshToken: String,
     val expiresIn: String
 ) : Parcelable
 

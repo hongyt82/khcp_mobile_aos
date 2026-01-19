@@ -227,8 +227,7 @@ class TokenAuthenticator(
 
         val newTokens = refreshResponse.body()!!
         TokenManager.saveTokens(
-            newTokens.accessToken,
-            newTokens.refreshToken
+            newTokens.accessToken
         )
 
         return response.request.newBuilder()
