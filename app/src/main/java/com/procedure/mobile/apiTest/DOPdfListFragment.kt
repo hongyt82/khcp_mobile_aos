@@ -22,6 +22,7 @@ import com.procedure.mobile.apiTest.api.repository.DOApiPdfListViewModelFactory
 import com.procedure.mobile.apiTest.api.repository.DOApiRepository
 import com.procedure.mobile.data.TokenManager
 import com.procedure.mobile.databinding.FragmentDoPdflistBinding
+import com.procedure.mobile.network.ExamItem
 import java.io.File
 import kotlin.getValue
 
@@ -41,7 +42,7 @@ class DOPdfListFragment : Fragment(){
     private var parentTag: String? = null
     private var downloadDialog: AlertDialog? = null
     private var downloadPdfFile: File? = null
-    private var selPdfInfo: DOPdfInfo? = null
+    private var selPdfInfo: ExamItem? = null
 
     companion object {
         fun newInstance(tag: String): DOPdfListFragment {
@@ -89,21 +90,29 @@ class DOPdfListFragment : Fragment(){
             }
         }
 
-        binding.listview.setOnItemClickListener { parent, view, position, id ->
-            selPdfInfo = viewModel.items.value?.get(position)
-            selPdfInfo?.let { pdfInfo ->
-                viewModel.showLoading.value = true
-                viewModel.downloadPdf(requireActivity().application, pdfInfo)
-            }
+        viewModel.eventSelectedItem.observe(viewLifecycleOwner) { item ->
+            viewModel.showLoading.value = true
+            viewModel.getItemInfo(item)
         }
+
+//        binding.listview.setOnItemClickListener { parent, view, position, id ->
+//            selPdfInfo = viewModel.items.value?.get(position)
+//            selPdfInfo?.let { pdfInfo ->
+//                viewModel.showLoading.value = true
+//                viewModel.getItemInfo(pdfInfo)
+//
+//
+//                //viewModel.downloadPdf(requireActivity().application, pdfInfo)
+//            }
+//        }
 
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { file ->
             selPdfInfo?.let { pdfInfo ->
                 viewModel.showLoading.value = false
-                eventOpenDocument?.value = DOOpenDocumentInfo(
-                    file,
-                    pdfInfo
-                )
+//                eventOpenDocument?.value = DOOpenDocumentInfo(
+//                    file,
+//                    pdfInfo
+//                )
             }
         }
 

@@ -24,17 +24,22 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:text="문서이름" />
+    <TextView
+        android:id="@+id/tvCHKPR_FNM"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="점검자" />
 
     <TextView
-        android:id="@+id/tvDepartment"
+        android:id="@+id/tvPRSTS_CFY_NM"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="부서" />
+        android:text="진행상태" />
 
     <TextView
-        android:id="@+id/tvFileSize"
+        android:id="@+id/tvCheckDT"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:text="파일크기" />
+        android:text="정검일" />
 </LinearLayout>

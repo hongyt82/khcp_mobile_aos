@@ -39,7 +39,7 @@ interface ApiService {
         @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
         @Query("REGPR_ID") regPrId: String = UserInfo.USER_ID ?: "",
         @Query("REGPR_NM") regPrNm: String = UserInfo.USER_NAME ?: "",
-        ): String
+    ): String
 
     @GET("Board_Update_M.do")
     suspend fun updateBoard(
@@ -246,10 +246,58 @@ interface ApiService {
         @Part("USER_ID") userId: RequestBody,
         @Part file: MultipartBody.Part
     ): ResponseBody
+
+    @GET("Exam_Search_M.do")
+    suspend fun examSearchM(
+
+    ): Response<ResponseBody>
+
+    @GET("Exam_Json_M.do")
+    suspend fun examJsonM(
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int
+    ): Response<ResponseBody>
 }
 
+data class ExamResponse(
+    val examList: List<ExamItem>
+)
+
+data class ExamItem(
+    val PRCDOC_NM: String?,
+    val PRCDOC_RVSN_NO: String?,
+    val PRSTS_CFY_NM: String?,
+    val CHKPR_ID: String?,
+    val DOC_PART_NO: String?,
+    val WRKOR_NO: String?,
+    val PRCDOC_NO: String?,
+    val CNMR_ID: String?,
+    val FRM_UNQ_KY_VAL: Int?,
+    val DOC_TYP: String?,
+    val PRSTS_CFY: String?,
+    val PRCDOC_CFY_NM: String?,
+    val FNAME1: String?,
+    val TST_UNQ_KY_VAL: Int?,
+    val CHKPR_FNM: String?,
+    val ATWT_RQST_YN: String?,
+    val LISTNUM: Int?,
+    val PRCDOC_CFY: String?,
+    val CHCK_DT: String?,
+    val MNTRG_YN: String?,
+    val TITL_NM: String?,
+    val FM_RG_DT: String?,
+    val CHCK_STRT_DT: String?,
+    val CHCK_END_DT: String?,
+    val CNMR_FNM: String?,
+    val RG_DT: String?,
+
+    // 일부 항목은 특정 row에만 존재
+    val REGPR_ID: String? = null,
+    val REGPR_NM: String? = null
+)
+
 //val baseUrl = "http://10.53.0.21:7200/"
-var baseUrl = "http://10.53.0.21:8200/"
+//var baseUrl = "http://10.53.0.21:8200/"
+var baseUrl = "http://211.248.231.206:18080/"
 val baseUrlLogIn = "http://10.53.0.21/"
 
 fun createRetrofitService(): ApiService {

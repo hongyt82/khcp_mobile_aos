@@ -9,18 +9,19 @@ import android.widget.TextView
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
+import com.procedure.mobile.network.ExamItem
 
 class DOPdfListAdapter(
     private val context: Context,
-    private var items: List<DOPdfInfo>,
-    private val eventSelectedItem: MutableLiveData<DOPdfInfo>
+    private var items: List<ExamItem>,
+    private val eventSelectedItem: MutableLiveData<ExamItem>
 ) : BaseAdapter() {
 
     override fun getCount(): Int = items.size
 
-    override fun getItem(position: Int): DOPdfInfo = items[position]
+    override fun getItem(position: Int): ExamItem = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].id.toLong()
+    override fun getItemId(position: Int): Long = items[position].FRM_UNQ_KY_VAL?.toLong() ?: -1
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View
@@ -34,8 +35,9 @@ class DOPdfListAdapter(
                 tvType = view.findViewById(R.id.tvType),
                 tvDocName = view.findViewById(R.id.tvDocName),
                 tvName = view.findViewById(R.id.tvName),
-                tvDepartment = view.findViewById(R.id.tvDepartment),
-                tvFileSize = view.findViewById(R.id.tvFileSize)
+                tvCHKPR_FNM = view.findViewById(R.id.tvCHKPR_FNM),
+                tvPRSTS_CFY_NM = view.findViewById(R.id.tvPRSTS_CFY_NM),
+                tvCheckDT = view.findViewById(R.id.tvCheckDT)
             )
             view.tag = holder
         } else {
@@ -45,16 +47,21 @@ class DOPdfListAdapter(
 
         val item = getItem(position)
 
-        holder.tvType.text = item.doc_type ?: "-"
-        holder.tvDocName.text = item.doc_name ?: "-"
-        holder.tvName.text = item.original_name ?: "-"
-        holder.tvDepartment.text = item.department?.toString() ?: "-"
-        holder.tvFileSize.text = formatFileSize(item.file_size)
+        holder.tvType.text = item.PRCDOC_CFY_NM ?: "-"
+        holder.tvDocName.text = item.PRCDOC_NO ?: "-"
+        holder.tvName.text = item.PRCDOC_NM ?: "-"
+        holder.tvCHKPR_FNM.text = item.CHKPR_FNM ?: "-"
+        holder.tvPRSTS_CFY_NM.text = item.PRSTS_CFY_NM ?: "-"
+        holder.tvCheckDT.text = item.CHCK_DT ?: "-"
+
+        view.setOnClickListener {
+            eventSelectedItem.postValue(item)
+        }
 
         return view
     }
 
-    fun updateData(newItems: List<DOPdfInfo>) {
+    fun updateData(newItems: List<ExamItem>) {
         items = newItems
         notifyDataSetChanged()
     }
@@ -71,7 +78,8 @@ class DOPdfListAdapter(
         val tvType: TextView,
         val tvDocName: TextView,
         val tvName: TextView,
-        val tvDepartment: TextView,
-        val tvFileSize: TextView
+        val tvCHKPR_FNM: TextView,
+        val tvPRSTS_CFY_NM: TextView,
+        val tvCheckDT: TextView
     )
 }
