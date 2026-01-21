@@ -13,6 +13,8 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
+import retrofit2.http.Streaming
+import retrofit2.http.Url
 
 interface ApiService {
     @GET("Sign_Search_M.do")
@@ -255,6 +257,12 @@ interface ApiService {
     @GET("Exam_Json_M.do")
     suspend fun examJsonM(
         @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int
+    ): Response<ResponseBody>
+
+    @GET
+    @Streaming
+    suspend fun downloadFile(
+        @Url fileUrl: String
     ): Response<ResponseBody>
 }
 

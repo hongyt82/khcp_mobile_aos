@@ -92,7 +92,7 @@ class DOPdfListFragment : Fragment(){
 
         viewModel.eventSelectedItem.observe(viewLifecycleOwner) { item ->
             viewModel.showLoading.value = true
-            viewModel.getItemInfo(item)
+            viewModel.getItemInfo(requireActivity().application, item)
         }
 
 //        binding.listview.setOnItemClickListener { parent, view, position, id ->
