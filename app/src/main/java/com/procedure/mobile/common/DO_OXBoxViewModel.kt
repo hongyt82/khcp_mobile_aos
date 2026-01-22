@@ -12,15 +12,31 @@ class DO_OXBoxViewModel (
     private val _state = MutableStateFlow(OXState.EMPTY)
     val state: StateFlow<OXState> = _state
 
+    var valueChangeListener: OXValueChangeListener? = null
+
     fun setState(state: OXState) {
+        if (_state.value == state) return   // ⭐ 중복 방지
         _state.value = state
+        notifyChange()
     }
 
     fun cycle() {
         _state.value = type.next(_state.value)
+        notifyChange()
+    }
+
+    private fun notifyChange() {
+        valueChangeListener?.onValueChanged(
+            controlId,
+            _state.value.value
+        )
     }
 
     fun getValue(): String = _state.value.value
+}
+
+fun interface OXValueChangeListener {
+    fun onValueChanged(controlId: String, value: String)
 }
 
 enum class OXState(val value: String) {

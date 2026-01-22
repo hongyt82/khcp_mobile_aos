@@ -21,6 +21,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.LifecycleOwner
@@ -264,6 +265,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     private fun loadControls(layoutWidth:Int, layoutHeight:Int){
         sizeContainer = Size(layoutWidth, layoutHeight)
         curPageTpl?.let { pageTpl ->
@@ -286,6 +288,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.BUTTON_OX -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OX)
                     else -> continue
                 }
             }
@@ -1005,6 +1008,69 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    fun addButtonOXTNOnOverlay(context: Context,
+                               component: Component,
+                               pageNo: Int,
+                               pageSize: SizePt,
+                               constraintsInfo : ConstraintsInComponent?=null,
+                               oxtnType: OXButtonType){
+        val ctrl = controlPool.acquire(
+            ControllerType.buttonOXTN,
+            context
+        ) {
+            DO_OXUnifiedControl(context)
+        } as DO_OXUnifiedControl
+        ctrl.apply {
+            bind(component.id, oxtnType, OXUIType.TEXT_CYCLE)
+            when(component.value){
+                "o" -> setValue("O")
+                "x" -> setValue("X")
+                "t" -> setValue("T")
+                "na" ->setValue("N")
+                else -> setValue("")
+            }
+        }
+
+        add(component, pageNo, pageSize, ControllerType.buttonOXTN, ctrl)
+
+        ctrl.setOnValueChangeListener { ctrlId, state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = ""
+
+            when(state) {
+                "O" -> value = "o"
+                "X" -> value = "x"
+                "T" -> value = "t"
+                "N" -> value = "n"
+                else -> value = ""
+            }
+
+            val ctrltype = when(oxtnType){
+                OXButtonType.OX-> "buttonox"
+                OXButtonType.OXN -> "buttonoxn"
+                OXButtonType.OXT -> "buttonoxt"
+                OXButtonType.OXTN -> "buttonoxtn"
+            }
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    ctrltype
+                ),
+                userId,
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+        }
+
+    }
+
     private fun addSearchResultBoxOnOverlay(context: Context,
                                             searchLineInfo: SearchLineInfo,
                                             pageNo: Int){
@@ -1038,6 +1104,8 @@ class OverlayControllerView @JvmOverloads constructor(
         addView(ctrl)
         listSearchResultCtrl.add(ctrl)
     }
+
+
 
     private fun add(component: Component,
                     pageNo: Int,

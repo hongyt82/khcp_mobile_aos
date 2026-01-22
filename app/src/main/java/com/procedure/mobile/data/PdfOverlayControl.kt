@@ -18,5 +18,6 @@ enum class ControllerType {
     satisfactionbox,
     searchResultBox,
     editableTextBox,
-    editableCameraBox
+    editableCameraBox,
+    buttonOXTN
 }

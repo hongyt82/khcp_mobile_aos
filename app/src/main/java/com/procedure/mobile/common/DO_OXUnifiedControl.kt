@@ -20,18 +20,25 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     private lateinit var viewModel: DO_OXBoxViewModel
 
     private lateinit var uiType: OXUIType
+    private lateinit var type: OXButtonType
+
 
     private var textView: TextView? = null
     private var btnO: Button? = null
     private var btnX: Button? = null
+    private var btnT: Button? = null
     private var btnNA: Button? = null
 
-    fun bind(controlId: String, type: OXUIType) {
-        this.controlId = controlId
-        this.uiType = type
-        viewModel = DO_OXBoxViewModel(controlId)
+    private var valueChangeListener: OXValueChangeListener? = null
 
-        when (type) {
+    fun bind(controlId: String, type: OXButtonType, uiType: OXUIType) {
+        this.controlId = controlId
+        this.uiType = uiType
+        this.type = type
+        viewModel = DO_OXBoxViewModel(controlId, type)
+        viewModel.valueChangeListener = valueChangeListener
+
+        when (uiType) {
             OXUIType.TEXT_CYCLE -> initTextCycle()
             OXUIType.BUTTON_GROUP -> initButtonGroup()
         }
@@ -46,11 +53,13 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
 
         btnO = findViewById(R.id.btnO)
         btnX = findViewById(R.id.btnX)
+        btnT = findViewById(R.id.btnT)
         btnNA = findViewById(R.id.btnNA)
 
         textView?.visibility = VISIBLE
         btnO?.visibility = GONE
         btnX?.visibility = GONE
+        btnT?.visibility = GONE
         btnNA?.visibility = GONE
 
         textView?.setOnClickListener {
@@ -67,15 +76,19 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         btnO = findViewById(R.id.btnO)
         btnX = findViewById(R.id.btnX)
         btnNA = findViewById(R.id.btnNA)
+        btnT = findViewById(R.id.btnT)
 
         textView?.visibility = GONE
         btnO?.visibility = VISIBLE
         btnX?.visibility = VISIBLE
-        btnNA?.visibility = VISIBLE
+        btnT?.visibility = if(type==OXButtonType.OXT || type==OXButtonType.OXTN) VISIBLE else GONE
+        btnNA?.visibility = if(type==OXButtonType.OXN || type==OXButtonType.OXTN) VISIBLE else GONE
 
         btnO?.setOnClickListener { viewModel.setState(OXState.O) }
         btnX?.setOnClickListener { viewModel.setState(OXState.X) }
+        btnT?.setOnClickListener { viewModel.setState(OXState.T) }
         btnNA?.setOnClickListener { viewModel.setState(OXState.NA) }
+
     }
 
     private fun observe() {
@@ -91,6 +104,7 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
 
         btnO?.isSelected = state == OXState.O
         btnX?.isSelected = state == OXState.X
+        btnT?.isSelected = state == OXState.T
         btnNA?.isSelected = state == OXState.NA
     }
 
@@ -105,11 +119,12 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     override fun reset() {
         viewModel.setState(OXState.EMPTY)
     }
+
+    fun setOnValueChangeListener(listener: OXValueChangeListener) {
+        this.valueChangeListener = listener
+        viewModel.valueChangeListener = listener
+    }
 }
 
-enum class DO_BUTTON_OXNT_TYPE {
-    OX,
-    OXN,
-    OXT,
-    OXTN
-}
+
+
