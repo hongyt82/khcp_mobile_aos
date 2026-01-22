@@ -2,7 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="horizontal">
+    android:divider="@drawable/divider_space"
+    android:dividerPadding="5dp"
+    android:orientation="horizontal"
+    android:showDividers="middle|beginning|end">
 
     <TextView
         android:id="@+id/tvValue"
@@ -30,9 +33,16 @@
         android:text="X" />
 
     <Button
+        android:id="@+id/btnT"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:text="△" />
+
+    <Button
         android:id="@+id/btnNA"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_weight="1"
-        android:text="NA" />
+        android:text="N/A" />
 </LinearLayout>

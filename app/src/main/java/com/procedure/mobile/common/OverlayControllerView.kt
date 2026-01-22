@@ -916,8 +916,8 @@ class OverlayControllerView @JvmOverloads constructor(
             ControllerType.signaturebox,
             context
         ) {
-            SignatureBox(context)
-        } as SignatureBox
+            DO_SignatureBox(context)
+        } as DO_SignatureBox
         ctrl.apply {
             if (component.value.contains("data:image/png;base64,")) {
                 val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
@@ -959,13 +959,13 @@ class OverlayControllerView @JvmOverloads constructor(
             ControllerType.satisfactionbox,
             context
         ) {
-            SatisfactionBox(context)
-        } as SatisfactionBox
+            DO_SatisfactionBox(context)
+        } as DO_SatisfactionBox
         ctrl.apply {
             when(component.value){
-                "good" -> state = SatisfactionBox.State.SATISFIED
-                "bad" -> state = SatisfactionBox.State.DISSATISFIED
-                else -> state = SatisfactionBox.State.NONE
+                "good" -> state = DO_SatisfactionBox.State.SATISFIED
+                "bad" -> state = DO_SatisfactionBox.State.DISSATISFIED
+                else -> state = DO_SatisfactionBox.State.NONE
             }
 
             lifecycleOwner.let { owner ->
@@ -982,8 +982,8 @@ class OverlayControllerView @JvmOverloads constructor(
             var value = ""
 
             when(state) {
-                SatisfactionBox.State.SATISFIED -> value = "good"
-                SatisfactionBox.State.DISSATISFIED -> value = "bad"
+                DO_SatisfactionBox.State.SATISFIED -> value = "good"
+                DO_SatisfactionBox.State.DISSATISFIED -> value = "bad"
                 else -> value = "na"
             }
 

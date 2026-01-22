@@ -25,12 +25,13 @@ import androidx.core.view.children
 import androidx.fragment.app.DialogFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.data.DOControlType
-import com.procedure.mobile.common.DO_BUTTON_OXNT_TYPE
 import com.procedure.mobile.common.DO_ButtonInDialogGroup
 import com.procedure.mobile.common.DO_Checkbox
 import com.procedure.mobile.common.DO_CircleSlash
+import com.procedure.mobile.common.DO_OXUnifiedControl
 import com.procedure.mobile.common.DO_TEXTBOX_TYPE
-import com.procedure.mobile.data.ConstraintsInPage
+import com.procedure.mobile.common.OXButtonType
+import com.procedure.mobile.common.OXUIType
 import com.procedure.mobile.data.ControllInfo
 import com.procedure.mobile.data.DialogControlOption
 import com.procedure.mobile.data.DialogInComponent
@@ -229,9 +230,9 @@ class DialogInPdfPage(
     private fun addComponentInColumnView(controlInfo: ControllInfo, parentsView: ViewGroup) {
             when (DOControlType.from(controlInfo.type)) {
                 DOControlType.BUTTON_OX -> addButtonOXTNInControlView(controlInfo, parentsView,
-                    DO_BUTTON_OXNT_TYPE.OX)
-                DOControlType.BUTTON_OXN -> addButtonOXTNInControlView(controlInfo, parentsView, DO_BUTTON_OXNT_TYPE.OXN)
-                DOControlType.BUTTON_OXT -> addButtonOXTNInControlView(controlInfo, parentsView, DO_BUTTON_OXNT_TYPE.OXT)
+                    OXButtonType.OX)
+                DOControlType.BUTTON_OXN -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXN)
+                DOControlType.BUTTON_OXT -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXT)
                 DOControlType.RADIO -> addRadioInControlView(controlInfo, parentsView)
                 DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.nomal)
                 DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.number)
@@ -242,9 +243,10 @@ class DialogInPdfPage(
 
     }
 
-    private fun addButtonOXTNInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, ctrlType: DO_BUTTON_OXNT_TYPE) {
-        val layout = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
+    private fun addButtonOXTNInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, ctrlType: OXButtonType) {
+        val ctrl = DO_OXUnifiedControl(context).apply {
+            bind(controlInfo.id, ctrlType, OXUIType.BUTTON_GROUP)
+
             val params = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -254,43 +256,7 @@ class DialogInPdfPage(
             layoutParams = params
         }
 
-        val list = mutableListOf<DialogControlOption>()
-        list.add(DialogControlOption("o", "O"))
-        list.add(DialogControlOption("x", "X"))
-        if (ctrlType == DO_BUTTON_OXNT_TYPE.OXT || ctrlType == DO_BUTTON_OXNT_TYPE.OXTN) {
-            list.add(DialogControlOption("t", "△"))
-        }
-        if(ctrlType == DO_BUTTON_OXNT_TYPE.OXN || ctrlType == DO_BUTTON_OXNT_TYPE.OXTN) {
-            list.add(DialogControlOption("n", "N/A"))
-        }
-
-        list.forEach { option ->
-            val btn = DO_ButtonInDialogGroup(context).apply {
-                ctrlid = controlInfo.id
-                ctrlValue = option.value
-                text = option.label
-
-                val params = LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply {
-                    weight = 1f
-                }
-                params.marginStart = 10.dp.value.toInt()
-                layoutParams = params
-
-                setOnClickListener {
-                    layout.children.forEach { view ->
-                        if (view is DO_ButtonInDialogGroup) {
-                            if (view != this) view.isSelected = false
-                        }
-                    }
-                }
-            }
-            layout.addView(btn)
-        }
-
-        parentsView.addView(layout)
+        parentsView.addView(ctrl)
     }
 
     private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, textboxType:DO_TEXTBOX_TYPE) {
