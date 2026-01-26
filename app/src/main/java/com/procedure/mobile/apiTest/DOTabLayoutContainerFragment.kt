@@ -66,17 +66,19 @@ class DOTabLayoutContainerFragment : Fragment(){
                 //2. overlayInfo로 변경
                 viewModel.overlayInfo = it.template.toOverlayInfo()
                 //3. overlayInfo로 컨트롤 로드
-                viewModel.pdfViewerFragment?.loadPdfFile(
-                    viewModel.openDocInfo?.File,
+                viewModel.openDocInfo?.let { openDocInfo ->
+                    viewModel.pdfViewerFragment?.loadPdfFile(
+                        openDocInfo.File,
                     null,
                     viewModel.overlayInfo,
                     null
-                )
+                    )
+                }
             }
         }
 
         viewModel.eventUploadedOverlayJson.observe(viewLifecycleOwner) { success->
-            //eventUploadedOverlayJson?.value = success
+            loadTabListFragment()
         }
 
         viewModel.eventErrorMessage.observe(viewLifecycleOwner){ message ->
@@ -183,7 +185,7 @@ class DOTabLayoutContainerFragment : Fragment(){
             .setTitle("알림")
             .setMessage("문서를 저장하시겠습니까?")
             .setPositiveButton("저장") { _, _ ->
-                //viewModel.pdfViewerFragment?.uploadOverlayJson()
+                viewModel.uploadOverlay()
             }
             .setNegativeButton("취소"){ _, _ ->
                 loadTabListFragment()

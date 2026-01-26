@@ -22,9 +22,11 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.PdfTextLineManager
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
 import kotlinx.coroutines.CoroutineScope
@@ -575,6 +577,24 @@ class PdfViewerFragment : Fragment() {
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it)
         }
+    }
+
+    fun loadPdfFile(
+        pdfFile: File,
+        pdfPassword: String? = null,
+        overlayJson: OverlayInfo? = null,
+        constraintsJson: ConstraintsForTemplate? = null
+    ){
+        if (!pdfFile.exists()) {
+            Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            return
+        }
+
+        model.loadPdfFile(pdfFile, pdfPassword, null, null)
+
+        binding.pdfRenderView.initWithFile(pdfFile)
+        overlayJson?.let{binding.pdfRenderView.overlayManager.set(it)}
+        constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
     }
 
     override fun onDestroy() {
