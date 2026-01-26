@@ -1,5 +1,7 @@
 package com.procedure.mobile.psTest.api
 
+import com.daon.pdf_frame.data.ConstraintsForTemplate
+import com.daon.pdf_frame.data.OverlayInfo
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -27,6 +29,13 @@ interface PSApiService {
         @Url fileUrl: String
     ): Response<ResponseBody>
 }
+
+data class ExamJsonResponse(
+    val FRM_OVER_JSON: String,
+    val FRM_CONS_JSON: String,
+    val PDF_PATH: String
+)
+
 
 data class ExamResponse(
     val examList: List<ExamItem>
@@ -67,7 +76,7 @@ data class ExamItem(
 
 //val baseUrl = "http://10.53.0.21:7200/"
 //var baseUrl = "http://10.53.0.21:8200/"
-var baseUrl = "http://211.248.231.206:18080/"
+val baseUrl = "http://211.248.231.206:18080/"
 val baseUrlLogIn = "http://10.53.0.21/"
 
 fun createRetrofitService(): PSApiService {

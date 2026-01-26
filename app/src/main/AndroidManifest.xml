@@ -52,11 +52,23 @@
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
             android:windowSoftInputMode="adjustResize|stateHidden">
-            <intent-filter>
+            <!--<intent-filter>
                  <action android:name="android.intent.action.MAIN" />
                  <category android:name="android.intent.category.LAUNCHER" />
-             </intent-filter>
+             </intent-filter>-->
          </activity>
+
+        <activity
+            android:name=".psTest.PSLoginActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
          <activity
              android:name=".activity.singleTest.SingleMainActivity"
@@ -80,6 +92,14 @@
 
         <activity
             android:name=".apiTest.DOMainActivity"
+            android:configChanges="orientation|screenSize"
+            android:exported="true"
+            android:theme="@style/AppThemeMaterial"
+            android:windowSoftInputMode="adjustResize|stateHidden">
+        </activity>
+
+        <activity
+            android:name=".psTest.PSMainActivity"
             android:configChanges="orientation|screenSize"
             android:exported="true"
             android:theme="@style/AppThemeMaterial"
