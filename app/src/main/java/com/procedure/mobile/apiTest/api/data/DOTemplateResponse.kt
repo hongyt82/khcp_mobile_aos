@@ -1,11 +1,11 @@
 package com.procedure.mobile.apiTest.api.data
 
 import android.content.Context
+import com.daon.pdf_frame.data.Document
+import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.PageTpl
+import com.daon.pdf_frame.data.copyDeep
 import com.google.gson.Gson
-import com.procedure.mobile.data.Document
-import com.procedure.mobile.data.OverlayInfo
-import com.procedure.mobile.data.PageTpl
-import com.procedure.mobile.data.copyDeep
 import kotlinx.serialization.Serializable
 import java.io.File
 

@@ -8,9 +8,10 @@ import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.doOnLayout
-import com.procedure.mobile.databinding.ListItemPdfPageBinding
-import com.procedure.mobile.common.DrawingControllerView
-import com.procedure.mobile.common.OverlayControllerView
+import com.daon.pdf_frame.common.DrawingControllerView
+import com.daon.pdf_frame.common.OverlayControllerView
+import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
+
 
 class PdfPageContainer @JvmOverloads constructor(
     context: Context,

@@ -93,11 +93,11 @@ subprojects { p ->
         }
 
         // 모듈 간 의존성은 전체가 아닌 :app에만 주입 (순환/자기참조 방지)
-        if (p.path == ":app") {
-            if (p.rootProject.subprojects.find { it.path == ":pdfbox" } != null) {
-                p.dependencies.add("implementation", p.project(":pdfbox"))
-            }
-        }
+//        if (p.path == ":app") {
+//            if (p.rootProject.subprojects.find { it.path == ":pdfbox" } != null) {
+//                p.dependencies.add("implementation", p.project(":pdfbox"))
+//            }
+//        }
     }
 }
 

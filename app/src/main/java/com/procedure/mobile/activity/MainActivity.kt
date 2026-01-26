@@ -6,14 +6,12 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
-import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
-import com.procedure.mobile.data.GlobalData
-import com.procedure.mobile.data.NetworkMonitor
+import com.daon.pdf_frame.data.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
 import com.procedure.mobile.fragment.tab_layout.TabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager

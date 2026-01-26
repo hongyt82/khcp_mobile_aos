@@ -120,17 +120,17 @@ dependencies {
 //    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.0'
 //    androidTestImplementation platform('androidx.compose:compose-bom:2023.08.00')
 
-    implementation("com.github.bumptech.glide:glide:4.16.0")
+
     implementation "org.jetbrains.kotlin:kotlin-stdlib:2.2.0"
     implementation 'androidx.work:work-runtime-ktx:2.11.0'
     implementation "com.google.mlkit:text-recognition-korean:16.0.0"
-    implementation "org.mariuszgromada.math:MathParser.org-mXparser:6.1.0"
+
     implementation platform('com.google.firebase:firebase-bom:32.2.2')
     implementation 'com.google.firebase:firebase-database-ktx'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.compose.ui:ui-unit:1.10.0'
-    implementation 'com.google.firebase:firebase-crashlytics-buildtools:3.0.6'
+
     //debugImplementation "com.squareup.leakcanary:leakcanary-android:2.13"
-    implementation("com.google.mlkit:barcode-scanning:17.2.0")
-    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+
+    implementation project(":pdf_frame")
 }

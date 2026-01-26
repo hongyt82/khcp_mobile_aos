@@ -4,16 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.GridView
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.adapter.DocListItemAdapter
 import com.procedure.mobile.data.CheckFormTypeItem
 import com.procedure.mobile.data.DocItem
 import com.procedure.mobile.databinding.FragmentListCheckBinding
-import com.procedure.mobile.fragment.tab_list_form.ListOutcomeFragment
 import com.procedure.mobile.interface_class.MasterButtonListener
 import com.procedure.mobile.interface_class.OnReloadInterface
 import com.procedure.mobile.interface_class.SizableGridView

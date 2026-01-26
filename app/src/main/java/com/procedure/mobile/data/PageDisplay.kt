@@ -1,6 +1,7 @@
 package com.procedure.mobile.data
 
-import com.procedure.mobile.databinding.ListItemPdfPageBinding
+import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
+
 
 /**
  * PDF 장당 원본의 정보

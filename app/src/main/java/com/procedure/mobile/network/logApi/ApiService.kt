@@ -1,6 +1,6 @@
 package com.procedure.mobile.network.logApi
 
-import com.procedure.mobile.data.CtrlLog
+import com.daon.pdf_frame.data.CtrlLog
 import retrofit2.Call
 
 import retrofit2.http.Body

@@ -2,34 +2,34 @@ package com.procedure.mobile.apiTest
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.addCallback
+import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
+import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
-import com.procedure.mobile.activity.singleTest.SingleMainViewModel
-import com.procedure.mobile.apiTest.api.data.DOLoginResult
+import com.procedure.mobile.apiTest.api.data.saveFile
+import com.procedure.mobile.apiTest.api.data.toOverlayInfo
+import com.procedure.mobile.apiTest.api.repository.DOApiPdfListViewModelFactory
+import com.procedure.mobile.apiTest.api.repository.DOApiPdfTabLayoutContainerViewModelFactory
 import com.procedure.mobile.databinding.FragmentDoTabLayoutContainerBinding
-import com.procedure.mobile.fragment.PdfViewerFragment
-import java.io.File
+import com.procedure.mobile.network.SendQueueManager
+
 
 class DOTabLayoutContainerFragment : Fragment(){
     private lateinit var binding: FragmentDoTabLayoutContainerBinding
-    lateinit var viewModel: DOTabLayoutContainerViewModel
+    private val viewModel: DOTabLayoutContainerViewModel by viewModels {
+        DOApiPdfTabLayoutContainerViewModelFactory(requireActivity().application)
+    }
 
     companion object {
         fun newInstance(): DOTabLayoutContainerFragment {
             return DOTabLayoutContainerFragment()
         }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        viewModel = ViewModelProvider(this).get(DOTabLayoutContainerViewModel::class.java)
     }
 
     override fun onCreateView(
@@ -42,7 +42,12 @@ class DOTabLayoutContainerFragment : Fragment(){
 
         // 초기 로드
         initTabListFragment()
+        initObserver()
 
+        return binding.root
+    }
+
+    private fun initObserver(){
         viewModel.eventOpenDocument.observe(viewLifecycleOwner) { docinfo ->
             loadPdfViewer(docinfo)
         }
@@ -53,10 +58,47 @@ class DOTabLayoutContainerFragment : Fragment(){
             }
         }
 
-        return binding.root
+        viewModel.downloadedOverlayJson.observe(viewLifecycleOwner) { data ->
+            data?.let {
+                val docinfo = it.template.doc
+                //1. 파일로 저장
+                it.saveFile(requireContext(), "${docinfo.id}_${docinfo.publishId}_template.json")
+                //2. overlayInfo로 변경
+                viewModel.overlayInfo = it.template.toOverlayInfo()
+                //3. overlayInfo로 컨트롤 로드
+                viewModel.pdfViewerFragment?.loadPdfFile(
+                    viewModel.openDocInfo?.File,
+                    null,
+                    viewModel.overlayInfo,
+                    null
+                )
+            }
+        }
+
+        viewModel.eventUploadedOverlayJson.observe(viewLifecycleOwner) { success->
+            //eventUploadedOverlayJson?.value = success
+        }
+
+        viewModel.eventErrorMessage.observe(viewLifecycleOwner){ message ->
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        }
+
+        SendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                SendQueueManager.SEND_QUEUE_STATUS.done ->{
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
+                }
+                SendQueueManager.SEND_QUEUE_STATUS.sending -> {
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
+                }
+                else -> {
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
+                }
+            }
+        }
     }
 
-    fun initTabListFragment() {
+    private fun initTabListFragment() {
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
@@ -72,7 +114,7 @@ class DOTabLayoutContainerFragment : Fragment(){
     /** ---------------------------
      *  TabListFragment 표시
      *  --------------------------- */
-    fun loadTabListFragment() {
+    private fun loadTabListFragment() {
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
@@ -90,7 +132,8 @@ class DOTabLayoutContainerFragment : Fragment(){
     /** ---------------------------
      *  PdfViewerFragment 표시
      *  --------------------------- */
-    fun loadPdfViewer(openDocInfo: DOOpenDocumentInfo) {
+    private fun loadPdfViewer(openDocInfo: DOOpenDocumentInfo) {
+        viewModel.openDocInfo = openDocInfo
         val fm = childFragmentManager
         val trans = fm.beginTransaction()
 
@@ -99,19 +142,13 @@ class DOTabLayoutContainerFragment : Fragment(){
 
             viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
                 if (viewLifecycleOwner != null) {
-                    //val model = SingleMainViewModel()
-                    viewModel.pdfViewerFragment?.loadPdfFile(
-                        openDocInfo,
-                        null,
-                        null,
-                        null
-                    )
+                    viewModel.downloadOverlay(openDocInfo.pdfInfo)
                 }
             }
 
-        viewModel.pdfViewerFragment?.eventUploadedOverlayJson = viewModel.eventUploadedOverlayJson
-
-
+        viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) {
+            SendQueueManager.getInstance(requireContext()).enqueue(it)
+        }
 
         trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
         //} else {
@@ -146,7 +183,7 @@ class DOTabLayoutContainerFragment : Fragment(){
             .setTitle("알림")
             .setMessage("문서를 저장하시겠습니까?")
             .setPositiveButton("저장") { _, _ ->
-                viewModel.pdfViewerFragment?.uploadOverlayJson()
+                //viewModel.pdfViewerFragment?.uploadOverlayJson()
             }
             .setNegativeButton("취소"){ _, _ ->
                 loadTabListFragment()
@@ -154,11 +191,5 @@ class DOTabLayoutContainerFragment : Fragment(){
             .create()
         dialog.show()
 
-    }
-
-    fun updateGridColumns(screenWidth: Int){
-        if (::viewModel.isInitialized) {
-            //viewModel.pdfListFragment.updateGridColumns(screenWidth)
-        }
     }
 }

@@ -13,7 +13,6 @@ import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.data.TabItem
 import com.procedure.mobile.databinding.FragmentTabLayoutBinding
-import com.procedure.mobile.fragment.PdfViewerFragment
 
 class TabLayoutFragment : Fragment() {
 

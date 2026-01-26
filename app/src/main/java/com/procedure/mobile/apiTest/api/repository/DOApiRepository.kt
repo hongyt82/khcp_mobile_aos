@@ -4,10 +4,9 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.apiTest.DOPdfListViewModel
+import com.procedure.mobile.apiTest.DOTabLayoutContainerViewModel
 import com.procedure.mobile.apiTest.api.DOApiClient
-import com.procedure.mobile.apiTest.api.data.DOTemplate
 import com.procedure.mobile.apiTest.api.data.DOTemplateData
-import com.procedure.mobile.fragment.PdfViewerViewModel
 
 class DOApiRepository {
     val api = DOApiClient.getService()
@@ -24,15 +23,23 @@ class DOApiPdfListViewModelFactory : ViewModelProvider.Factory {
     }
 }
 
-class ApiPdfViewModelFactory(
+class DOApiPdfTabLayoutContainerViewModelFactory(
     private val application: Application
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(PdfViewerViewModel::class.java)) {
-            val repo = DOApiRepository()
-            @Suppress("UNCHECKED_CAST")
-            return PdfViewerViewModel(application, repo) as T
-        }
-        throw IllegalArgumentException("Unknown ViewModel class")
+        return DOTabLayoutContainerViewModel(application, DOApiRepository()) as T
     }
 }
+
+//class ApiPdfViewModelFactory(
+//    private val application: Application
+//) : ViewModelProvider.Factory {
+//    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+//        if (modelClass.isAssignableFrom(PdfViewerViewModel::class.java)) {
+//            val repo = DOApiRepository()
+//            @Suppress("UNCHECKED_CAST")
+//            return PdfViewerViewModel(application, repo) as T
+//        }
+//        throw IllegalArgumentException("Unknown ViewModel class")
+//    }
+//}

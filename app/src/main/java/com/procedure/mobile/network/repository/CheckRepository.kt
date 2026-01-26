@@ -2,7 +2,6 @@ package com.procedure.mobile.network.repository
 
 import com.procedure.mobile.data.DocItem
 import com.procedure.mobile.data.parseJsonDocList
-import com.procedure.mobile.network.ApiService
 import com.procedure.mobile.network.createRetrofitService
 
 class ListCheckRepository {

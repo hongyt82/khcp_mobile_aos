@@ -17,5 +17,4 @@ plugins {
 include ':app'
 rootProject.name = "mobile-plant-procedure"
 include(':pdfbox')
-
-
+include(':pdf_frame')

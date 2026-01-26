@@ -1,0 +1,19 @@
+package com.daon.pdf_frame.data
+
+data class DocInfo(
+    val id: String, //문서번호
+    val publishId: String, //사용번호
+    val pageNo: Int
+)
+
+data class CtrlInfo(
+    val id: String,
+    val type: String
+)
+
+data class CtrlLog(
+    val doc: DocInfo,
+    val ctrl: CtrlInfo,
+    val user: String,
+    var value: String
+)

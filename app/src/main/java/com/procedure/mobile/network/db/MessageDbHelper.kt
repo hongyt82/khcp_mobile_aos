@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.google.gson.Gson
-import com.procedure.mobile.data.CtrlLog
+import com.daon.pdf_frame.data.CtrlLog
 
 class CtrlLogDbHelper(context: Context) : SQLiteOpenHelper(context, "ctrl_log.db", null, 1) {
 

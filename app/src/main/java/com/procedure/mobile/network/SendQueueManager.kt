@@ -8,7 +8,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.procedure.mobile.network.logApi.ApiClient
-import com.procedure.mobile.data.CtrlLog
+import com.daon.pdf_frame.data.CtrlLog
 import com.procedure.mobile.network.db.CtrlLogDbHelper
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex

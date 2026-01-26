@@ -1,10 +1,16 @@
 plugins {
     id 'com.android.library'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
 }
 
 android {
     compileSdkVersion 34
     compileOptions.encoding = 'UTF-8'
+
+    buildFeatures {
+        compose true
+    }
 
     defaultConfig {
         testInstrumentationRunnerArguments notAnnotation: 'androidx.test.filters.FlakyTest'

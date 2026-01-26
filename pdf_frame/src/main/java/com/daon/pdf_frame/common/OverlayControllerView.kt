@@ -1,0 +1,1439 @@
+package com.daon.pdf_frame.common
+
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.os.Build
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.AttributeSet
+import android.util.Base64
+import android.util.DisplayMetrics
+import android.util.Log
+import android.util.Size
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
+import androidx.core.view.children
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.lifecycleScope
+import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.Attachment
+import com.daon.pdf_frame.data.Component
+import com.daon.pdf_frame.data.ConstraintsInComponent
+import com.daon.pdf_frame.data.ConstraintsInPage
+import com.daon.pdf_frame.data.ConstraintsManager
+import com.daon.pdf_frame.data.ControlInfo
+import com.daon.pdf_frame.data.ControllerType
+import com.daon.pdf_frame.data.CtrlInfo
+import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOAttachmentType
+import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.DocInfo
+import com.daon.pdf_frame.data.OverlayControlPool
+import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.OverlayManager
+import com.daon.pdf_frame.data.PageTpl
+import com.daon.pdf_frame.data.PdfOverlayControl
+import com.daon.pdf_frame.data.SearchLineInfo
+import com.daon.pdf_frame.data.SizePt
+import com.daon.pdf_frame.data.TreeItem
+import com.daon.pdf_frame.dialog.DateTimePickerDialog
+import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.io.output.ByteArrayOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Calendar
+import org.mariuszgromada.math.mxparser.*
+import kotlin.collections.iterator
+import kotlin.math.abs
+
+class OverlayControllerView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : FrameLayout(context, attrs) {
+    private lateinit var lifecycleOwner: LifecycleOwner
+    var overlayManager: OverlayManager? = null
+    var constraintsManager: ConstraintsManager? = null
+    private var ppcList:MutableMap<String, PdfOverlayControl> = mutableMapOf()
+    val ppcEvent = MutableLiveData<CtrlLog>()
+    var sizeContainer: Size = Size(0, 0)
+    private val controlPool = OverlayControlPool()
+    private var curPageTpl: PageTpl? = null
+    private var constraintsCtrlInPage: ConstraintsInPage? = null
+    private var curPageNum: Int = 0 //현재 페이지 번호
+    var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
+    var userId:String = "dide"
+    private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
+    private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
+    private val SNAP_RANGE = 20.dp
+    private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
+    var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
+    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
+    var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
+
+
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, eventChangeEditPageMode: MutableLiveData<Boolean>? = null) {
+        this.lifecycleOwner = lifecycleOwner
+        this.eventChangeEditPageMode = eventChangeEditPageMode
+        eventChangeEditPageMode?.observe(lifecycleOwner) { editMode ->
+            for (ctrl in children) {
+                val info = ctrl.tag as ControlInfo
+                if (info.isAttachment){
+                    val ctrl = ctrl as DO_EditableContainerView
+                    ctrl.editMode = editMode
+                }
+            }
+        }
+    }
+
+    private fun findTypeFromView(view: View): ControllerType? {
+        return when (val tag = view.tag) {
+            is ControlInfo -> tag.type
+            else -> null
+        }
+    }
+
+    fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
+        //removeAllViews()
+        for (child in children) {
+            val info = child.tag as? ControlInfo ?: continue
+            val type = findTypeFromView(child) ?: continue
+            controlPool.release(type, child)
+        }
+        removeAllViewsInLayout()
+
+        remove(pageNo)
+
+        curPageNum = pageNo + 1
+
+        var overlayInfoTemp: OverlayInfo? = null
+        if(overlayManager!=null && overlayManager!!.isInitialized) {
+            overlayInfoTemp = overlayManager!!.require()
+        }
+        overlayInfoTemp?.let{ template ->
+            for(tpt in template.pages) {
+                if (tpt.page-1 == pageNo) {
+                    curPageTpl = tpt
+                    break
+                }
+            }
+        }
+
+        curPageTpl?.let { pageTpl ->
+            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.pdfPageNo)
+        }
+
+        setListSearchResult(listSearchResult)
+
+        loadControls(width, height)
+    }
+
+    private fun setListSearchResult(listSearchResult:List<SearchLineInfo>){
+        this.listSearchResult.clear()
+        if(curPdfPageNum<=0) return
+        for (search in listSearchResult){
+            if (search.page == curPdfPageNum) {
+                this.listSearchResult.add(search)
+            }
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        setSizeChangedControls(w, h)
+    }
+
+    private fun setSizeChangedControls(layoutWidth:Int, layoutHeight:Int){
+        sizeContainer = Size(layoutWidth, layoutHeight)
+
+        curPageTpl?.let { pageTpl ->
+            val listCtrl = pageTpl.components
+            val pagesize = SizePt(pageTpl.width, pageTpl.height)
+
+            var isChangeSized = false
+            for (ctrlInfo in listCtrl) {
+                findControllerWithControlId(ctrlInfo.id)?.let { ctrl ->
+                    setSizeChangedControl(ctrlInfo, pagesize, ctrl)
+                    isChangeSized = true
+                }
+            }
+
+            pageTpl.attachments?.let {
+                for(attachment in it) {
+                    findControllerWithControlId(attachment.id)?.let { ctrl ->
+                        setSizeChangedControl(attachment, pagesize, ctrl)
+                        isChangeSized = true
+                    }
+                }
+            }
+            if (isChangeSized) postInvalidateOnAnimation()
+        }
+
+        for (index in 0 until listSearchResult.size){
+            val ctrl = listSearchResultCtrl[index]
+            val searchLineInfo = listSearchResult[index]
+            setSizeChangedControl(searchLineInfo, ctrl)
+        }
+    }
+
+    private fun findControllerWithControlId(controlId: String) : View?{
+        for(ctrl in children){
+            val curCI = ctrl.tag as ControlInfo
+            if(curCI.id == controlId) return ctrl
+        }
+        return null
+    }
+
+    private fun setSizeChangedControl(component: Component,
+                                      pageSize: SizePt,
+                                      controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+        }
+    }
+
+    private fun setSizeChangedControl(searchLineInfo: SearchLineInfo, controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
+
+            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+        }
+    }
+
+    private fun setSizeChangedControl(attachment: Attachment,
+                                      pageSize: SizePt,
+                                      controller: View){
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+        }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun loadControls(layoutWidth:Int, layoutHeight:Int){
+        sizeContainer = Size(layoutWidth, layoutHeight)
+        curPageTpl?.let { pageTpl ->
+            val listCtrl = pageTpl.components
+            val pagesize = SizePt(pageTpl.width, pageTpl.height)
+
+            suppressLayout(true)
+            for (ctrlInfo in listCtrl) {
+                var constraints : ConstraintsInComponent?=null
+                constraintsCtrlInPage?.let { constraintsCtrl ->
+                    constraints = constraintsCtrl.components.find { it.id == ctrlInfo.id }
+                }
+
+                when(DOControlType.from(ctrlInfo.type)){
+                    DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.number)
+                    DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
+                    DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
+                    DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.BUTTON_OX -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OX)
+                    else -> continue
+                }
+            }
+            suppressLayout(false)
+
+            pageTpl.attachments?.let {
+                for(attachment in it) {
+                    when (DOAttachmentType.from(attachment.type)) {
+                        DOAttachmentType.TEXT -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
+                        DOAttachmentType.CAMERA -> addCameraboxOnAttachment(context, attachment, curPageNum, pagesize)
+                    }
+                }
+            }
+        }
+
+        listSearchResultCtrl.clear()
+        for (searchResult in listSearchResult) {
+            addSearchResultBoxOnOverlay(context, searchResult, curPageNum)
+        }
+        if (listSearchResult.isNotEmpty()) postInvalidateOnAnimation()
+    }
+
+    private fun addCheckboxOnOverlay(context: Context,
+                                     component: Component,
+                                     pageNo: Int,
+                                     pageSize: SizePt,
+                                     constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = controlPool.acquire(
+            ControllerType.checkbox,
+            context
+        ) {
+            DO_Checkbox(context)
+        } as DO_Checkbox
+        ctrl.apply {
+            setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+            setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+
+            isChecked = (component.value == "y")
+
+            lifecycleOwner.let { owner ->
+                checkedLiveData.observe(owner) { newChecked ->
+                    isChecked = newChecked
+                }
+            }
+        }
+        add(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
+        ctrl.setOnClickListener {
+            val ctrlInfo = ctrl.tag as ControlInfo
+            if (checkRadioButtons(ctrlInfo, ctrl.isChecked)) return@setOnClickListener
+            val value = if(ctrl.isChecked) "y" else "n"
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "checkbox"
+                ),
+                userId,
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+        }
+    }
+
+    private fun checkRadioButtons(ctrlInfo: ControlInfo, isChecked: Boolean):Boolean{
+        constraintsCtrlInPage?.components?.let { components ->
+            var isRadio = false
+            var targetId:String? = null
+            val groups:MutableList<String> = mutableListOf()
+            //라디오버튼 그룹인지 확인
+            for (component in components) {
+                targetId=component.id
+                groups.clear()
+                if(component.groupby == null) continue
+                groups.add(targetId!!)
+                if (component.id == ctrlInfo.id) isRadio = true
+                for (item in component.groupby) {
+                    groups.add(item.id)
+                    if (item.id == ctrlInfo.id) isRadio = true
+                }
+                if (isRadio) break
+            }
+            //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
+            if (isRadio && targetId!=null) {
+                if (isChecked){
+                    var resultValue = ""
+                    for ((index, ctrlId) in groups.withIndex()) {
+                        if (ctrlId != ctrlInfo.id) {
+                            setCheckButton(ctrlId, "n")
+                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "n")
+                        }
+                        else {
+                            resultValue = (index).toString()
+                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "y")
+                        }
+                    }
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            targetId,
+                            "checkbox"
+                        ),
+                        userId,
+                        resultValue
+                    )
+                    ppcEvent.postValue(ctrlLog)
+                }else{
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            targetId,
+                            "checkbox"
+                        ),
+                        userId,
+                        ""
+                    )
+                    ppcEvent.postValue(ctrlLog)
+                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "")
+                }
+                return true
+            }
+        }
+
+        return false
+    }
+
+    private fun setCheckButton(ctrlId:String, value:String){
+        for (ctrl in children) {
+            val info = ctrl.tag as ControlInfo
+            if (info.id == ctrlId) {
+                val ctrl = ctrl as DO_Checkbox
+                if (value == "y") {
+                    ctrl.isChecked = true
+                }else{
+                    ctrl.isChecked = false
+                }
+                break
+            }
+        }
+    }
+
+    private fun addTextboxOnOverlay(context: Context,
+                                    component: Component,
+                                    pageNo: Int,
+                                    pageSize: SizePt,
+                                    constraintsInfo : ConstraintsInComponent?=null,
+                                    ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
+    ){
+        val ctrl = controlPool.acquire(
+            ControllerType.textbox,
+            context
+        ) {
+            DO_Textbox(context)
+        } as DO_Textbox
+        ctrl.apply {
+            setBackgroundResource(R.drawable.border_textview)
+            gravity = Gravity.CENTER
+            text = component.value
+
+            component.option?.let{ option ->
+                when(option){
+                    "number" -> {
+                        inputType = InputType.TYPE_CLASS_NUMBER
+                    }
+                    else -> inputType = InputType.TYPE_CLASS_TEXT
+                }
+            }
+        }
+        add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
+
+        ctrl.setOnClickListener {
+            if(ctrlType == DO_TEXTBOX_TYPE.number) {
+                component.option = "number"
+            }
+
+            showInputDialog(context, ctrl.text.toString(), component.option) { enteredText ->
+                ctrl.text = enteredText
+
+                val ctrlInfo = ctrl.tag as ControlInfo
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                        ctrlInfo.pageNo
+                    ),
+                    CtrlInfo(
+                        ctrlInfo.id,
+                        "textbox"
+                    ),
+                    userId,
+                    enteredText
+                )
+                ppcEvent.postValue(ctrlLog)
+                overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+
+                var status:String? = null
+                var resultValue: Double = 0.0
+                var defaultStatus: String? = null
+                constraintsInfo?.let { constraintsInfo ->
+                    constraintsInfo.constraints?.let { constraints ->
+                        for (constraint in constraints) {
+                            if (constraint.expression == "default") {
+                                defaultStatus = constraint.status
+                            }else {
+                                val valuemap: MutableMap<String, Double> = mutableMapOf()
+                                valuemap["value"] = enteredText.toDouble()
+                                val result = evalExpression(constraint.expression, valuemap)
+                                Log.d(
+                                    "ConstraintsForTemplate",
+                                    "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+                                )
+                                if (constraint.status == "calculated") {
+                                    status = constraint.status
+                                    resultValue = result
+                                    break
+                                } else if (result > 0) {
+                                    status = constraint.status
+                                    break
+                                }
+                            }
+                        }
+
+                        if (status == null) status = defaultStatus
+                    }
+
+                    Log.d("ConstraintsForTemplate", "status = ${status}")
+                    constraintsInfo.events?.let { events ->
+                        for (event in events) {
+                            if (event.onStatus == status) {
+                                if (status == "calculated") {
+                                    setLinkCtrlFromTextBox(event.targetId, resultValue.toString())
+                                } else {
+                                    setLinkCtrlFromTextBox(event.targetId, event.targetValue.toString())
+                                }
+                            }
+                        }
+                    }
+
+                    when(status) {
+                        "warning" -> {ctrl.setBackgroundResource(R.drawable.border_textview_yellow)}
+                        "error" -> {ctrl.setBackgroundResource(R.drawable.border_textview_red)}
+                        else -> {ctrl.setBackgroundResource(R.drawable.border_textview)}
+                    }
+                }
+            }
+        }
+
+//        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+//            val height = sizeContainer.height
+//            if (height > 0) {
+//                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+//                val textSize = height * 0.4f
+//                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+//            }
+//        }
+    }
+
+    private fun addTextboxOnAttachment(context: Context,
+                                       attachment: Attachment,
+                                       pageNo: Int,
+                                       pageSize: SizePt
+    ){
+        val ctrl = controlPool.acquire(
+            ControllerType.editableTextBox,
+            context
+        ) {
+            DO_EditableTextBox(context)
+        } as DO_EditableTextBox
+        ctrl.apply {
+            setBackgroundResource(R.drawable.border_textview)
+
+            text = attachment.text?:""
+            editMode = eventChangeEditPageMode?.value?:false
+
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableTextBox,true)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+        }
+
+        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+
+            ctrl.post {
+                this.removeView(ctrl)
+                this.requestLayout()
+                this.postInvalidateOnAnimation()
+            }
+        }
+
+        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+
+            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                xpos.toFloat(),
+                ypos.toFloat(),
+                width.toFloat(),
+                height.toFloat())
+        }
+
+        ctrl.setOnClickListener {
+            showMultiLineInputDialog(context, ctrl.text.toString(), null) { enteredText ->
+                ctrl.text = enteredText
+                overlayManager?.changeTextAttachmentCtrlInPage(
+                    pageNo,
+                    attachment.id,
+                    enteredText
+                )
+            }
+        }
+
+        addView(ctrl)
+    }
+
+    private fun addCameraboxOnAttachment(context: Context,
+                                       attachment: Attachment,
+                                       pageNo: Int,
+                                       pageSize: SizePt
+    ){
+        val ctrl = controlPool.acquire(
+            ControllerType.editableCameraBox,
+            context
+        ) {
+            DO_EditableCameraBox(context)
+        } as DO_EditableCameraBox
+
+        ctrl.apply {
+            editMode = eventChangeEditPageMode?.value?:false
+
+            this.eventRequestCameraOpen = this@OverlayControllerView.eventRequestCameraOpen
+            if (eventRequestCameraOpen == null) {
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestCameraOpen is null")
+            }
+
+            this.eventRequestGalleryOpen = this@OverlayControllerView.eventRequestGalleryOpen
+            if(eventRequestGalleryOpen == null){
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestGalleryOpen is null")
+            }
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            if (!attachment.imagePath.isNullOrEmpty()) setFilePath(attachment.imagePath!!)
+            //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
+
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableCameraBox, true)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+        }
+
+        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+
+            ctrl.post {
+                this.removeView(ctrl)
+                this.requestLayout()
+                this.postInvalidateOnAnimation()
+            }
+        }
+
+        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+
+            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                xpos.toFloat(),
+                ypos.toFloat(),
+                width.toFloat(),
+                height.toFloat())
+        }
+
+        ctrl.eventRequestCameraOpen = eventRequestCameraOpen
+        ctrl.eventRequestGalleryOpen = eventRequestGalleryOpen
+
+        addView(ctrl)
+    }
+
+    private fun setLinkCtrlFromTextBox(targetId:String, value:String){
+        for (ctrl in children) {
+            val info = ctrl.tag as ControlInfo
+            if (targetId != info.id)  continue
+
+            when(ctrl){
+                is DO_Checkbox -> setRadioGroup(targetId, value)
+            }
+
+            break
+        }
+    }
+
+    private fun setRadioGroup(ctrlId:String, value:String) {
+        constraintsCtrlInPage?.components?.let { components ->
+            var isRadio = false
+            var tartgetId:String? = null
+            var groups:MutableList<String> = mutableListOf()
+            //라디오버튼 그룹인지 확인
+            for (component in components) {
+                tartgetId=component.id
+                groups.clear()
+                if(component.groupby == null) continue
+                groups.add(tartgetId!!)
+                if (component.id == ctrlId) isRadio = true
+                for (item in component.groupby) {
+                    groups.add(item.id)
+                    if (item.id == ctrlId) isRadio = true
+                }
+                if (isRadio) break
+            }
+            //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
+            if (isRadio && tartgetId!=null) {
+                for ((index, itemId) in groups.withIndex()) {
+                    if (index == value.toInt()) setCheckButton(itemId, "y")
+                    else setCheckButton(itemId, "n")
+                }
+            }
+        }
+    }
+
+
+    private fun addCircleSlashOnOverlay(context: Context,
+                                        component: Component,
+                                        pageNo: Int,
+                                        pageSize: SizePt,
+                                        treeItem: TreeItem?=null,
+                                        constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = controlPool.acquire(
+            ControllerType.circleSlash,
+            context
+        ) {
+            DO_CircleSlash(context)
+        } as DO_CircleSlash
+        ctrl.apply {
+            when(component.value) {
+                "c" -> state = DO_CircleSlash.State.Cirecle
+                "cs" -> state = DO_CircleSlash.State.CircleSliash
+                "na" -> state = DO_CircleSlash.State.NA
+                else -> state = DO_CircleSlash.State.None
+            }
+        }
+        add(component, pageNo, pageSize, ControllerType.circleSlash, ctrl)
+        ctrl.stateChangeListener = { state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = "none"
+
+            when(state) {
+                DO_CircleSlash.State.Cirecle -> value = "c"
+                DO_CircleSlash.State.CircleSliash -> value = "cs"
+                DO_CircleSlash.State.NA -> value = "na";
+                else -> value = "none"
+            }
+
+            if (state == DO_CircleSlash.State.NA) setNACircleSlashChildren(treeItem)
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "circleslash"
+                ),
+                userId,
+                value
+            )
+
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+        }
+        eventSetNACircleSlash?.observe(lifecycleOwner) { list ->
+            setNACircleSlash(list, component.id, ctrl)
+        }
+    }
+
+    private fun setNACircleSlash(list:List<TreeItem>, id:String, ctrl:DO_CircleSlash){
+        Log.d("test", "setNACircleSlash")
+        list.forEach { treeItem ->
+            if (treeItem.id == id) {
+                ctrl.state = DO_CircleSlash.State.NA
+                return
+            }
+            treeItem.children?.let { childItems ->
+                setNACircleSlash(childItems, id, ctrl)
+            }
+        }
+    }
+
+    private fun setNACircleSlashChildren(treeItem: TreeItem?=null){
+        treeItem?.let { item ->
+            item.children?.let { list ->
+                eventSetNACircleSlash?.postValue(list)
+            }
+        }
+    }
+
+    private fun addCalendarOnOverlay(context: Context,
+                                     component: Component,
+                                     pageNo: Int,
+                                     pageSize: SizePt,
+                                     constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = controlPool.acquire(
+            ControllerType.calendar,
+            context
+        ) {
+            TextView(context)
+        } as TextView
+        ctrl.apply {
+            setBackgroundResource(R.drawable.border_textview)
+            gravity = Gravity.CENTER
+            hint = "0000.00.00 00:00"
+            text = component.value
+            //setBackgroundColor(Color.YELLOW)
+        }
+        add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
+        ctrl.setOnClickListener {
+
+            DateTimePickerDialog(
+                context,
+                mode = DateTimePickerDialog.Mode.DATE_TIME,
+                listener = { calendar: Calendar ->
+                    val year = calendar.get(Calendar.YEAR)
+                    val month = calendar.get(Calendar.MONTH) + 1
+                    val day = calendar.get(Calendar.DAY_OF_MONTH)
+                    val hour = calendar.get(Calendar.HOUR_OF_DAY)
+                    val minute = calendar.get(Calendar.MINUTE)
+
+                    val value =
+                        "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${
+                            "%02d".format(minute)
+                        }"
+                    ctrl.text = value
+
+                    val ctrlInfo = ctrl.tag as ControlInfo
+
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            overlayManager?.getOrNull()?.doc?.id ?: "",
+                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                            ctrlInfo.pageNo
+                        ),
+                        CtrlInfo(
+                            ctrlInfo.id,
+                            "calenda"
+                        ),
+                        userId,
+                        value
+                    )
+
+                    ppcEvent.postValue(ctrlLog)
+                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+                }
+            ).show()
+        }
+
+//        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
+//            val height = ctrl.height
+//            if (height > 0) {
+//                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
+//                val textSize = height * 0.4f
+//                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
+//            }
+//        }
+    }
+
+    private fun addSignatureboxOnOverlay(context: Context,
+                                         component: Component,
+                                         pageNo: Int,
+                                         pageSize: SizePt,
+                                         constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = controlPool.acquire(
+            ControllerType.signaturebox,
+            context
+        ) {
+            SignatureBox(context)
+        } as SignatureBox
+        ctrl.apply {
+            if (component.value.contains("data:image/png;base64,")) {
+                val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
+                if (bitmap != null) {
+                    setImage(bitmap)
+                }
+            }
+        }
+        add(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
+        ctrl.onSignatureSaved = { bitmap ->
+            lifecycleOwner.lifecycleScope.launch {
+            val value = encodeBitmapToBase64(bitmap)
+            val ctrlInfo = ctrl.tag as ControlInfo
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "signature"
+                ),
+                userId,
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+                }
+        }
+    }
+
+    private fun addSatisfactionBoxOnOverlay(context: Context,
+                                            component: Component,
+                                            pageNo: Int,
+                                            pageSize: SizePt,
+                                            constraintsInfo : ConstraintsInComponent?=null){
+        val ctrl = controlPool.acquire(
+            ControllerType.satisfactionbox,
+            context
+        ) {
+            SatisfactionBox(context)
+        } as SatisfactionBox
+        ctrl.apply {
+            when(component.value){
+                "good" -> state = SatisfactionBox.State.SATISFIED
+                "bad" -> state = SatisfactionBox.State.DISSATISFIED
+                else -> state = SatisfactionBox.State.NONE
+            }
+
+            lifecycleOwner.let { owner ->
+                stateLiveData.observe(owner) { newState ->
+                    state = newState
+                }
+            }
+        }
+
+        add(component, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
+
+        ctrl.stateChangeListener = { state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = ""
+
+            when(state) {
+                SatisfactionBox.State.SATISFIED -> value = "good"
+                SatisfactionBox.State.DISSATISFIED -> value = "bad"
+                else -> value = "na"
+            }
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "satisfactionbox"
+                ),
+                userId,
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+        }
+    }
+
+    fun addButtonOXTNOnOverlay(context: Context,
+                               component: Component,
+                               pageNo: Int,
+                               pageSize: SizePt,
+                               constraintsInfo : ConstraintsInComponent?=null,
+                               oxtnType: OXButtonType){
+        val ctrl = controlPool.acquire(
+            ControllerType.buttonOXTN,
+            context
+        ) {
+            DO_OXUnifiedControl(context)
+        } as DO_OXUnifiedControl
+        ctrl.apply {
+            bind(component.id, oxtnType, OXUIType.TEXT_CYCLE)
+            when(component.value){
+                "o" -> setValue("O")
+                "x" -> setValue("X")
+                "t" -> setValue("T")
+                "na" ->setValue("N")
+                else -> setValue("")
+            }
+        }
+
+        add(component, pageNo, pageSize, ControllerType.buttonOXTN, ctrl)
+
+        ctrl.setOnValueChangeListener { ctrlId, state ->
+            val ctrlInfo = ctrl.tag as ControlInfo
+            var value = ""
+
+            when(state) {
+                "O" -> value = "o"
+                "X" -> value = "x"
+                "T" -> value = "t"
+                "N" -> value = "n"
+                else -> value = ""
+            }
+
+            val ctrltype = when(oxtnType){
+                OXButtonType.OX-> "buttonox"
+                OXButtonType.OXN -> "buttonoxn"
+                OXButtonType.OXT -> "buttonoxt"
+                OXButtonType.OXTN -> "buttonoxtn"
+            }
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    ctrltype
+                ),
+                userId,
+                value
+            )
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+        }
+
+    }
+
+    private fun addSearchResultBoxOnOverlay(context: Context,
+                                            searchLineInfo: SearchLineInfo,
+                                            pageNo: Int){
+        val ctrl = controlPool.acquire(
+            ControllerType.searchResultBox,
+            context
+        ) {
+            DO_SearchResultBox(context)
+        } as DO_SearchResultBox
+        ctrl.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
+
+            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+            tag = ControlInfo("00000000000000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(),
+                pageNo, ControllerType.searchResultBox)
+        }
+        addView(ctrl)
+        listSearchResultCtrl.add(ctrl)
+    }
+
+
+
+    private fun add(component: Component,
+                    pageNo: Int,
+                    pageSize: SizePt,
+                    type: ControllerType,
+                    controller: View
+    ):PdfOverlayControl {
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+            tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, type)
+        }
+        addView(controller)
+
+        val ppc = PdfOverlayControl(pageNo, component.id, type, controller);
+        ppcList[ppc.id] = ppc
+        return ppc
+    }
+
+    private fun findController(id:String):PdfOverlayControl?{
+        return ppcList[id]
+    }
+
+    private fun comSizeScreen(pageSize:Double, screenSize:Double, ctrlSize:Double):Int{
+        val result = ctrlSize*screenSize/pageSize
+        return result.toInt()
+    }
+
+    fun getScreenSize(context: Context): Pair<Int, Int> {
+        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            context.display
+        } else {
+            windowManager.defaultDisplay
+        }
+
+        val metrics = DisplayMetrics()
+        display?.getMetrics(metrics)
+
+        return Pair(metrics.widthPixels, metrics.heightPixels)
+    }
+
+    private fun isExist(pageNo:Int):Boolean{
+        for ((id, ppc) in ppcList){
+            if(ppc.pageNo == pageNo) return true
+        }
+        return false
+    }
+
+    private fun remove(pageNo:Int){
+        val removelist = ArrayList<PdfOverlayControl>()
+        for ((id, ppc) in ppcList){
+            if(ppc.pageNo == pageNo) {
+                removelist.add(ppc)
+            }
+        }
+
+        for (delppc in removelist){
+            ppcList.remove(delppc.id)
+        }
+    }
+
+    fun showInputDialog(context: Context, initialText: String = "", option:String? = null, onTextEntered: (String) -> Unit) {
+        val editText = EditText(context).apply {
+            setText(initialText)
+            //hint = "입력하세요"
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            includeFontPadding = false
+            textSize = 23f
+            setLineSpacing(0f, 1.0f)
+
+            if(option != null) {
+                when (option) {
+                    "number" -> {
+                        inputType = InputType.TYPE_CLASS_NUMBER
+                    }
+                }
+            }
+
+            setSelection(initialText.length)
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("텍스트 입력")
+            .setView(editText)
+            .setPositiveButton("확인") { _, _ ->
+                onTextEntered(editText.text.toString())
+            }
+            .setNegativeButton("취소", null)
+            .create()
+
+        // 키보드 완료 버튼 누르면 확인 버튼 클릭
+        editText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.performClick()
+                true
+            } else {
+                false
+            }
+        }
+
+        dialog.setOnShowListener {
+            editText.requestFocus()
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        }
+
+        dialog.show()
+    }
+
+    fun showMultiLineInputDialog(
+        context: Context,
+        initialText: String = "",
+        option: String? = null,
+        onTextEntered: (String) -> Unit
+    ) {
+        val editText = EditText(context).apply {
+            setText(initialText)
+            isSingleLine = false
+            gravity = Gravity.TOP
+            imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            includeFontPadding = false
+            textSize = 23f
+            setLineSpacing(0f, 1.0f)
+
+            if(option != null) {
+                when(option) {
+                    "number" -> inputType = InputType.TYPE_CLASS_NUMBER
+                }
+            }
+
+            setSelection(initialText.length)
+
+            // 동적 높이 조절
+            addTextChangedListener(object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) {
+                    val lineCount = lineCount
+                    val lineHeight = lineHeight
+                    val padding = compoundPaddingTop + compoundPaddingBottom
+                    val newHeight = lineCount * lineHeight + padding
+                    layoutParams?.height = newHeight
+                    requestLayout()
+                }
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            })
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("텍스트 입력")
+            .setView(editText)
+            .setPositiveButton("확인") { _, _ ->
+                onTextEntered(editText.text.toString())
+            }
+            .setNegativeButton("취소", null)
+            .create()
+
+        dialog.setOnShowListener {
+            editText.requestFocus()
+            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
+        }
+
+        dialog.show()
+    }
+
+//    fun showLogSubControllersStateInCurrentPage(){
+//        Log.d("TAG","============================== controller list stats =================================================")
+//        for(ppc in ppcList){
+//            Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
+//            when(ppc.type) {
+//                ControllerType.checkbox -> {
+//                    val ctrl: DO_Checkbox = ppc.controller as DO_Checkbox
+//                    Log.d("TAG", "CheckBox -> checked:${ctrl.isChecked}")
+//                }
+//                ControllerType.textbox -> {
+//                    val ctrl: TextView = ppc.controller as TextView
+//                    Log.d("TAG", "TextBox -> text:${ctrl.text}")
+//                }
+//
+//                ControllerType.circleSlash -> {
+//                    val ctrl: DO_CircleSlash = ppc.controller as DO_CircleSlash
+//                    var result = "none"
+//                    when(ctrl.state) {
+//                        DO_CircleSlash.State.Cirecle -> result = "c"
+//                        DO_CircleSlash.State.CircleSliash -> result = "cs"
+//                        DO_CircleSlash.State.NA -> result = "na"
+//                        DO_CircleSlash.State.None -> result = "none"
+//                    }
+//
+//                    Log.d("TAG", "CircleSlash -> state:${result}")
+//                }
+//                ControllerType.calendar -> {
+//                    val ctrl: TextView = ppc.controller as TextView
+//                    Log.d("TAG", "Calendar -> text:${ctrl.text}")
+//                }
+//                ControllerType.signaturebox -> {
+//
+//                }
+//                ControllerType.satisfactionbox -> {
+//                    val ctrl: SatisfactionBox = ppc.controller as SatisfactionBox
+//                    var result = "none"
+//                    when(ctrl.state) {
+//                        SatisfactionBox.State.SATISFIED -> result = "만족"
+//                        SatisfactionBox.State.DISSATISFIED -> result = "불만"
+//                        SatisfactionBox.State.NONE -> result = "none"
+//                    }
+//                    Log.d("TAG", "SatisfactionBox -> state:${result}")
+//                }
+//                ControllerType.searchResultBox -> {}
+//            }
+//        }
+//        Log.d("TAG","======================================================================================================")
+//    }
+
+    fun decodeBase64ToBitmap(base64DataUri: String): Bitmap? {
+        return try {
+            // data:image/png;base64, 제거
+            val base64Data = base64DataUri.substringAfter("base64,", base64DataUri)
+            if (base64Data.isBlank()) return null
+
+            val imageBytes = Base64.decode(base64Data, Base64.DEFAULT)
+
+            val options = BitmapFactory.Options().apply {
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+
+            BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size, options)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    suspend fun encodeBitmapToBase64(
+        bitmap: Bitmap,
+        format: Bitmap.CompressFormat = Bitmap.CompressFormat.PNG,
+        quality: Int = 100,
+        withDataUri: Boolean = true
+    ): String = withContext(Dispatchers.IO) {
+
+        val outputStream = ByteArrayOutputStream()
+        bitmap.compress(format, quality, outputStream)
+
+        val base64 = Base64.encodeToString(
+            outputStream.toByteArray(),
+            Base64.NO_WRAP
+        )
+
+        if (withDataUri) {
+            val mimeType = when (format) {
+                Bitmap.CompressFormat.PNG -> "image/png"
+                Bitmap.CompressFormat.JPEG -> "image/jpeg"
+                Bitmap.CompressFormat.WEBP,
+                Bitmap.CompressFormat.WEBP_LOSSY,
+                Bitmap.CompressFormat.WEBP_LOSSLESS -> "image/webp"
+                else -> "image/png"
+            }
+            "data:$mimeType;base64,$base64"
+        } else {
+            base64
+        }
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent?): Boolean {
+        // isEnabled == false면 하위 뷰로 터치 이벤트 전달 안 함
+        return !isEnabled
+    }
+
+    override fun onTouchEvent(event: MotionEvent?): Boolean {
+        return isEnabled && super.onTouchEvent(event)
+    }
+
+    fun evalExpression(expr: String, vars: Map<String, Double>): Double {
+        // Argument 리스트 생성
+        val arguments = vars.map { (name, value) -> Argument(name, value) }.toTypedArray()
+
+        // Expression 생성 시 Argument 포함
+        val expression = Expression(expr, *arguments)
+
+        // 계산
+        return expression.calculate()
+    }
+
+    /*
+    * Attachment 관련 함수
+    */
+
+    /** 여러 컨트롤 스냅 맞춤 */
+    fun checkSnap(view: DO_EditableContainerView) {
+        for (child in children) {
+            if (child == view) continue
+            if (child !is DO_EditableContainerView) continue
+
+            // X축 스냅 시각 가이드만, 좌표 변경 X
+            val diffX = child.x - view.x
+            if (abs(diffX) < SNAP_RANGE) {
+                // guide line 표시 (예: draw line)만
+            }
+
+            // 중앙 정렬 스냅 시각 가이드만
+            val centerDiff = (child.x + child.width/2) - (view.x + view.width/2)
+            if (abs(centerDiff) < SNAP_RANGE) {
+                // guide line 표시만
+            }
+        }
+    }
+
+    private val Int.dp get() = this * resources.displayMetrics.density
+    private val Float.dp get() = this * resources.displayMetrics.density
+}
+
