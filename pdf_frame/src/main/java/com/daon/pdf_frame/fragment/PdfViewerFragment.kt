@@ -26,6 +26,7 @@ import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.PdfTextLineManager
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
@@ -646,5 +647,9 @@ class PdfViewerFragment : Fragment() {
 
     fun setLogSendStatus(status: LOG_NETWORK_STATUS){
         binding.menuBarView.setLogNetWorkStatus(status)
+    }
+
+    fun setNetworkStatus(status: NETWORK_STATUS) {
+        binding.menuBarView.setNetworkStatus(status)
     }
 }

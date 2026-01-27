@@ -4,11 +4,14 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.DOOpenDocumentInfo
@@ -20,6 +23,7 @@ import com.procedure.mobile.apiTest.api.data.toOverlayInfo
 import com.procedure.mobile.apiTest.api.repository.DOApiPdfTabLayoutContainerViewModelFactory
 import com.procedure.mobile.databinding.FragmentDoTabLayoutContainerBinding
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
+import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.network.SendQueueManager
 import kotlin.getValue
 
@@ -77,6 +81,17 @@ class PSTabLayoutContainerFragment : Fragment(){
                 }
                 else -> {
                     viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
+                }
+            }
+        }
+
+        NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                NetworkMonitor.NETWORK_STATUS.connected -> {
+                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
+                }
+                NetworkMonitor.NETWORK_STATUS.disconnected -> {
+                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
                 }
             }
         }

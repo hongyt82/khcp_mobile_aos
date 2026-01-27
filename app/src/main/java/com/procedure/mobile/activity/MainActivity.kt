@@ -11,7 +11,7 @@ import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
-import com.daon.pdf_frame.data.NetworkMonitor
+import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.databinding.ActivityMainBinding
 import com.procedure.mobile.fragment.tab_layout.TabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager

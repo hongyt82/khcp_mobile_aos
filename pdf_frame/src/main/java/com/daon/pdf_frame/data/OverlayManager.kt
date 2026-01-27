@@ -118,10 +118,7 @@ class OverlayManager {
     }
 
     fun getPageCount():Int{
-        cached?.let {
-            return cached!!.pages.size
-        }
-        return 0
+        return cached?.pages?.count() ?: 0
     }
 
     fun findPageNumber(pdfPageNum:Int):Int{

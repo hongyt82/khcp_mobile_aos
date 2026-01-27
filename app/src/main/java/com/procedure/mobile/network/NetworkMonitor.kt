@@ -1,4 +1,4 @@
-package com.daon.pdf_frame.data
+package com.procedure.mobile.network
 
 import android.content.Context
 import android.net.ConnectivityManager

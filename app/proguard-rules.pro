@@ -19,3 +19,57 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+#################################
+# Kotlin
+#################################
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+
+#################################
+# JSON / Model
+#################################
+-keep class com.procedure.mobile.apiTest.api.** {
+    <fields>;
+    <init>(...);
+}
+
+-keep class com.procedure.mobile.network.** {
+    <fields>;
+    <init>(...);
+}
+
+-keep class com.procedure.mobile.psTest.api.** {
+    <fields>;
+    <init>(...);
+}
+
+#################################
+# Enum (OXState, OXButtonType)
+#################################
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+#################################
+# Custom View / Control
+#################################
+-keep class com.procedure.mobile.common.DO*
+-keep class com.procedure.mobile.common.PS*
+
+#################################
+# ViewModel
+#################################
+-keep class com.procedure.mobile.** extends androidx.lifecycle.ViewModel
+
+#################################
+# Gson / Retrofit
+#################################
+-keepattributes Signature
+-keepattributes *Annotation*
+
+-keep interface retrofit2.http.* { *; }
+-keep class * {
+    @retrofit2.http.* <methods>;
+}

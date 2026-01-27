@@ -106,6 +106,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
         //removeAllViews()
         for (child in children) {
@@ -1381,7 +1382,6 @@ class OverlayControllerView @JvmOverloads constructor(
                 Bitmap.CompressFormat.WEBP,
                 Bitmap.CompressFormat.WEBP_LOSSY,
                 Bitmap.CompressFormat.WEBP_LOSSLESS -> "image/webp"
-                else -> "image/png"
             }
             "data:$mimeType;base64,$base64"
         } else {

@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
-import com.daon.pdf_frame.data.NetworkMonitor
+import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.databinding.ViewMenubarBinding
 
 class MenuBarView  @JvmOverloads constructor(
@@ -33,6 +33,7 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun initControllers(lifecycleOwner: LifecycleOwner){
+        binding.ivNetworkStatus.visibility = GONE
         binding.etCurrentPage.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
                 // 현재 값이 비어있지 않으면 그 값을 저장해둠
@@ -65,17 +66,17 @@ class MenuBarView  @JvmOverloads constructor(
                 false
             }
         }
+    }
 
-        NetworkMonitor.changeNetworkStatus.observe(lifecycleOwner) { status ->
-            when (status) {
-                NetworkMonitor.NETWORK_STATUS.connected -> {
-                    //viewModel.networkStatusResId.value = 0
-                    binding.ivNetworkStatus.visibility = GONE
-                }
-                NetworkMonitor.NETWORK_STATUS.disconnected -> {
-                    binding.ivNetworkStatus.visibility = VISIBLE
-                    //viewModel.networkStatusResId.value = R.drawable.ic_disconnect
-                }
+    fun setNetworkStatus(status: NETWORK_STATUS){
+        when (status) {
+            NETWORK_STATUS.connected -> {
+                //viewModel.networkStatusResId.value = 0
+                binding.ivNetworkStatus.visibility = GONE
+            }
+            NETWORK_STATUS.disconnected -> {
+                binding.ivNetworkStatus.visibility = VISIBLE
+                //viewModel.networkStatusResId.value = R.drawable.ic_disconnect
             }
         }
     }

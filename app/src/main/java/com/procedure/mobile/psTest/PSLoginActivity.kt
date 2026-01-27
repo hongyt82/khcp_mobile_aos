@@ -3,34 +3,27 @@ package com.procedure.mobile.psTest
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import com.procedure.mobile.R
-import com.procedure.mobile.apiTest.DOLoginViewModel
-import com.procedure.mobile.apiTest.DOMainActivity
 import com.procedure.mobile.apiTest.api.DOApiClient
 import com.procedure.mobile.apiTest.api.DOApiClientLogin
 import com.procedure.mobile.apiTest.api.DOApiClientPdf
-import com.procedure.mobile.apiTest.api.repository.DOLoginViewModelFactory
 import com.procedure.mobile.common.LoadingDialogManager
 import com.procedure.mobile.data.GlobalData
-import com.procedure.mobile.databinding.ActivityDoLoginBinding
+import com.procedure.mobile.databinding.ActivityPsLoginBinding
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.showMessage
 import com.procedure.mobile.toast
-import kotlin.getValue
 
 class PSLoginActivity : AppCompatActivity() {
-    private lateinit var binding : ActivityDoLoginBinding
-    private val viewModel: DOLoginViewModel by viewModels {
-        DOLoginViewModelFactory()
-    }
+    private lateinit var binding : ActivityPsLoginBinding
+    private val viewModel = PSLoginViewModel()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_do_login)
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_ps_login)
         binding.viewModel = viewModel
         binding.lifecycleOwner = this
 

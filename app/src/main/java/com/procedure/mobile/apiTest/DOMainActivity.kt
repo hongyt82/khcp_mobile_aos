@@ -14,7 +14,7 @@ import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.data.GlobalData
-import com.daon.pdf_frame.data.NetworkMonitor
+import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.data.TokenManager
 import com.procedure.mobile.databinding.ActivityDoMainBinding
 

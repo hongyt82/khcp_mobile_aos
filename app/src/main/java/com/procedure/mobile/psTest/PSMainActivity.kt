@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
-import com.daon.pdf_frame.data.NetworkMonitor
+import com.procedure.mobile.network.NetworkMonitor
 import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.DOMainViewModel
