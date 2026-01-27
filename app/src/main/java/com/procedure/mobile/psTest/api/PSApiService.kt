@@ -2,12 +2,16 @@ package com.procedure.mobile.psTest.api
 
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.OverlayInfo
+import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.GET
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Query
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -27,6 +31,17 @@ interface PSApiService {
     @Streaming
     suspend fun downloadFile(
         @Url fileUrl: String
+    ): Response<ResponseBody>
+
+    @Multipart
+    @POST("CheckJsonSave_M.do")
+    suspend fun checkJsonSaveM(
+        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("USER_ID") userId: RequestBody,
+        @Part("USER_NM") userNm: RequestBody,
+        @Part("PDF_PATH") pdfPath: RequestBody,
+        @Part("FRM_OVER_JSON") frmOverJson: RequestBody,
+        @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
     ): Response<ResponseBody>
 }
 

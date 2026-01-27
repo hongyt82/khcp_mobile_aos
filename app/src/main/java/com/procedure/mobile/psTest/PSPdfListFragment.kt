@@ -11,6 +11,8 @@ import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
+import com.daon.pdf_frame.data.ConstraintsForTemplate
+import com.daon.pdf_frame.data.OverlayInfo
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.adapter.DOPdfListAdapter
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
@@ -22,7 +24,9 @@ import java.io.File
 
 data class PSOpenDocumentInfo(
     val File: File,
-    val pdfInfo: ExamItem
+    val pdfInfo: ExamItem,
+    val overlayInfo: OverlayInfo? = null,
+    val constraintsInfo: ConstraintsForTemplate? = null
 )
 
 class PSPdfListFragment : Fragment(){
@@ -98,7 +102,9 @@ class PSPdfListFragment : Fragment(){
                 viewModel.showLoading.value = false
                 eventOpenDocument?.value = PSOpenDocumentInfo(
                     file,
-                    pdfInfo
+                    pdfInfo,
+                    viewModel.overlayInfo,
+                    viewModel.constraintsInfo
                 )
             }
         }

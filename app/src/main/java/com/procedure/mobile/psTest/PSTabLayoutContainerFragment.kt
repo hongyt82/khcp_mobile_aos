@@ -59,27 +59,8 @@ class PSTabLayoutContainerFragment : Fragment(){
             }
         }
 
-        viewModel.downloadedOverlayJson.observe(viewLifecycleOwner) { data ->
-            data?.let {
-                val docinfo = it.template.doc
-                //1. 파일로 저장
-                it.saveFile(requireContext(), "${docinfo.id}_${docinfo.publishId}_template.json")
-                //2. overlayInfo로 변경
-                viewModel.overlayInfo = it.template.toOverlayInfo()
-                //3. overlayInfo로 컨트롤 로드
-                viewModel.openDocInfo?.let { openDocInfo ->
-                    viewModel.pdfViewerFragment?.loadPdfFile(
-                        openDocInfo.File,
-                        null,
-                        viewModel.overlayInfo,
-                        null
-                    )
-                }
-            }
-        }
-
         viewModel.eventUploadedOverlayJson.observe(viewLifecycleOwner) { success->
-            loadTabListFragment()
+            if (success) loadTabListFragment()
         }
 
         viewModel.eventErrorMessage.observe(viewLifecycleOwner){ message ->
@@ -145,7 +126,13 @@ class PSTabLayoutContainerFragment : Fragment(){
 
         viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {
-                viewModel.downloadOverlay(openDocInfo.pdfInfo)
+                //viewModel.downloadOverlay(openDocInfo.pdfInfo)
+                viewModel.pdfViewerFragment!!.loadPdfFile(
+                    openDocInfo.File,
+                    null,
+                    openDocInfo.overlayInfo,
+                    openDocInfo.constraintsInfo
+                )
             }
         }
 
