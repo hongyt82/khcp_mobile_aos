@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
@@ -53,6 +54,29 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
                 viewModel.penThickness.value = thinknessModeHighlighter
                 viewModel.penColor.value = colorModeHighlighter
             }
+        }
+
+        viewModel.isExpanded.observe(lifecycleOwner) { isExpanded ->
+            if (isExpanded){
+                binding.btnExpand.visibility = GONE
+                binding.layoutExpand.visibility = VISIBLE
+            }else{
+                binding.btnExpand.visibility = VISIBLE
+                binding.layoutExpand.visibility = GONE
+            }
+
+        }
+
+        viewModel.showColorThicknessPanel.observe(lifecycleOwner){ show ->
+            binding.layoutColorThincknessPanel.visibility = if (show) View.VISIBLE else View.GONE
+        }
+
+        viewModel.penColor.observe(lifecycleOwner) { color ->
+            binding.btnRed.isSelected = color == Color.RED
+            binding.btnBlue.isSelected = color == Color.BLUE
+            binding.btnBlack.isSelected = color == Color.BLACK
+            binding.btnGreen.isSelected = color == Color.GREEN
+            binding.btnYellow.isSelected = color == Color.YELLOW
         }
     }
 }

@@ -71,8 +71,7 @@
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnQRCode()}"
-            android:src="@drawable/baseline_qr_code_24"
-            app:visibleIf="@{viewModel.showBtnQRCode}" />
+            android:src="@drawable/baseline_qr_code_24" />
 
         <ImageButton
             android:id="@+id/btnShowGroupBox"
@@ -81,8 +80,7 @@
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
             android:onClick="@{()->viewModel.onClickedBtnShowGroupBox()}"
-            app:srcCompat="@drawable/baseline_3691o_overall"
-            app:visibleIf="@{viewModel.showBtnShowGroupBox}" />
+            app:srcCompat="@drawable/baseline_3691o_overall" />
 
         <ImageButton
             android:id="@+id/btnSearch"
@@ -123,17 +121,16 @@
             <ImageView
                 android:id="@+id/ivSendQueueStatus"
                 android:layout_width="30dp"
-                android:layout_height="30dp"
-                app:srcRes="@{viewModel.sendQueueStatusResId}" />
+                android:layout_height="30dp" />
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/layoutNetworkSyncMode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
-            android:orientation="horizontal"
-            app:visibleIf="@{viewModel.networkSyncMode}">
+            android:orientation="horizontal">
 
             <CheckBox
                 android:id="@+id/cbSyncScroll"
@@ -165,16 +162,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:onClick="@{()->viewModel.onClickedBtnDrawingMode()}"
-                app:srcCompat="@drawable/baseline_color_lens_24"
-                app:visibleElse="@{viewModel.drawingMode}" />
+                app:srcCompat="@drawable/baseline_color_lens_24" />
 
             <ImageButton
                 android:id="@+id/btnEditingMode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:onClick="@{()->viewModel.onClickedBtnEditingMode()}"
-                app:srcCompat="@drawable/baseline_keyboard_24"
-                app:visibleIf="@{viewModel.drawingMode}" />
+                android:visibility="gone"
+                app:srcCompat="@drawable/baseline_keyboard_24" />
         </LinearLayout>
     </LinearLayout>
 </layout>

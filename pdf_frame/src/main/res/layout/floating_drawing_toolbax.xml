@@ -23,15 +23,14 @@
             android:layout_height="80dp"
             android:onClick="@{()->viewModel.toggleExpand()}"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_expand"
-            app:visibleElse="@{viewModel.isExpanded}" />
+            android:src="@drawable/ic_expand"/>
 
         <!-- 확장 상태 -->
         <LinearLayout
+            android:id="@+id/layoutExpand"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            app:visibleIf="@{viewModel.isExpanded}">
+            android:orientation="vertical">
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -65,12 +64,12 @@
 
             <!-- 펜, 형광펜 모드일 때만 표시 -->
             <LinearLayout
+                android:id="@+id/layoutColorThincknessPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:layout_marginEnd="10dp"
-                android:orientation="vertical"
-                app:visibleIf="@{viewModel.showColorThicknessPanel}">
+                android:orientation="vertical">
 
                 <SeekBar
                     android:layout_width="match_parent"
@@ -93,8 +92,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_black_checked"
-                        app:selectedPenColor="@{viewModel.penColor}"
-                        app:penColor="@{@color/black}"
                         android:onClick="@{()->viewModel.onColorSelected(@color/black)}"/>
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -103,8 +100,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_red_checked"
-                        app:selectedPenColor="@{viewModel.penColor}"
-                        app:penColor="@{@color/red}"
                         android:onClick="@{()->viewModel.onColorSelected(@color/red)}"/>
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -113,8 +108,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_yellow_checked"
-                        app:selectedPenColor="@{viewModel.penColor}"
-                        app:penColor="@{@color/yellow}"
                         android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}"/>
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -123,8 +116,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_green_checked"
-                        app:selectedPenColor="@{viewModel.penColor}"
-                        app:penColor="@{@color/green}"
                         android:onClick="@{()->viewModel.onColorSelected(@color/green)}"/>
 
                     <androidx.appcompat.widget.AppCompatButton
@@ -133,8 +124,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:background="@drawable/btn_blue_checked"
-                        app:selectedPenColor="@{viewModel.penColor}"
-                        app:penColor="@{@color/blue}"
                         android:onClick="@{()->viewModel.onColorSelected(@color/blue)}"/>
                 </LinearLayout>
 

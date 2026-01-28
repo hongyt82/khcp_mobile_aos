@@ -66,6 +66,26 @@ class MenuBarView  @JvmOverloads constructor(
                 false
             }
         }
+        viewModel.showBtnShowGroupBox.observe(lifecycleOwner){ show ->
+            binding.btnShowGroupBox.visibility = if (show) VISIBLE else GONE
+        }
+
+        viewModel.networkSyncMode.observe(lifecycleOwner){ show ->
+            binding.layoutNetworkSyncMode.visibility = if (show) VISIBLE else GONE
+        }
+
+        viewModel.drawingMode.observe(lifecycleOwner) { show ->
+            binding.btnDrawingMode.visibility = if (show) GONE else VISIBLE
+            binding.btnEditingMode.visibility = if (show) VISIBLE else GONE
+        }
+
+        viewModel.showBtnQRCode.observe(lifecycleOwner){ show ->
+            binding.btnQRCode.visibility = if (show) VISIBLE else GONE
+        }
+
+        viewModel.sendQueueStatusResId.observe(lifecycleOwner){ resId ->
+            binding.ivSendQueueStatus.setImageResource(resId)
+        }
     }
 
     fun setNetworkStatus(status: NETWORK_STATUS){
