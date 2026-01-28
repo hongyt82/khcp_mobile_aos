@@ -20,56 +20,59 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-#################################
-# pdf_frame 라이브러리
-#################################
--keep class com.daon.pdf_frame.fragment.**
--keep class com.daon.pdf_frame.common.**
+########################################
+# 1. 기본 최적화 안정화
+########################################
+-dontoptimize
+-dontpreverify
 
-#################################
-# JSON / Model
-#################################
--keep class com.daon.pdf_frame.data.** {
-    <fields>;
-    <init>(...);
+
+########################################
+# 2. Kotlin / Coroutines
+########################################
+-dontwarn kotlin.**
+-dontwarn kotlinx.coroutines.**
+
+-keep class kotlin.Metadata { *; }
+
+
+########################################
+# 3. Compose 내부 안정화
+########################################
+-dontwarn androidx.compose.**
+
+
+########################################
+# 4. DataBinding 내부
+########################################
+-dontwarn androidx.databinding.**
+-dontwarn android.databinding.**
+
+
+########################################
+# 5. Reflection 사용 코드 보호
+########################################
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
 }
 
-#################################
-# Enum (OXState, OXButtonType)
-#################################
--keepclassmembers enum * {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
-}
 
-#################################
-# Custom View / Control
-#################################
--keep class com.daon.pdf_frame.common.DO* { *; }
+########################################
+# 6. Glide 내부
+########################################
+-dontwarn com.bumptech.glide.**
 
-#################################
-# ViewModel
-#################################
--keep class com.daon.pdf_frame.** extends androidx.lifecycle.ViewModel
 
-#################################
-# Gson / Retrofit
-#################################
--keepattributes Signature
--keepattributes *Annotation*
+########################################
+# 7. Crashlytics buildtools (있다면)
+########################################
+# ※ runtime dependency로 쓰지 않는 게 정답
+-dontwarn com.google.firebase.crashlytics.buildtools.**
 
-#################################
-# DataBinding
-#################################
--keep class **.BindingAdapters { *; }
--keepclassmembers class * extends androidx.databinding.ViewDataBinding {
-    <fields>;
-    <methods>;
-}
 
-#################################
-# OkHttp TLS (경고 제거)
-#################################
--dontwarn org.bouncycastle.**
--dontwarn org.conscrypt.**
--dontwarn org.openjsse.**
+########################################
+# 8. Apache / Log 관련 (pdfbox, commons)
+########################################
+-dontwarn org.apache.**
+-dontwarn javax.**
+-dontwarn org.ietf.jgss.**

@@ -11,10 +11,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
+import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.CtrlInfo
@@ -66,11 +68,18 @@ class PdfViewAdapter(
     //override fun getItemCount(): Int = renderer.getPageCount() //기존 pdf페이지로 페이지 설정
     override fun getItemCount(): Int = if(overlayManager.isInitialized)overlayManager.getPageCount() else renderer.pageCount()//템플릿 json 페이지로 페이지 설정
 
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder =
-        PdfPageViewHolder(
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PdfPageViewHolder {
+        val inflater = LayoutInflater.from(context)
+        return PdfPageViewHolder(
             ListItemPdfPageBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+//            DataBindingUtil.inflate(
+//                inflater,
+//                R.layout.list_item_pdf_page,
+//                parent,
+//                true
+//            )
         )
-
+    }
     override fun onBindViewHolder(holder: PdfPageViewHolder, position: Int) {
         holder.bind(position)
         holder.recalculateSize() // 스크롤 시 새로 로드될 때 높이 재계산

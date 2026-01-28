@@ -1,58 +1,45 @@
-#################################
-# pdf_frame 라이브러리
-#################################
--keep class com.daon.pdf_frame.fragment.**
--keep class com.daon.pdf_frame.common.**
-
-#################################
-# JSON / Model
-#################################
+########################################
+# 외부 공개 API (data / enum / object)
+########################################
 -keep class com.daon.pdf_frame.data.** {
-    <fields>;
-    <init>(...);
+    *;
 }
 
-#################################
-# Enum (OXState, OXButtonType)
-#################################
--keepclassmembers enum * {
+########################################
+# Kotlin top-level / extension functions
+########################################
+-keep class com.daon.pdf_frame.data.*Kt { *; }
+
+########################################
+# Fragment (앱에서 직접 참조)
+########################################
+-keep class com.daon.pdf_frame.fragment.** {
+    *;
+}
+
+########################################
+# enum 보호
+########################################
+-keepclassmembers enum com.daon.pdf_frame.data.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
 
-#################################
-# Custom View / Control
-#################################
--keep class com.daon.pdf_frame.common.DO*
-
-#################################
-# ViewModel
-#################################
--keep class com.daon.pdf_frame.** extends androidx.lifecycle.ViewModel
-
-#################################
-# 제네릭 정보 유지
-#################################
+########################################
+# ViewModel / coroutine / serialization 안정화
+########################################
 -keepattributes Signature
+-keepattributes RuntimeVisibleAnnotations
 
-#################################
-# Gson / Retrofit
-#################################
--keepattributes Signature
--keepattributes *Annotation*
+# ViewBinding / DataBinding 절대 제거 금지
+-keep class **.databinding.** { *; }
+-keep class **.BR { *; }
 
-#################################
-# DataBinding
-#################################
--keep class **.BindingAdapters { *; }
--keepclassmembers class * extends androidx.databinding.ViewDataBinding {
-    <fields>;
-    <methods>;
+# layout 기반 Binding 클래스
+-keep class com.daon.pdf_frame.databinding.** { *; }
+
+# Binding inflate 메서드 유지
+-keepclassmembers class ** {
+    public static ** inflate(...);
+    public static ** bind(...);
 }
-
-#################################
-# OkHttp TLS (경고 제거)
-#################################
--dontwarn org.bouncycastle.**
--dontwarn org.conscrypt.**
--dontwarn org.openjsse.**

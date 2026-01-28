@@ -8,6 +8,8 @@ import android.view.LayoutInflater
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.view.doOnLayout
+import androidx.databinding.DataBindingUtil
+import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DrawingControllerView
 import com.daon.pdf_frame.common.OverlayControllerView
 import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
@@ -18,8 +20,7 @@ class PdfPageContainer @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    private var _binding: ListItemPdfPageBinding =
-        ListItemPdfPageBinding.inflate(LayoutInflater.from(context), this, true)
+    private lateinit var _binding: ListItemPdfPageBinding
     val binding get() = _binding
 
     private val matrix = Matrix()
@@ -33,6 +34,16 @@ class PdfPageContainer @JvmOverloads constructor(
         doOnLayout {
             applyMatrix() // 초기 상태
         }
+
+        val inflater = LayoutInflater.from(context)
+
+        _binding = //ListItemPdfPageBinding.inflate(LayoutInflater.from(context), this, true)
+            DataBindingUtil.inflate(
+                inflater,
+                R.layout.list_item_pdf_page,
+                this,
+                true
+            )
     }
 
     /** 비트맵 설정 */

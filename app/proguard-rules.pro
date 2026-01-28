@@ -20,56 +20,73 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 
-#################################
-# Kotlin
-#################################
--dontwarn kotlin.**
--dontwarn kotlinx.**
+########################################
+# 1. DataBinding / ViewBinding (필수)
+########################################
+-keep class **.databinding.*Binding { *; }
+-keep class **.viewbinding.* { *; }
 
-#################################
-# JSON / Model
-#################################
--keep class com.procedure.mobile.apiTest.api.** {
+-keepclassmembers class * extends androidx.databinding.ViewDataBinding {
     <fields>;
-    <init>(...);
+    <methods>;
 }
 
--keep class com.procedure.mobile.network.** {
-    <fields>;
-    <init>(...);
+-keep class **.BR { *; }
+
+
+########################################
+# 2. Compose (라이브러리 필수)
+########################################
+-keep class androidx.compose.** { *; }
+-dontwarn androidx.compose.**
+
+
+########################################
+# 3. Public API (라이브러리 진입점)
+########################################
+# 외부에서 호출되는 클래스만 지정
+-keep class com.daon.pdf_frame.** {
+    public *;
 }
 
--keep class com.procedure.mobile.psTest.api.** {
-    <fields>;
-    <init>(...);
+# Kotlin metadata 유지 (리플렉션 안전)
+-keepattributes Kotlin.Metadata
+
+
+########################################
+# 4. Kotlinx Serialization
+########################################
+-keepclassmembers class ** {
+    @kotlinx.serialization.Serializable <fields>;
 }
 
-#################################
-# Enum (OXState, OXButtonType)
-#################################
--keepclassmembers enum * {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
+-keepclassmembers class ** {
+    @kotlinx.serialization.Serializable <methods>;
 }
 
-#################################
-# Custom View / Control
-#################################
--keep class com.procedure.mobile.common.DO*
--keep class com.procedure.mobile.common.PS*
 
-#################################
-# ViewModel
-#################################
--keep class com.procedure.mobile.** extends androidx.lifecycle.ViewModel
+########################################
+# 5. Glide
+########################################
+-keep class com.bumptech.glide.GeneratedAppGlideModuleImpl
+-keep class * extends com.bumptech.glide.module.AppGlideModule
+-keep class * extends com.bumptech.glide.module.LibraryGlideModule
+-dontwarn com.bumptech.glide.**
 
-#################################
-# Gson / Retrofit
-#################################
--keepattributes Signature
--keepattributes *Annotation*
 
--keep interface retrofit2.http.* { *; }
--keep class * {
-    @retrofit2.http.* <methods>;
-}
+########################################
+# 6. ML Kit / Code Scanner
+########################################
+-dontwarn com.google.mlkit.**
+-dontwarn com.google.android.gms.**
+
+
+########################################
+# 7. pdfbox
+########################################
+-dontwarn org.apache.pdfbox.**
+
+# OkHttp TLS providers (optional)
+-dontwarn org.bouncycastle.jsse.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
