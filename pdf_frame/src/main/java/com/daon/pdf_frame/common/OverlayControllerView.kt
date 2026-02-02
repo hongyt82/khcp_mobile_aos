@@ -51,7 +51,7 @@ import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
-import com.google.firebase.crashlytics.buildtools.reloc.org.apache.commons.io.output.ByteArrayOutputStream
+import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -853,55 +853,91 @@ class OverlayControllerView @JvmOverloads constructor(
             ControllerType.calendar,
             context
         ) {
-            TextView(context)
-        } as TextView
+            DO_Calendar(context)
+        } as DO_Calendar
         ctrl.apply {
-            setBackgroundResource(R.drawable.border_textview)
-            gravity = Gravity.CENTER
-            hint = "0000.00.00 00:00"
-            text = component.value
-            //setBackgroundColor(Color.YELLOW)
+            value = component.value
         }
         add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
-        ctrl.setOnClickListener {
+        ctrl.eventChangeCalendarValue.observe(lifecycleOwner) { value ->
+            val ctrlInfo = ctrl.tag as ControlInfo
 
-            DateTimePickerDialog(
-                context,
-                mode = DateTimePickerDialog.Mode.DATE_TIME,
-                listener = { calendar: Calendar ->
-                    val year = calendar.get(Calendar.YEAR)
-                    val month = calendar.get(Calendar.MONTH) + 1
-                    val day = calendar.get(Calendar.DAY_OF_MONTH)
-                    val hour = calendar.get(Calendar.HOUR_OF_DAY)
-                    val minute = calendar.get(Calendar.MINUTE)
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    "calendar"
+                ),
+                userId,
+                value
+            )
 
-                    val value =
-                        "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${
-                            "%02d".format(minute)
-                        }"
-                    ctrl.text = value
-
-                    val ctrlInfo = ctrl.tag as ControlInfo
-
-                    val ctrlLog = CtrlLog(
-                        DocInfo(
-                            overlayManager?.getOrNull()?.doc?.id ?: "",
-                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                            ctrlInfo.pageNo
-                        ),
-                        CtrlInfo(
-                            ctrlInfo.id,
-                            "calenda"
-                        ),
-                        userId,
-                        value
-                    )
-
-                    ppcEvent.postValue(ctrlLog)
-                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
-                }
-            ).show()
+            ppcEvent.postValue(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
+
+//    private fun addCalendarOnOverlay(context: Context,
+//                                     component: Component,
+//                                     pageNo: Int,
+//                                     pageSize: SizePt,
+//                                     constraintsInfo : ConstraintsInComponent?=null){
+//        val ctrl = controlPool.acquire(
+//            ControllerType.calendar,
+//            context
+//        ) {
+//            DO_Textbox(context)
+//        } as DO_Textbox
+//        ctrl.apply {
+//            setBackgroundResource(R.drawable.border_textview)
+//            gravity = Gravity.CENTER
+//            hint = "0000.00.00 00:00"
+//            text = component.value
+//            //setBackgroundColor(Color.YELLOW)
+//        }
+//        add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
+//        ctrl.setOnClickListener {
+//
+//            DateTimePickerDialog(
+//                context,
+//                mode = DateTimePickerDialog.Mode.DATE_TIME,
+//                listener = { calendar: Calendar ->
+//                    val year = calendar.get(Calendar.YEAR)
+//                    val month = calendar.get(Calendar.MONTH) + 1
+//                    val day = calendar.get(Calendar.DAY_OF_MONTH)
+//                    val hour = calendar.get(Calendar.HOUR_OF_DAY)
+//                    val minute = calendar.get(Calendar.MINUTE)
+//
+//                    val value =
+//                        "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${
+//                            "%02d".format(minute)
+//                        }"
+//                    ctrl.text = value
+//
+//                    val ctrlInfo = ctrl.tag as ControlInfo
+//
+//                    val ctrlLog = CtrlLog(
+//                        DocInfo(
+//                            overlayManager?.getOrNull()?.doc?.id ?: "",
+//                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
+//                            ctrlInfo.pageNo
+//                        ),
+//                        CtrlInfo(
+//                            ctrlInfo.id,
+//                            "calendar"
+//                        ),
+//                        userId,
+//                        value
+//                    )
+//
+//                    ppcEvent.postValue(ctrlLog)
+//                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+//                }
+//            ).show()
+//        }
 
 //        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
 //            val height = ctrl.height
@@ -922,8 +958,8 @@ class OverlayControllerView @JvmOverloads constructor(
             ControllerType.signaturebox,
             context
         ) {
-            SignatureBox(context)
-        } as SignatureBox
+            DO_SignatureBox(context)
+        } as DO_SignatureBox
         ctrl.apply {
             if (component.value.contains("data:image/png;base64,")) {
                 val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
@@ -965,13 +1001,13 @@ class OverlayControllerView @JvmOverloads constructor(
             ControllerType.satisfactionbox,
             context
         ) {
-            SatisfactionBox(context)
-        } as SatisfactionBox
+            DO_SatisfactionBox(context)
+        } as DO_SatisfactionBox
         ctrl.apply {
             when(component.value){
-                "good" -> state = SatisfactionBox.State.SATISFIED
-                "bad" -> state = SatisfactionBox.State.DISSATISFIED
-                else -> state = SatisfactionBox.State.NONE
+                "good" -> state = DO_SatisfactionBox.State.SATISFIED
+                "bad" -> state = DO_SatisfactionBox.State.DISSATISFIED
+                else -> state = DO_SatisfactionBox.State.NONE
             }
 
             lifecycleOwner.let { owner ->
@@ -988,8 +1024,8 @@ class OverlayControllerView @JvmOverloads constructor(
             var value = ""
 
             when(state) {
-                SatisfactionBox.State.SATISFIED -> value = "good"
-                SatisfactionBox.State.DISSATISFIED -> value = "bad"
+                DO_SatisfactionBox.State.SATISFIED -> value = "good"
+                DO_SatisfactionBox.State.DISSATISFIED -> value = "bad"
                 else -> value = "na"
             }
 

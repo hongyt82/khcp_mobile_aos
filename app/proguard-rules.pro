@@ -49,9 +49,11 @@
     public *;
 }
 
-# Kotlin metadata 유지 (리플렉션 안전)
--keepattributes Kotlin.Metadata
-
+# Kotlin 메타데이터 유지
+-keep class kotlin.Metadata { *; }
+-keep class kotlin.coroutines.Continuation
+-keep class kotlinx.coroutines.** { *; }
+-dontwarn kotlinx.coroutines.**
 
 ########################################
 # 4. Kotlinx Serialization
@@ -62,6 +64,11 @@
 
 -keepclassmembers class ** {
     @kotlinx.serialization.Serializable <methods>;
+}
+
+# Gson이 쓰는 DTO
+-keepclassmembers class * {
+    @com.google.gson.annotations.SerializedName <fields>;
 }
 
 
@@ -81,12 +88,55 @@
 -dontwarn com.google.android.gms.**
 
 
+# ===== API Request / Response =====
+-keep class com.procedure.mobile.data.** { *; }
+-keep class com.procedure.mobile.network.** { *; }
+-keep class com.procedure.mobile.interface_class.** { *; }
+-keep class com.procedure.mobile.psTest.api.** { *; }
+-keep class com.procedure.mobile.psTest.api.Exam* { *; }
+#######################################
+# PSApiService (Retrofit Interface)
+#######################################
+
+-keep interface com.procedure.mobile.psTest.api.PSApiService
+-keepclassmembers interface com.procedure.mobile.psTest.api.PSApiService {
+    retrofit2.Response *;
+}
+
+-keep class com.procedure.mobile.psTest.api.ExamJsonResponse { *; }
+-keep class com.procedure.mobile.psTest.api.ExamResponse { *; }
+-keep class com.procedure.mobile.psTest.api.ExamItem { *; }
+
+# Gson
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**
+# Retrofit annotations
+-keepattributes RuntimeVisibleAnnotations
+-keepattributes RuntimeInvisibleAnnotations
+
+-keep class com.procedure.mobile.network.interceptor.** { *; }
+
 ########################################
 # 7. pdfbox
 ########################################
 -dontwarn org.apache.pdfbox.**
+-dontwarn com.daon.pdf_frame.**
 
 # OkHttp TLS providers (optional)
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+
+#######################################
+# Retrofit / OkHttp
+#######################################
+-keep class okhttp3.ResponseBody { *; }
+-keep class retrofit2.** { *; }
+-keep class okhttp3.** { *; }
+-dontwarn retrofit2.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
+
+-keep class retrofit2.converter.scalars.** { *; }

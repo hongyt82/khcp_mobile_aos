@@ -161,8 +161,13 @@ class DOTabLayoutContainerFragment : Fragment(){
                 }
             }
 
+        //컨트롤 값 변경 이벤트
         viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) {
             SendQueueManager.getInstance(requireContext()).enqueue(it)
+        }
+        //페이지 값 변경 이벤트
+        viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) {
+
         }
 
         trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")

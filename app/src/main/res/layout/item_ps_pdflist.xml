@@ -5,6 +5,12 @@
     android:padding="10dp">
 
     <TextView
+        android:id="@+id/tvCheckDT"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="시험기간" />
+
+    <TextView
         android:id="@+id/tvType"
         android:layout_width="50dp"
         android:layout_height="wrap_content"
@@ -16,18 +22,25 @@
         android:layout_width="150dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="문서종류" />
+        android:text="절차서번호" />
 
     <TextView
         android:id="@+id/tvName"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:text="문서이름" />
+        android:text="절차서명" />
+    <TextView
+        android:id="@+id/tvTestName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="시험명" />
     <TextView
         android:id="@+id/tvCHKPR_FNM"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
+        android:gravity="center"
         android:text="점검자" />
 
     <TextView
@@ -36,10 +49,11 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="진행상태" />
-
     <TextView
-        android:id="@+id/tvCheckDT"
+        android:id="@+id/tvRegTime"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:text="정검일" />
+        android:gravity="center"
+        android:text="등록일" />
+
 </LinearLayout>

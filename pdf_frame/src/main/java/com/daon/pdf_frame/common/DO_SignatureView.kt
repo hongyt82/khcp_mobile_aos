@@ -10,7 +10,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 
-class SignatureView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
+class DO_SignatureView(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val paint = Paint().apply {
         color = Color.BLACK

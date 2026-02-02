@@ -55,6 +55,7 @@ class PdfViewerFragment : Fragment() {
     private var imageUri: Uri? = null
 
     val ppcEvent = MutableLiveData<CtrlLog>()
+    val eventChangePageNum = MutableLiveData<Int>()
 
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -307,6 +308,7 @@ class PdfViewerFragment : Fragment() {
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 curPageNumber = currentPage
+                eventChangePageNum.postValue(curPageNumber)
 
                 val showBtnShowGroupBox = haveDialogGrupInPage(currentPage)
                 val showBtnQrCode = haveQRDialogGrupInPage(currentPage)

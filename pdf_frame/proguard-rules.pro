@@ -21,6 +21,28 @@
 #-renamesourcefileattribute SourceFile
 
 ########################################
+# pdf_frame 라이브러리 보호 (필수)
+########################################
+
+-keep class com.daon.pdf_frame.** { *; }
+-dontwarn com.daon.pdf_frame.**
+
+########################################
+# Apache PDFBox
+########################################
+
+-keep class org.apache.pdfbox.** { *; }
+-dontwarn org.apache.pdfbox.**
+
+########################################
+# Android components (inflate 보호)
+########################################
+
+-keep class com.daon.pdf_frame.** extends android.app.Activity
+-keep class com.daon.pdf_frame.** extends androidx.fragment.app.Fragment
+-keep class com.daon.pdf_frame.** extends android.view.View
+
+########################################
 # 1. 기본 최적화 안정화
 ########################################
 -dontoptimize
@@ -76,3 +98,35 @@
 -dontwarn org.apache.**
 -dontwarn javax.**
 -dontwarn org.ietf.jgss.**
+
+-keep class com.daon.pdf_frame.data.* { *; }
+-keep interface com.daon.pdf_frame.data.* { *; }
+-keep interface com.daon.pdf_frame.interface_class.* { *; }
+-keep class com.daon.pdf_frame.DO* { *; }
+-keep class com.daon.pdf_frame.pdfviewer.util.* { *; }
+
+# Gson
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.** { *; }
+-dontwarn com.google.gson.**
+# Retrofit annotations
+-keepattributes RuntimeVisibleAnnotations
+-keepattributes RuntimeInvisibleAnnotations
+
+# DataBinding generated classes (라이브러리 내부)
+-keep class com.daon.pdf_frame.databinding.** { *; }
+-keep class com.daon.pdf_frame.BR { *; }
+-keep class com.daon.pdf_frame.DataBinderMapperImpl { *; }
+
+# DataBinding core
+-keep class androidx.databinding.** { *; }
+-keepclassmembers class * extends androidx.databinding.ViewDataBinding {
+    <fields>;
+    <methods>;
+}
+
+# DataBinderMapper
+-keep class * extends androidx.databinding.DataBinderMapper {
+    <methods>;
+}

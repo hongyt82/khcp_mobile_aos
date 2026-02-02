@@ -58,12 +58,12 @@ class PSPdfListViewModel : ViewModel() {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
                 }
-                val responsebody = response.body()?.string()
+                val responsebody = response.body()
                 val examList = jsonToExamItemList(responsebody.toString())
                 _items.value = examList
 
             } catch (e: Exception) {
-                _errorMessage.value = "데이터를 불러오는데 실패했습니다."
+                _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
             } finally {
                 showLoading.value = false
             }
@@ -83,7 +83,7 @@ class PSPdfListViewModel : ViewModel() {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                 return@launch
             }
-            val jsonResponse = Gson().fromJson(response.body()?.string(), ExamJsonResponse::class.java)
+            val jsonResponse:ExamJsonResponse = Gson().fromJson(response.body(), ExamJsonResponse::class.java)
             overlayInfo = Gson().fromJson(jsonResponse.FRM_OVER_JSON, OverlayInfo::class.java)
             constraintsInfo = Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
             val pdfPath = jsonResponse.PDF_PATH

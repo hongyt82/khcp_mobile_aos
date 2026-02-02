@@ -36,7 +36,9 @@ class PSPdfListAdapter (
                 tvName = view.findViewById(R.id.tvName) as TextView,
                 tvCHKPR_FNM = view.findViewById(R.id.tvCHKPR_FNM) as TextView,
                 tvPRSTS_CFY_NM = view.findViewById(R.id.tvPRSTS_CFY_NM) as TextView,
-                tvCheckDT = view.findViewById(R.id.tvCheckDT) as TextView
+                tvCheckDT = view.findViewById(R.id.tvCheckDT) as TextView,
+                tvRegTime = view.findViewById(R.id.tvRegTime) as TextView,
+                tvTestName = view.findViewById(R.id.tvTestName) as TextView
             )
             view.tag = holder
         } else {
@@ -52,6 +54,9 @@ class PSPdfListAdapter (
         holder.tvCHKPR_FNM.text = item.CHKPR_FNM ?: "-"
         holder.tvPRSTS_CFY_NM.text = item.PRSTS_CFY_NM ?: "-"
         holder.tvCheckDT.text = item.CHCK_DT ?: "-"
+        holder.tvRegTime.text = item.FM_RG_DT ?: "-"
+        holder.tvTestName.text = item.TITL_NM ?: "-"
+
 
         return view
     }
@@ -75,6 +80,8 @@ class PSPdfListAdapter (
         val tvName: TextView,
         val tvCHKPR_FNM: TextView,
         val tvPRSTS_CFY_NM: TextView,
-        val tvCheckDT: TextView
+        val tvCheckDT: TextView,
+        val tvRegTime: TextView,
+        val tvTestName: TextView
     )
 }

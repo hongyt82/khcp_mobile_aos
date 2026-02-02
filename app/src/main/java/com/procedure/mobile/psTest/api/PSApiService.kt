@@ -20,12 +20,12 @@ interface PSApiService {
     @GET("Exam_Search_M.do")
     suspend fun examSearchM(
 
-    ): Response<ResponseBody>
+    ): Response<String>
 
     @GET("Exam_Json_M.do")
     suspend fun examJsonM(
         @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int
-    ): Response<ResponseBody>
+    ): Response<String>
 
     @GET
     @Streaming
@@ -42,7 +42,7 @@ interface PSApiService {
         @Part("PDF_PATH") pdfPath: RequestBody,
         @Part("FRM_OVER_JSON") frmOverJson: RequestBody,
         @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
-    ): Response<ResponseBody>
+    ): Response<String>
 }
 
 data class ExamJsonResponse(

@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 
-class SatisfactionBox @JvmOverloads constructor(
+class DO_SatisfactionBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0

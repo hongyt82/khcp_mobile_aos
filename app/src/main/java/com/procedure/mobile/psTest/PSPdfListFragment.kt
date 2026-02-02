@@ -85,7 +85,12 @@ class PSPdfListFragment : Fragment(){
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
             errorMessage?.let {
-                Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("에러")
+                    .setMessage(it)
+                    .setPositiveButton("확인", null)
+                    .show()
             }
         }
 
