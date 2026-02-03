@@ -13,6 +13,7 @@ import android.util.Base64
 import android.util.DisplayMetrics
 import android.util.Log
 import android.util.Size
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -1229,7 +1230,7 @@ class OverlayControllerView @JvmOverloads constructor(
             isSingleLine = true
             imeOptions = EditorInfo.IME_ACTION_DONE
             includeFontPadding = false
-            textSize = 23f
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
             setLineSpacing(0f, 1.0f)
 
             if(option != null) {
@@ -1284,7 +1285,7 @@ class OverlayControllerView @JvmOverloads constructor(
             imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             includeFontPadding = false
-            textSize = 23f
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
             setLineSpacing(0f, 1.0f)
 
             if(option != null) {

@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
 import android.widget.Button
+import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import com.daon.pdf_frame.R
 
@@ -12,7 +13,7 @@ class DO_ButtonInDialogGroup(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.checkboxStyle
-) : Button(context, attrs, defStyleAttr) {
+) : AppCompatButton(context, attrs, defStyleAttr) {
     var ctrlid:String? = null
     var ctrlValue:String? = null
 

@@ -8,22 +8,25 @@ class DO_Textbox  @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : AppCompatTextView(context, attrs, defStyleAttr){
+) : BaseTextView(context, attrs, defStyleAttr){
     var ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
+        set(value) {
+            field = value
+            isSingleLine = value != DO_TEXTBOX_TYPE.multiline
+            maxLines = if (value == DO_TEXTBOX_TYPE.multiline) Int.MAX_VALUE else 1
 
-    init {
-        includeFontPadding = false
-        textSize = 23f
-        setLineSpacing(0f, 1.0f)
-
-        //isSingleLine = true // multiline 아닌 경우
-        //maxLines = 1
-    }
+            inputType = if (value == DO_TEXTBOX_TYPE.number) {
+                android.text.InputType.TYPE_CLASS_NUMBER
+            } else {
+                android.text.InputType.TYPE_CLASS_TEXT
+            }
+        }
 }
 
 enum class DO_TEXTBOX_TYPE {
     nomal,
     number,
-    unsing
+    unsing,
+    multiline
 }
 

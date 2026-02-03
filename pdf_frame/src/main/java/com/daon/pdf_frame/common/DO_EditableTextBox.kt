@@ -22,13 +22,10 @@ class DO_EditableTextBox @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : DO_EditableContainerView(context, attrs) {
 
-    val editText: TextView = TextView(context).apply {
+    val editText: BaseTextView = BaseTextView(context).apply {
         setBackgroundColor(Color.TRANSPARENT)
         isSingleLine = false
         gravity = Gravity.CENTER
-        includeFontPadding = false
-        textSize = 23f
-        setLineSpacing(0f, 1.0f)
 
         // Text 변경 시 크기 조정
         addTextChangedListener(object : TextWatcher {

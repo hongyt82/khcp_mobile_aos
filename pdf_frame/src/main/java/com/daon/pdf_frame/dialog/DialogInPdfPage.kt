@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.os.Bundle
 import android.text.TextPaint
 import android.util.Log
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -179,7 +180,7 @@ class DialogInPdfPage(
             val titleView = TextView(context).apply{
                 text = columnInfo.title
                 includeFontPadding = false
-                textSize = 20f
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                 setLineSpacing(0f, 1.0f)
                 if (!isColumnOver) {
                     val params = LinearLayout.LayoutParams(
@@ -276,7 +277,7 @@ class DialogInPdfPage(
                 inputType = EditorInfo.TYPE_CLASS_NUMBER
             }
             includeFontPadding = false
-            textSize = 20f
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setLineSpacing(0f, 1.0f)
             //width = (component.width * height/component.height).toInt()
             val params = LinearLayout.LayoutParams(
@@ -293,7 +294,7 @@ class DialogInPdfPage(
         controlInfo.unit?.let {
             val tvUnit = TextView(context).apply {
                 text = it
-                textSize = 20f
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
                 setLineSpacing(0f, 1.0f)
             }
             layout.addView(tvUnit)

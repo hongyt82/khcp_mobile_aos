@@ -1,7 +1,9 @@
 package com.daon.pdf_frame.common
 
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
+import android.view.Gravity
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -50,6 +52,12 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     private fun initTextCycle() {
         inflate(context, R.layout.view_ox_button_group, this)
         textView = findViewById(R.id.tvValue)
+        textView?.apply {
+            setBackgroundColor(Color.TRANSPARENT)
+            isSingleLine = false
+            gravity = Gravity.CENTER
+
+        }
 
         btnO = findViewById(R.id.btnO)
         btnX = findViewById(R.id.btnX)

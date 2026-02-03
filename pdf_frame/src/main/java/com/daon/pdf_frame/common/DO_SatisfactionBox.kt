@@ -23,7 +23,7 @@ class DO_SatisfactionBox @JvmOverloads constructor(
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
-    private val textView: TextView = TextView(context).apply {
+    private val textView: BaseTextView = BaseTextView(context).apply {
         layoutParams = LayoutParams(
             LayoutParams.MATCH_PARENT,
             LayoutParams.MATCH_PARENT
@@ -31,7 +31,6 @@ class DO_SatisfactionBox @JvmOverloads constructor(
             gravity = Gravity.CENTER
         }
         gravity = Gravity.CENTER
-        textSize = 23f
 
         // 크기에 맞춰 글자 크기 조정
         viewTreeObserver.addOnGlobalLayoutListener {

@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import com.daon.pdf_frame.databinding.ViewSearchbarBinding
 
-class SearchBarView   @JvmOverloads constructor(
+class SearchBarView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : LinearLayout(context, attrs) {
