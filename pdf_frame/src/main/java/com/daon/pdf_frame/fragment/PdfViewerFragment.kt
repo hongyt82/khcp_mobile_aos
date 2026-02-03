@@ -22,6 +22,7 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.CtrlLog
@@ -37,6 +38,9 @@ import kotlinx.coroutines.cancel
 import java.io.File
 import java.io.FileOutputStream
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 
 class PdfViewerFragment : Fragment() {
@@ -272,6 +276,17 @@ class PdfViewerFragment : Fragment() {
 
         binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner) { ctrlLog ->
             ppcEvent.postValue(ctrlLog)
+
+            val pagePtl = model.overlayManager?.getPageTpl(ctrlLog.doc.pageNo)
+            var ctrl: Component? = null
+            for (c in pagePtl?.components ?: listOf()) {
+                if (c.id == ctrlLog.ctrl.id) {
+                    ctrl = c
+                    break
+                }
+            }
+            if (ctrl == null) return@observe
+            ctrl.input_time = nowKorea()
         }
 
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
@@ -321,6 +336,11 @@ class PdfViewerFragment : Fragment() {
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
             }
         }
+    }
+
+    private fun nowKorea(): String {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
     }
 
     private fun initFloatingDrawingToolbox() {

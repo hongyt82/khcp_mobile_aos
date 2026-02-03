@@ -56,6 +56,8 @@ data class PageTpl(
 @Serializable
 data class Component(
     val id: String,
+    val id_key: String?=null,
+    var input_time: String?=null,
     val type: String,
     val x: Double,
     val y: Double,
