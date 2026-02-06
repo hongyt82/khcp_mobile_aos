@@ -34,6 +34,7 @@ class DrawingControllerView @JvmOverloads constructor(
 
     private lateinit var drawingSettings: DrawingSettings
     val eventChangePaths:MutableLiveData<Pair<Int, List<StrokeData>>> = MutableLiveData()
+    val eventChangePath:MutableLiveData<Pair<Int, StrokeData>> = MutableLiveData()
 
     var doEditing:Boolean = false
         private set(value) {
@@ -137,35 +138,64 @@ class DrawingControllerView @JvmOverloads constructor(
         return paths.toModel()
     }
 
+    private fun StrokeData.toView(): StrokeData {
+        val currentWidth = this@DrawingControllerView.width.toFloat()
+        val currentHeight = this@DrawingControllerView.height.toFloat()
+
+        val scaleX = currentWidth / basePageWidth
+        val scaleY = currentHeight / basePageHeight
+        val avgScale = (scaleX + scaleY) / 2f
+
+        val newPath = Path(path).apply {
+            transform(Matrix().apply {
+                setScale(scaleX, scaleY)
+            })
+        }
+
+        val newPaint = Paint(paint).apply {
+            strokeWidth = paint.strokeWidth * avgScale
+        }
+
+        return copy(
+            path = newPath,
+            paint = newPaint
+        )
+    }
+
+
     private fun List<StrokeData>.toView(): List<StrokeData> {
         val currentWidth = this@DrawingControllerView.width.toFloat()
         val currentHeight = this@DrawingControllerView.height.toFloat()
 
         if (currentWidth == 0f || currentHeight == 0f) return emptyList()
 
-        val scaleX = currentWidth / basePageWidth
-        val scaleY = currentHeight / basePageHeight
-        val avgScale = (scaleX + scaleY) / 2f
-
         return this.map { stroke ->
-            val newPath = Path(stroke.path).apply {
-                transform(Matrix().apply {
-                    setScale(scaleX, scaleY)
-                })
-            }
-
-            val newPaint = Paint(stroke.paint).apply {
-                strokeWidth = stroke.paint.strokeWidth * avgScale
-            }
-
-            StrokeData(
-                id = stroke.id,
-                path = newPath,
-                paint = newPaint
-            )
+            stroke.toView()
         }
     }
 
+    private fun StrokeData.toModel(): StrokeData {
+        val currentWidth = this@DrawingControllerView.width.toFloat()
+        val currentHeight = this@DrawingControllerView.height.toFloat()
+        val scaleX = basePageWidth / currentWidth
+        val scaleY = basePageHeight / currentHeight
+        val avgScale = (scaleX + scaleY) / 2f
+
+        val newPath = Path(path).apply {
+            transform(Matrix().apply {
+                setScale(scaleX, scaleY)
+            })
+        }
+
+        val newPaint = Paint(paint).apply {
+            strokeWidth = paint.strokeWidth * avgScale
+        }
+
+        return copy(
+            path = newPath,
+            paint = newPaint
+        )
+    }
 
     private fun List<StrokeData>.toModel(): List<StrokeData> {
         val currentWidth = this@DrawingControllerView.width.toFloat()
@@ -173,26 +203,8 @@ class DrawingControllerView @JvmOverloads constructor(
 
         if (currentWidth == 0f || currentHeight == 0f) return emptyList()
 
-        val scaleX = basePageWidth / currentWidth
-        val scaleY = basePageHeight / currentHeight
-        val avgScale = (scaleX + scaleY) / 2f
-
         return this.map { stroke ->
-            val newPath = Path(stroke.path).apply {
-                transform(Matrix().apply {
-                    setScale(scaleX, scaleY)
-                })
-            }
-
-            val newPaint = Paint(stroke.paint).apply {
-                strokeWidth = stroke.paint.strokeWidth * avgScale
-            }
-
-            StrokeData(
-                id = stroke.id,
-                path = newPath,
-                paint = newPaint
-            )
+            stroke.toModel()
         }
     }
 
@@ -239,7 +251,8 @@ class DrawingControllerView @JvmOverloads constructor(
                     originPaths.clear()
                     originPaths.addAll(getPaths())
                     eventChangePaths.postValue(Pair(pageNo, getPaths()))
-                    Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pageNo},paths:${getPaths().toPathDeltaList()}")
+
+                    if (drawingMode != DRAW_MODE.eraser) eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
                 }
                 doEditing = false
             }
@@ -273,6 +286,8 @@ class DrawingControllerView @JvmOverloads constructor(
                 val dy = coords[1] - y
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble())
                 if (dist <= eraseRadius) {
+                    eventChangePath.postValue(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
+
                     iterator.remove()  // 해당 Path만 삭제
                     doEditing = true
                     invalidate()

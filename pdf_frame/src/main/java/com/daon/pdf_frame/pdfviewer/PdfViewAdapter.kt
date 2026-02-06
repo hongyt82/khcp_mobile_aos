@@ -27,6 +27,9 @@ import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PageTpl
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
+import com.daon.pdf_frame.data.toPathData
+import com.daon.pdf_frame.data.toPathDelta
+import com.daon.pdf_frame.data.toPathDeltaList
 import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
 import kotlinx.coroutines.*
 import kotlin.coroutines.resume
@@ -257,7 +260,9 @@ class PdfViewAdapter(
                 itemBinding.drawControllerView.clearCanvas()
             }
             setDrawingControllerWithPageNo(position + 1)
+            //list<strokeData> 를 전송
             itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { pair ->
+                //Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pair.first},paths:${pair.second.toPathDeltaList()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val paths = pair.second
@@ -272,8 +277,28 @@ class PdfViewAdapter(
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
 
-                    ppcEvent.postValue(ctrlLog)
+                    //ppcEvent.postValue(ctrlLog)
                     overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+                }
+            }
+            //개별 strokeData를 전송
+            itemBinding.drawControllerView.eventChangePath.observe(lifecycleOwner) { pair ->
+                Log.d("test", "send Log onTouchEvent pageNo:${pair.first},paths:${pair.second.toPathDelta()}")
+                if (drawingInfo.enableDrawing.value == true) {
+                    val pageNo = pair.first
+                    val path = pair.second
+                    val ctrlLog = CtrlLog(
+                        DocInfo(
+                            overlayManager.getOrNull()?.doc?.id ?: "",
+                            overlayManager.getOrNull()?.doc?.publishId ?: "",
+                            pageNo
+                        ),
+                        CtrlInfo("${pageNo}0000", "drawing"), "dide", "{\"paths\"=${path.toPathDelta()}}")
+
+                    //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
+
+                    ppcEvent.postValue(ctrlLog)
+                    //overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
             }
         }
