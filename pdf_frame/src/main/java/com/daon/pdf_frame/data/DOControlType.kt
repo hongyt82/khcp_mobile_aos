@@ -2,16 +2,22 @@ package com.daon.pdf_frame.data
 
 enum class DOControlType(val value: String) {
     TEXTBOX("textbox"),
-    TEXTBOX_NUM("textbox_num"),
+    TEXTBOX_NUM("textbox_number"),
+    TEXTBOX_MULTILINE("textbox_multiline"),
     TEXTBOX_UNUSING("textbox_unusing"),
+    TEXTBOX_NAME("textbox_name"),
+    TEXTBOX_VERIFIER("textbox_verifier"),
     CHECKBOX("checkbox"),
     CIRCLESLASH("circleslash"),
     CALENDAR("calendar"),
     SIGNATURE("signature"),
+    SIGNATURE_VERIFIER("signature_verifier"),
     SATISFACTIONBOX("satisfactionbox"),
     BUTTON_OX("button_ox"),
     BUTTON_OXN("button_oxn"),
     BUTTON_OXT("button_oxt"),
+    BUTTON_OXTN("button_oxtn"),
+    AUDITORBOX("auditorbox"),
     RADIO("radio");
 
     companion object {

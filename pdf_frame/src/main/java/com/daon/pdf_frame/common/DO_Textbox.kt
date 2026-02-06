@@ -9,7 +9,7 @@ class DO_Textbox  @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
 ) : BaseTextView(context, attrs, defStyleAttr){
-    var ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
+    var ctrlType : DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
         set(value) {
             field = value
             isSingleLine = value != DO_TEXTBOX_TYPE.multiline
@@ -27,6 +27,8 @@ enum class DO_TEXTBOX_TYPE {
     nomal,
     number,
     unsing,
-    multiline
+    multiline,
+    username,
+    verifier
 }
 

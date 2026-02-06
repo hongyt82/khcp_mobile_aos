@@ -233,9 +233,13 @@ class DialogInPdfPage(
                     OXButtonType.OX)
                 DOControlType.BUTTON_OXN -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXN)
                 DOControlType.BUTTON_OXT -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXT)
+                DOControlType.BUTTON_OXTN -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXTN)
                 DOControlType.RADIO -> addRadioInControlView(controlInfo, parentsView)
                 DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.nomal)
                 DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.number)
+                DOControlType.TEXTBOX_UNUSING -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.unsing)
+                DOControlType.TEXTBOX_NAME -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.username)
+                DOControlType.TEXTBOX_VERIFIER -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.verifier)
                 DOControlType.CHECKBOX -> addCheckBoxInControlView(controlInfo, parentsView)
                 DOControlType.CIRCLESLASH -> addCircleslashInControlView(controlInfo, parentsView)
                 else -> {}

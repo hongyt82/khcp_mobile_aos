@@ -287,12 +287,24 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
                         DO_TEXTBOX_TYPE.number)
+                    DOControlType.TEXTBOX_MULTILINE -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.multiline)
+                    DOControlType.TEXTBOX_UNUSING -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.unsing)
+                    DOControlType.TEXTBOX_NAME -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.username)
+                    DOControlType.TEXTBOX_VERIFIER -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
+                        DO_TEXTBOX_TYPE.verifier)
                     DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
                     DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
                     DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
+                    DOControlType.SIGNATURE_VERIFIER -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.BUTTON_OX -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OX)
+                    DOControlType.BUTTON_OXN -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXN)
+                    DOControlType.BUTTON_OXT -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXT)
+                    DOControlType.BUTTON_OXTN -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXTN)
                     else -> continue
                 }
             }
