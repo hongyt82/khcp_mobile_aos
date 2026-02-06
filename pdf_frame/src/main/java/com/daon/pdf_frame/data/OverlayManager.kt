@@ -1,7 +1,5 @@
 package com.daon.pdf_frame.data
 
-import android.graphics.Paint
-import android.graphics.Path
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -94,7 +92,7 @@ class OverlayManager {
         return null
     }
 
-    fun setPagePath(no:Int, paths:List<Pair<Path, Paint>>):List<PathData>? {
+    fun setPagePath(no:Int, paths:List<StrokeData>):List<PathDeltaData>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
             if (pageTpl.pathData == null){
@@ -102,17 +100,17 @@ class OverlayManager {
             }
 
             pageTpl.pathData!!.clear()
-            pageTpl.pathData!!.addAll(paths.toPathDataList())
+            pageTpl.pathData!!.addAll(paths.toPathDeltaList())
             //Log.d("test", "overlayManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
         }
         return pageTpl?.pathData
     }
 
-    fun getPaths(no:Int):List<Pair<Path, Paint>>? {
+    fun getPaths(no:Int):List<StrokeData>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
             //Log.d("test", "TempateManager pageNo=${no}, getPaths=${pageTpl.pathData}")
-            return pageTpl.pathData?.toPathPaintList()
+            return pageTpl.pathData?.toStrokeDataList()
         }
         return null
     }

@@ -5,6 +5,7 @@ import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PointF
 import kotlinx.serialization.Serializable
+import kotlin.math.round
 
 /**
  * assets/template.json 의 사항을 기반으로 모델 형성함
@@ -44,7 +45,7 @@ data class PageTpl(
     val height: Double,
     val isChange: String,
     val components: List<Component>,
-    var pathData: MutableList<PathData>? = null,
+    var pathData: MutableList<PathDeltaData>? = null,
     var attachments: MutableList<Attachment>? = null
 )
 
@@ -65,6 +66,19 @@ data class Component(
     val height: Double,
     var value: String,
     var option: String? = null
+)
+
+@Serializable
+data class Attachment(
+    var id:String,
+    var type:String,
+    var url:String?,
+    var imagePath:String?,
+    var text:String?,
+    var x:Float,
+    var y:Float,
+    var width:Float,
+    var height:Float
 )
 
 /** 간단 액션: set(field, value) */
@@ -113,29 +127,37 @@ data class PdfInfo(
     val canvasWidth: Double,
     val canvasHeight: Double
 )
+
+/**
+ * PathData, PathDeltaData
+ * id -> 각 페이지 별로 따로 카운트
+ * points -> 좌표 리스트 (PathData:x,y좌표 -> PathDeltaData:델타 좌표)
+ * 지우개 id값이 있고 points.size, color, strokeWidth 값이 0인 경우 지우개로 간주
+**/
 @Serializable
 data class PathData(
+    val id:UInt,
     val points: List<PointF>, // Path를 구성하는 점 목록
     val color: Int,
     val strokeWidth: Float
 )
+
 @Serializable
-data class Attachment(
-    var id:String,
-    var type:String,
-    var url:String?,
-    var imagePath:String?,
-    var text:String?,
-    var x:Float,
-    var y:Float,
-    var width:Float,
-    var height:Float
+data class PathDeltaData(
+    val id: UInt,
+    val points: List<Short>, // [dx, dy, dx, dy, ...]
+    val color: Int,
+    val strokWidth: Float
 )
 
-fun Pair<Path, Paint>.toPathData(): PathData {
-    val path = this.first
-    val paint = this.second
+@Serializable
+data class StrokeData(
+    val id: UInt,
+    val path: Path,
+    val paint: Paint
+)
 
+fun StrokeData.toPathData(): PathData {
     val points = mutableListOf<PointF>()
     val pm = PathMeasure(path, false)
 
@@ -149,19 +171,18 @@ fun Pair<Path, Paint>.toPathData(): PathData {
         distance += step
     }
 
-    val isEraser = paint.xfermode != null
-
     return PathData(
+        id,
         points = points,
         color = paint.color,
         strokeWidth = paint.strokeWidth
     )
 }
 
-fun List<Pair<Path, Paint>>.toPathDataList(): List<PathData> =
-    this.map { it.toPathData() }
+//fun List<StrokData>.toPathDataList(): List<PathData> =
+//    this.map { it.toPathData() }
 
-fun PathData.toPair(): Pair<Path, Paint> {
+fun PathData.toStrokeData(): StrokeData {
     val path = Path().apply {
         if (points.isNotEmpty()) {
             moveTo(points[0].x, points[0].y)
@@ -172,19 +193,19 @@ fun PathData.toPair(): Pair<Path, Paint> {
     }
 
     val paint = Paint().apply {
-        color = this@toPair.color
-        strokeWidth = this@toPair.strokeWidth
+        color = this@toStrokeData.color
+        strokeWidth = this@toStrokeData.strokeWidth
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
         isAntiAlias = true
     }
 
-    return Pair(path, paint)
+    return StrokeData(id, path, paint)
 }
 
-fun List<PathData>.toPathPaintList(): List<Pair<Path, Paint>> =
-    this.map { it.toPair() }
+//fun List<PathData>.toPathPaintList(): List<StrokData> =
+//    this.map { it.toPair() }
 
 fun PageTpl.copyDeep(): PageTpl {
     return PageTpl(
@@ -197,4 +218,102 @@ fun PageTpl.copyDeep(): PageTpl {
         pathData = pathData?.map { it.copy() }?.toMutableList(),
         attachments = attachments?.map { it.copy() }?.toMutableList()
     )
+}
+
+private fun int32ToInt16x2(v: Int): ShortArray {
+    val low = (v and 0xFFFF).toShort()
+    val high = ((v ushr 16) and 0xFFFF).toShort()
+    return shortArrayOf(low, high)
+}
+
+private fun int16x2ToInt32(low: Short, high: Short): Int {
+    return ((high.toInt() and 0xFFFF) shl 16) or
+            (low.toInt() and 0xFFFF)
+}
+
+fun PathData.toDelta(): PathDeltaData {
+    if (points.isEmpty()) {
+        return PathDeltaData(id, emptyList(), color, strokeWidth)
+    }
+
+    val shorts = mutableListOf<Short>()
+
+    // 첫 포인트 (absolute)
+    var prevX = round(points[0].x * 100f).toInt()
+    var prevY = round(points[0].y * 100f).toInt()
+
+    int32ToInt16x2(prevX).forEach { shorts.add(it) }
+    int32ToInt16x2(prevY).forEach { shorts.add(it) }
+
+    // delta points
+    for (i in 1 until points.size) {
+        val x = round(points[i].x * 100f).toInt()
+        val y = round(points[i].y * 100f).toInt()
+
+        shorts.add((x - prevX).toShort())
+        shorts.add((y - prevY).toShort())
+
+        prevX = x
+        prevY = y
+    }
+
+    return PathDeltaData(
+        id,
+        points = shorts,
+        color = color,
+        strokeWidth
+    )
+}
+
+
+
+fun PathDeltaData.toPathData(): PathData {
+    if (points.size < 4) {
+        return PathData(id,emptyList(), color, strokWidth)
+    }
+
+    val restored = mutableListOf<PointF>()
+
+    // 첫 포인트 복원
+    var idx = 0
+    var x = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
+    var y = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
+
+    restored.add(PointF(x / 100f, y / 100f))
+
+    // delta 누적
+    while (idx + 1 < points.size) {
+        x += points[idx].toInt()
+        y += points[idx + 1].toInt()
+        idx += 2
+
+        restored.add(PointF(x / 100f, y / 100f))
+    }
+
+    return PathData(
+        id,
+        points = restored,
+        color = color,
+        strokeWidth = strokWidth
+    )
+}
+
+fun PathDeltaData.toStrokeData(): StrokeData {
+    return this
+        .toPathData()
+        .toStrokeData()
+}
+
+fun List<PathDeltaData>.toStrokeDataList(): List<StrokeData> {
+    return this.map { it.toStrokeData() }
+}
+
+fun StrokeData.toPathDelta(): PathDeltaData {
+    return this
+        .toPathData()
+        .toDelta()
+}
+
+fun List<StrokeData>.toPathDeltaList(): List<PathDeltaData> {
+    return this.map { it.toPathDelta() }
 }
