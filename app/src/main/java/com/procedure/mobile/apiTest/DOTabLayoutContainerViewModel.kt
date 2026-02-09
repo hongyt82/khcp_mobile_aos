@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
+import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
@@ -24,6 +25,7 @@ class DOTabLayoutContainerViewModel (
     var pdfViewerFragment: PdfViewerFragment? = null
     private var pdfInfo: DOPdfInfo? = null
     var overlayInfo: OverlayInfo? = null
+    val constraintsInfo: ConstraintsForTemplate? = null
     var openDocInfo: DOOpenDocumentInfo? = null
 
     val eventOpenDocument = MutableLiveData<DOOpenDocumentInfo>()

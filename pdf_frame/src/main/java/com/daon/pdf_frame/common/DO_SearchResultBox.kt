@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.util.AttributeSet;
 import android.view.View
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 import kotlin.jvm.JvmOverloads;
 

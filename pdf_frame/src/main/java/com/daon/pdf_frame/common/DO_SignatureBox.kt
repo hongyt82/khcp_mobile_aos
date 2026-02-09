@@ -12,10 +12,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.bumptech.glide.Glide
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.dialog.SignatureDialog
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_SignatureBox @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : FrameLayout(context, attrs) {
+) : FrameLayout(context, attrs), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
 
     private var tvHint: TextView
     private var imageView: ImageView
@@ -40,6 +43,10 @@ class DO_SignatureBox @JvmOverloads constructor(
                 tvHint.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
             }
         }
+    }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
     }
 
     fun setImage(url: String?) {
@@ -73,5 +80,13 @@ class DO_SignatureBox @JvmOverloads constructor(
             onSignatureSaved?.invoke(bitmap)
         }
         dialog.show((context as AppCompatActivity).supportFragmentManager, "signatureDialog")
+    }
+
+    override fun getValue(): String = ""
+
+    override fun setValue(value: String) {
+    }
+
+    override fun reset() {
     }
 }

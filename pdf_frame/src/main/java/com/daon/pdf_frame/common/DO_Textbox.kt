@@ -3,12 +3,16 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_Textbox  @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : BaseTextView(context, attrs, defStyleAttr){
+) : BaseTextView(context, attrs, defStyleAttr), OverlayControl{
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
+
     var ctrlType : DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
         set(value) {
             field = value
@@ -21,6 +25,20 @@ class DO_Textbox  @JvmOverloads constructor(
                 android.text.InputType.TYPE_CLASS_TEXT
             }
         }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
+    }
+
+    override fun getValue(): String = text.toString()
+
+    override fun setValue(value: String) {
+        text = value
+    }
+
+    override fun reset() {
+        text = ""
+    }
 }
 
 enum class DO_TEXTBOX_TYPE {

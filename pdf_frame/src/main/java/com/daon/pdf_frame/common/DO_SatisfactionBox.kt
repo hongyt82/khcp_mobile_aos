@@ -12,12 +12,15 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_SatisfactionBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FrameLayout(context, attrs, defStyleAttr) {
+) : FrameLayout(context, attrs, defStyleAttr), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
 
     enum class State { NONE, SATISFIED, DISSATISFIED }
 
@@ -68,6 +71,10 @@ class DO_SatisfactionBox @JvmOverloads constructor(
         }
     }
 
+    fun bind(controlId: String) {
+        this.controlId = controlId
+    }
+
     private fun updateUI(newState: State) {
         when (newState) {
             State.NONE -> {
@@ -86,5 +93,25 @@ class DO_SatisfactionBox @JvmOverloads constructor(
                 invalidate()
             }
         }
+    }
+
+    override fun getValue(): String{
+        return when (state) {
+            State.NONE -> ""
+            State.SATISFIED -> "good"
+            State.DISSATISFIED -> "bad"
+        }
+    }
+
+    override fun setValue(value: String) {
+        state = when (value) {
+            "good" -> State.SATISFIED
+            "bad" -> State.DISSATISFIED
+            else -> State.NONE
+        }
+    }
+
+    override fun reset() {
+        state = State.NONE
     }
 }

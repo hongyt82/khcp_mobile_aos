@@ -28,8 +28,10 @@
             android:layout_height="0dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
+            app:layout_constraintTop_toBottomOf="@+id/menuBarView"
+            app:layout_constraintVertical_bias="0.0" />
 
         <com.daon.pdf_frame.common.SearchBarView
             android:id="@+id/searchBarView"
@@ -58,6 +60,15 @@
             android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/pdfRenderView" />
+
+        <com.daon.pdf_frame.common.ChattingView
+            android:id="@+id/chattingView"
+            android:layout_width="0dp"
+            android:layout_height="400dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

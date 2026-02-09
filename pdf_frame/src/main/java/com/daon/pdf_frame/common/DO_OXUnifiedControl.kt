@@ -18,6 +18,7 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs), OverlayControl {
     override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
     private lateinit var viewModel: DO_OXBoxViewModel
 
     private lateinit var uiType: OXUIType

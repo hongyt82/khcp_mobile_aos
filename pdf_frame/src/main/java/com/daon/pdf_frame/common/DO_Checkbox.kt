@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.interface_class.OverlayControl
 import com.google.android.material.checkbox.MaterialCheckBox
 
 
@@ -18,7 +19,9 @@ class DO_Checkbox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.checkboxStyle
-) : MaterialCheckBox(context, attrs, defStyleAttr) {
+) : MaterialCheckBox(context, attrs, defStyleAttr), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
 
     private var checkedDrawable: Drawable? = null
     private var uncheckedDrawable: Drawable? = null
@@ -50,6 +53,10 @@ class DO_Checkbox @JvmOverloads constructor(
         setOnCheckedChangeListener { _, _ ->
             updateImage(animated = true)
         }
+    }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
     }
 
     override fun setChecked(checked: Boolean) {
@@ -125,6 +132,16 @@ class DO_Checkbox @JvmOverloads constructor(
      */
     fun setUncheckedDrawableRes(resId: Int) {
         setUncheckedDrawable(ContextCompat.getDrawable(context, resId))
+    }
+
+    override fun getValue(): String = if (isChecked) "y" else "n"
+
+    override fun setValue(value: String) {
+        isChecked = (value == "y")
+    }
+
+    override fun reset() {
+        isChecked = false
     }
 }
 

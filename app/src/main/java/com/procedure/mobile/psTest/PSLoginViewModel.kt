@@ -2,12 +2,10 @@ package com.procedure.mobile.psTest
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.procedure.mobile.apiTest.api.data.DOLoginResult
 import com.procedure.mobile.apiTest.api.data.DOUserInfo
-import com.procedure.mobile.apiTest.api.repository.DOLoginRepository
 import com.procedure.mobile.data.GlobalData
-import kotlinx.coroutines.launch
+
 
 class PSLoginViewModel  : ViewModel(){
     val idText = MutableLiveData<String>("admin")

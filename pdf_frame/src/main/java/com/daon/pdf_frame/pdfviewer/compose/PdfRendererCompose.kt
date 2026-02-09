@@ -12,6 +12,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.LifecycleOwner
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.pdfviewer.HeaderData
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.daon.pdf_frame.pdfviewer.util.CacheStrategy
@@ -103,7 +104,7 @@ fun PdfRendererViewCompose(
                         hasInit = true
                     }
                     source is PdfSource.LocalFile -> {
-                        view.initWithFile(source.file, cacheStrategy)
+                        view.initWithFile(source.file, USER_PERMISSION.inspector, cacheStrategy)
                         hasInit = true
                     }
                     source is PdfSource.LocalUri -> {
@@ -111,7 +112,7 @@ fun PdfRendererViewCompose(
                         hasInit = true
                     }
                     source is PdfSource.PdfSourceFromAsset && resolvedFile != null -> {
-                        view.initWithFile(resolvedFile!!, cacheStrategy)
+                        view.initWithFile(resolvedFile!!, USER_PERMISSION.inspector, cacheStrategy)
                         hasInit = true
                     }
                 }

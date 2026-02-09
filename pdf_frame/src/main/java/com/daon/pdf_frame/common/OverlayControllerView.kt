@@ -472,6 +472,7 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_Textbox(context)
         } as DO_Textbox
         ctrl.apply {
+            bind(component.id)
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             text = component.value
@@ -793,6 +794,7 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_CircleSlash(context)
         } as DO_CircleSlash
         ctrl.apply {
+            bind(component.id)
             when(component.value) {
                 "c" -> state = DO_CircleSlash.State.Cirecle
                 "cs" -> state = DO_CircleSlash.State.CircleSliash
@@ -869,8 +871,10 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_Calendar(context)
         } as DO_Calendar
         ctrl.apply {
-            value = component.value
+            bind(component.id)
+            setValue(component.value)
         }
+
         add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
         ctrl.eventChangeCalendarValue.observe(lifecycleOwner) { value ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -974,6 +978,7 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_SignatureBox(context)
         } as DO_SignatureBox
         ctrl.apply {
+            bind(component.id)
             if (component.value.contains("data:image/png;base64,")) {
                 val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
                 if (bitmap != null) {
@@ -1017,6 +1022,7 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_SatisfactionBox(context)
         } as DO_SatisfactionBox
         ctrl.apply {
+            bind(component.id)
             when(component.value){
                 "good" -> state = DO_SatisfactionBox.State.SATISFIED
                 "bad" -> state = DO_SatisfactionBox.State.DISSATISFIED

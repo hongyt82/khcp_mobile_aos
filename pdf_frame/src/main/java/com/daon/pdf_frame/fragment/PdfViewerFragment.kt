@@ -30,6 +30,7 @@ import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.PdfTextLineManager
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -577,18 +578,20 @@ class PdfViewerFragment : Fragment() {
         pdfFilePath: String,
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
-        constraintsJsonPath: String? = null
+        constraintsJsonPath: String? = null,
+        userPermission: USER_PERMISSION
     ) {
         val pdfFile = File(pdfFilePath)
 
-        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
+        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission)
     }
 
     fun loadPdfFile(
         pdfFile: File,
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
-        constraintsJsonPath: String? = null
+        constraintsJsonPath: String? = null,
+        userPermission: USER_PERMISSION
     ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
@@ -598,7 +601,7 @@ class PdfViewerFragment : Fragment() {
         model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
 
         model.pdfFile?.let {
-            binding.pdfRenderView.initWithFile(it)
+            binding.pdfRenderView.initWithFile(it, userPermission)
         }
     }
 
@@ -606,7 +609,8 @@ class PdfViewerFragment : Fragment() {
         pdfFile: File,
         pdfPassword: String? = null,
         overlayJson: OverlayInfo? = null,
-        constraintsJson: ConstraintsForTemplate? = null
+        constraintsJson: ConstraintsForTemplate? = null,
+        userPermission: USER_PERMISSION
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
@@ -615,7 +619,7 @@ class PdfViewerFragment : Fragment() {
 
         model.loadPdfFile(pdfFile, pdfPassword, null, null)
 
-        binding.pdfRenderView.initWithFile(pdfFile)
+        binding.pdfRenderView.initWithFile(pdfFile, userPermission)
         overlayJson?.let{binding.pdfRenderView.overlayManager.set(it)}
         constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
     }

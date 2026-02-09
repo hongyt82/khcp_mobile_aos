@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.saveFile
@@ -27,6 +28,9 @@ class DOTabLayoutContainerFragment : Fragment(){
     private val viewModel: DOTabLayoutContainerViewModel by viewModels {
         DOApiPdfTabLayoutContainerViewModelFactory(requireActivity().application)
     }
+
+    private var userPermission: USER_PERMISSION = USER_PERMISSION.viewer
+
 
     companion object {
         fun newInstance(): DOTabLayoutContainerFragment {
@@ -73,7 +77,8 @@ class DOTabLayoutContainerFragment : Fragment(){
                         openDocInfo.File,
                     null,
                     viewModel.overlayInfo,
-                    null
+                    viewModel.constraintsInfo,
+                        userPermission
                     )
                 }
             }

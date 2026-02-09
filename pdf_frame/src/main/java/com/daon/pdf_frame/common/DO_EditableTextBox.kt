@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 /**
  * DO_EditableTextBox
@@ -20,8 +21,7 @@ import android.widget.TextView
 class DO_EditableTextBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs) {
-
+) : DO_EditableContainerView(context, attrs){
     val editText: BaseTextView = BaseTextView(context).apply {
         setBackgroundColor(Color.TRANSPARENT)
         isSingleLine = false

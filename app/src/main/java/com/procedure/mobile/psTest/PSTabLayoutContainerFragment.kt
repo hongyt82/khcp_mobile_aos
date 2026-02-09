@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.DOOpenDocumentInfo
@@ -30,6 +31,8 @@ import kotlin.getValue
 class PSTabLayoutContainerFragment : Fragment(){
     private lateinit var binding: FragmentPsTabLayoutContainerBinding
     private val viewModel = PSTabLayoutContainerViewModel()
+
+    private var userPermission: USER_PERMISSION = USER_PERMISSION.viewer
 
     companion object {
         fun newInstance(): PSTabLayoutContainerFragment {
@@ -146,7 +149,8 @@ class PSTabLayoutContainerFragment : Fragment(){
                     openDocInfo.File,
                     null,
                     openDocInfo.overlayInfo,
-                    openDocInfo.constraintsInfo
+                    openDocInfo.constraintsInfo,
+                    userPermission
                 )
             }
         }

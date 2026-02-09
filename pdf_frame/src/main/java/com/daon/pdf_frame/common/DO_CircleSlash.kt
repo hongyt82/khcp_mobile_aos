@@ -5,12 +5,15 @@ import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_CircleSlash @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : AppCompatImageView(context, attrs, defStyleAttr) {
+) : AppCompatImageView(context, attrs, defStyleAttr), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
 
     // 4가지 상태
     enum class State {
@@ -33,6 +36,10 @@ class DO_CircleSlash @JvmOverloads constructor(
         updateImage()
     }
 
+    fun bind(controlId: String) {
+        this.controlId = controlId
+    }
+
     private fun nextState() {
         state = when (state) {
             State.None -> State.Cirecle
@@ -51,5 +58,27 @@ class DO_CircleSlash @JvmOverloads constructor(
             State.CircleSliash -> setImageResource(R.drawable.circleslash_cs)
             State.NA -> setImageResource(R.drawable.circleslash_na)
         }
+    }
+
+    override fun getValue(): String {
+        return when (state) {
+            State.None -> ""
+            State.Cirecle -> "c"
+            State.CircleSliash -> "cs"
+            State.NA -> "na"
+        }
+    }
+
+    override fun setValue(value: String) {
+        state = when (value) {
+            "c" -> State.Cirecle
+            "cs" -> State.CircleSliash
+            "na" -> State.NA
+            else -> State.None
+        }
+    }
+
+    override fun reset() {
+        state = State.None
     }
 }

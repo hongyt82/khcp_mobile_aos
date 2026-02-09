@@ -21,6 +21,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:divider="@drawable/divider_red"
+            android:minWidth="100dp"
             android:showDividers="middle">
 
             <TextView
@@ -32,11 +33,11 @@
                 android:text="일시" />
 
             <TextView
-                android:id="@+id/textView2"
+                android:id="@+id/tvDateTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="TextView" />
+                android:text="" />
         </TableRow>
 
         <TableRow
@@ -54,11 +55,11 @@
                 android:text="이름" />
 
             <TextView
-                android:id="@+id/textView4"
+                android:id="@+id/tvName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="TextView" />
+                android:text="" />
         </TableRow>
 
         <TableRow
@@ -76,11 +77,11 @@
                 android:text="판정" />
 
             <TextView
-                android:id="@+id/textView6"
+                android:id="@+id/tvConformance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="TextView" />
+                android:text="" />
         </TableRow>
 
     </TableLayout>

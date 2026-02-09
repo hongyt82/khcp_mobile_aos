@@ -10,6 +10,7 @@ import android.view.PointerIcon
 import android.widget.FrameLayout
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 /**
  * DO_EditableContainerView
@@ -22,7 +23,6 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
-
     open var editMode: Boolean = false
     var isSelectedMode: Boolean = false
     var strokeWidthPx = 6f

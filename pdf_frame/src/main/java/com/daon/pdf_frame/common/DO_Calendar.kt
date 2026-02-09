@@ -3,10 +3,10 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
-import androidx.appcompat.widget.AppCompatTextView
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
+import com.daon.pdf_frame.interface_class.OverlayControl
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -14,18 +14,14 @@ class DO_Calendar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : BaseTextView(context, attrs, defStyleAttr) {
+) : BaseTextView(context, attrs, defStyleAttr), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
 
     var format: String = "yyyy.MM.dd HH:mm"
         set(value) {
             field = value
             hint = formatToHint(value)
-        }
-
-    var value: String
-        get() = text.toString()
-        set(value) {
-            text = value
         }
 
     private val hasDate: Boolean
@@ -47,6 +43,10 @@ class DO_Calendar @JvmOverloads constructor(
         setOnClickListener {
             showPicker()
         }
+    }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
     }
 
     private fun showPicker() {
@@ -74,4 +74,14 @@ class DO_Calendar @JvmOverloads constructor(
                 else -> it
             }
         }.joinToString("")
+
+    override fun getValue(): String = text.toString()
+
+    override fun setValue(value: String) {
+        text = value
+    }
+
+    override fun reset() {
+        text = ""
+    }
 }

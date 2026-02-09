@@ -46,6 +46,7 @@ import com.daon.pdf_frame.data.QRDialogInComponent
 import com.daon.pdf_frame.data.QRDialogProvider
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.dialog.DialogInPdfPage
 import com.daon.pdf_frame.pdfviewer.util.CacheManager
 import com.daon.pdf_frame.pdfviewer.util.CacheStrategy
@@ -71,6 +72,8 @@ class PdfRendererView @JvmOverloads constructor(
     private lateinit var lifecycleOwner: LifecycleOwner
 
     private val QR_DIALOG_TAG = "QRDialogGroupInPdfPage"
+
+    private lateinit var userPermission: USER_PERMISSION
 
     companion object {
         private const val LOG_TAG = "PdfRendererCore"
@@ -211,6 +214,7 @@ class PdfRendererView @JvmOverloads constructor(
         headers: HeaderData = HeaderData(),
         lifecycleCoroutineScope: LifecycleCoroutineScope,
         lifecycle: Lifecycle,
+        userPermission: USER_PERMISSION = USER_PERMISSION.viewer,
         cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE
     ) {
         lifecycle.addObserver(this) // Register as LifecycleObserver
@@ -228,7 +232,7 @@ class PdfRendererView @JvmOverloads constructor(
                 },
                 onSuccess = {
                     try {
-                        initWithFile(it, cacheStrategy)
+                        initWithFile(it, userPermission, cacheStrategy)
                         statusListener?.onPdfLoadSuccess(it.absolutePath)
                     } catch (e: Exception) {
                         statusListener?.onError(e)
@@ -244,9 +248,10 @@ class PdfRendererView @JvmOverloads constructor(
      * @param file The PDF file to render.
      * @param cacheStrategy Cache strategy to apply.
      */
-    fun initWithFile(file: File, cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE) {
+    fun initWithFile(file: File, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE) {
         this.cacheStrategy = cacheStrategy
         val cacheIdentifier = file.name
+        this.userPermission = userPermission
 
         // Notify loading started
         statusListener?.onPdfRenderStart()
@@ -272,8 +277,9 @@ class PdfRendererView @JvmOverloads constructor(
      *
      * @param uri The Uri to the PDF file.
      */
-    fun initWithUri(uri: Uri) {
+    fun initWithUri(uri: Uri, userPermission: USER_PERMISSION = USER_PERMISSION.viewer) {
         val cacheIdentifier = uri.toString().hashCode().toString()
+        this.userPermission = userPermission
 
         statusListener?.onPdfRenderStart()
 
@@ -320,6 +326,7 @@ class PdfRendererView @JvmOverloads constructor(
             pdfRendererCore,
             pageMargin,
             enableLoadingForPages,
+            userPermission,
             overlayManager,
             constraintsManager,
             drawingSettings,

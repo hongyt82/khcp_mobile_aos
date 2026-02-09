@@ -27,6 +27,7 @@ import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PageTpl
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.toPathData
 import com.daon.pdf_frame.data.toPathDelta
 import com.daon.pdf_frame.data.toPathDeltaList
@@ -42,6 +43,7 @@ class PdfViewAdapter(
     private val renderer: PdfRendererCore,
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean,
+    private val userPermission: USER_PERMISSION,
     private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,

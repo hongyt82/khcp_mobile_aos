@@ -383,7 +383,7 @@ class DialogInPdfPage(
 
         controlInfo.options?.forEach { option ->
             val btn = DO_ButtonInDialogGroup(context).apply {
-                ctrlid = controlInfo.id
+                bind(controlInfo.id)
                 ctrlValue = option.value
                 text = option.label
 

@@ -20,6 +20,7 @@ import android.widget.ImageView
 import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_EditableCameraBox @JvmOverloads constructor(
     context: Context,
