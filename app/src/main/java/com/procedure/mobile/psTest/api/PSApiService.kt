@@ -1,7 +1,5 @@
 package com.procedure.mobile.psTest.api
 
-import com.daon.pdf_frame.data.ConstraintsForTemplate
-import com.daon.pdf_frame.data.OverlayInfo
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -24,7 +22,7 @@ interface PSApiService {
 
     @GET("Exam_Json_M.do")
     suspend fun examJsonM(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int //시험고유키
     ): Response<String>
 
     @GET
@@ -36,7 +34,7 @@ interface PSApiService {
     @Multipart
     @POST("CheckJsonSave_M.do")
     suspend fun checkJsonSaveM(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody, //시험고유키
         @Part("USER_ID") userId: RequestBody,
         @Part("USER_NM") userNm: RequestBody,
         @Part("PDF_PATH") pdfPath: RequestBody,
@@ -57,36 +55,59 @@ data class ExamResponse(
 )
 
 data class ExamItem(
-    val PRCDOC_NM: String?,
-    val PRCDOC_RVSN_NO: String?,
-    val PRSTS_CFY_NM: String?,
-    val CHKPR_ID: String?,
-    val DOC_PART_NO: String?,
-    val WRKOR_NO: String?,
-    val PRCDOC_NO: String?,
-    val CNMR_ID: String?,
-    val FRM_UNQ_KY_VAL: Int?,
-    val DOC_TYP: String?,
-    val PRSTS_CFY: String?,
-    val PRCDOC_CFY_NM: String?,
-    val FNAME1: String?,
-    val TST_UNQ_KY_VAL: Int?,
-    val CHKPR_FNM: String?,
-    val ATWT_RQST_YN: String?,
-    val LISTNUM: Int?,
-    val PRCDOC_CFY: String?,
-    val CHCK_DT: String?,
-    val MNTRG_YN: String?,
-    val TITL_NM: String?,
-    val FM_RG_DT: String?,
-    val CHCK_STRT_DT: String?,
-    val CHCK_END_DT: String?,
-    val CNMR_FNM: String?,
-    val RG_DT: String?,
 
-    // 일부 항목은 특정 row에만 존재
-    val REGPR_ID: String? = null,
-    val REGPR_NM: String? = null
+    /* =========================
+     * 절차서 / 문서 기본 정보
+     * ========================= */
+    val PRCDOC_NO: String?,        // 절차서 번호
+    val PRCDOC_NM: String?,        // 절차서명
+    val PRCDOC_RVSN_NO: String?,   // 절차서 버전
+    val PRCDOC_TYP: String?,       // 절차서 유형
+    val PRCDOC_CFY: String?,       // 절차서 구분
+    val PRCDOC_CFY_NM: String?,    // 절차서 구분명
+    val DOC_TYP: String?,          // 문서 유형
+    val DOC_PART_NO: String?,      // 문서 부분 번호
+    val FRM_UNQ_KY_VAL: Int?,      // 서식 고유 Key
+    val TST_UNQ_KY_VAL: Int?,      // 시험 고유 Key
+
+    /* =========================
+     * 시험 / 점검 정보
+     * ========================= */
+    val TITL_NM: String?,          // 시험/점검 제목
+    val PRSTS_CFY: String?,        // 진행 상태 구분
+    val PRSTS_CFY_NM: String?,     // 진행 상태명
+    val ATWT_RQST_YN: String?,     // 입회 요청 여부
+    val MNTRG_YN: String?,         // 모니터링 여부
+    val LISTNUM: Int?,             // 리스트 번호
+
+    /* =========================
+     * 점검 시간 정보
+     * ========================= */
+    val CHCK_DT: String?,          // 점검 일자
+    val CHCK_STRT_DT: String?,     // 점검 시작 시간
+    val CHCK_END_DT: String?,      // 점검 종료 시간
+
+    /* =========================
+     * 담당자 정보
+     * ========================= */
+    val CHKPR_ID: String?,         // 점검자 ID
+    val CHKPR_FNM: String?,        // 점검자 이름
+    val CNMR_ID: String?,          // 확인자 ID
+    val CNMR_FNM: String?,         // 확인자 이름
+    val WRKOR_NO: String?,         // 작업자 번호
+
+    /* =========================
+     * 등록 / 시스템 정보
+     * ========================= */
+    val RG_DT: String?,            // 등록 일시
+    val FM_RG_DT: String?,         // 서식 등록 일자
+    val FNAME1: String?,           // 파일명 (또는 첨부명)
+
+    /* =========================
+     * 일부 Row 전용 필드
+     * ========================= */
+    val REGPR_ID: String? = null,  // 등록자 ID
+    val REGPR_NM: String? = null   // 등록자명
 )
 
 //val baseUrl = "http://10.53.0.21:7200/"
