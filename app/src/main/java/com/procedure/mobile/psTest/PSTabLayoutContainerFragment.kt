@@ -4,29 +4,21 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.View.GONE
-import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
-import com.procedure.mobile.apiTest.DOOpenDocumentInfo
-import com.procedure.mobile.apiTest.DOPdfListFragment
-import com.procedure.mobile.apiTest.DOTabLayoutContainerFragment
-import com.procedure.mobile.apiTest.DOTabLayoutContainerViewModel
-import com.procedure.mobile.apiTest.api.data.saveFile
-import com.procedure.mobile.apiTest.api.data.toOverlayInfo
-import com.procedure.mobile.apiTest.api.repository.DOApiPdfTabLayoutContainerViewModelFactory
-import com.procedure.mobile.databinding.FragmentDoTabLayoutContainerBinding
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
 import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.network.SendQueueManager
-import kotlin.getValue
+import com.procedure.mobile.psTest.api.PSSendQueueManager
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 class PSTabLayoutContainerFragment : Fragment(){
     private lateinit var binding: FragmentPsTabLayoutContainerBinding
@@ -74,7 +66,7 @@ class PSTabLayoutContainerFragment : Fragment(){
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
 
-        SendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
+        PSSendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
                 SendQueueManager.SEND_QUEUE_STATUS.done ->{
                     viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
@@ -155,8 +147,9 @@ class PSTabLayoutContainerFragment : Fragment(){
             }
         }
 
-        viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) {
-            SendQueueManager.getInstance(requireContext()).enqueue(it)
+        viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) { ctrlLog ->
+            ctrlLog.createTime = nowTimeKorea()
+            PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
         }
 
         trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
@@ -200,5 +193,10 @@ class PSTabLayoutContainerFragment : Fragment(){
             .create()
         dialog.show()
 
+    }
+
+    private fun nowTimeKorea(): String {
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
+        return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
     }
 }

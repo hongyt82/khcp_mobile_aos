@@ -18,7 +18,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.concurrent.TimeUnit
 
-class SendQueueManager private constructor(private val context: Context) {
+open class SendQueueManager(protected val context: Context) {
     enum class SEND_QUEUE_STATUS {
         done,
         sending,
@@ -26,10 +26,10 @@ class SendQueueManager private constructor(private val context: Context) {
         error
     }
 
-    private val db = CtrlLogDbHelper(context.applicationContext)
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    private val mutex = Mutex()
-    @Volatile private var isSending = false
+    protected val db = CtrlLogDbHelper(context.applicationContext)
+    protected val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    protected val mutex = Mutex()
+    @Volatile protected var isSending = false
 
     companion object {
         @Volatile private var instance: SendQueueManager? = null
@@ -89,7 +89,7 @@ class SendQueueManager private constructor(private val context: Context) {
         }
     }
 
-    private fun sendLog(id: Long, log: CtrlLog) {
+    protected open fun sendLog(id: Long, log: CtrlLog) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
         Log.d("SQN", "sendLog: ${log.ctrl.id}, ${log.value}")
         ApiClient.instance.sendLog(log)
@@ -121,7 +121,7 @@ class SendQueueManager private constructor(private val context: Context) {
             })
     }
 
-    private fun scheduleRetry() {
+    protected open fun scheduleRetry() {
         val work = OneTimeWorkRequestBuilder<SendQueueWorker>()
             .setInitialDelay(5, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)

@@ -1,15 +1,19 @@
 package com.procedure.mobile.psTest.api
 
+import kotlinx.serialization.Serializable
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
+import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -41,7 +45,22 @@ interface PSApiService {
         @Part("FRM_OVER_JSON") frmOverJson: RequestBody,
         @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
     ): Response<String>
+
+    @Multipart
+    @POST("/stroke/upload")
+    suspend fun uploadStroke(
+        @Part("meta") meta: RequestBody,
+        @Part path: MultipartBody.Part
+    ): Response<String>
+
+    @DELETE("/api/strokes/{strokeId}")
+    suspend fun deleteStroke(
+        @Path("strokeId") strokeId: String
+    ): Response<String>
 }
+
+
+
 
 data class ExamJsonResponse(
     val FRM_OVER_JSON: String,
@@ -108,6 +127,23 @@ data class ExamItem(
      * ========================= */
     val REGPR_ID: String? = null,  // 등록자 ID
     val REGPR_NM: String? = null   // 등록자명
+)
+
+@Serializable
+data class StrokeMeta(
+    val STROKE_ID: String,
+    val FRM_UNQ_KY_VAL: Int,
+    val PAGE_NO: Int,
+    val STROKE_COLOR: String,
+    val STROKE_WIDTH: Double,
+    val CREPR_ID: String,
+    val CRE_DT: String
+)
+
+@Serializable
+data class StrokeResponse(
+    val resultCd: String,
+    val resultMsg: String
 )
 
 //val baseUrl = "http://10.53.0.21:7200/"
