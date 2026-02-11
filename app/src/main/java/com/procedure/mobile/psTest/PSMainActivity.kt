@@ -17,6 +17,7 @@ import com.procedure.mobile.apiTest.TabItem
 import com.procedure.mobile.data.GlobalData
 import com.procedure.mobile.data.TokenManager
 import com.procedure.mobile.databinding.ActivityDoMainBinding
+import com.procedure.mobile.psTest.api.PSSendQueueManager
 
 class PSMainActivity : AppCompatActivity() {
     private lateinit var binding : ActivityDoMainBinding
@@ -34,6 +35,8 @@ class PSMainActivity : AppCompatActivity() {
 
         TokenManager.init(this)
         TokenManager.saveTokens(GlobalData.loginInfo?.accessToken ?: "", GlobalData.loginInfo?.refreshToken ?: "")
+
+        PSSendQueueManager.getInstance(this)
 
         setupObservers()
         setupTabLayout()

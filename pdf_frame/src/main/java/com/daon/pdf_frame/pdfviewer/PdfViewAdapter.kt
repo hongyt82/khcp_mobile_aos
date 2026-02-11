@@ -25,13 +25,14 @@ import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PageTpl
+import com.daon.pdf_frame.data.PathDeltaData
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.data.USER_PERMISSION
-import com.daon.pdf_frame.data.toPathData
 import com.daon.pdf_frame.data.toPathDelta
-import com.daon.pdf_frame.data.toPathDeltaList
+import com.daon.pdf_frame.data.toString0
 import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
+import com.google.gson.Gson
 import kotlinx.coroutines.*
 import kotlin.coroutines.resume
 import kotlin.math.max
@@ -54,7 +55,7 @@ class PdfViewAdapter(
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
-    val ppcEvent = MutableLiveData<CtrlLog>()
+    val ppcEvent:MutableLiveData<CtrlLog> = MutableLiveData()
     private var doClearDraw = false
 
     // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
@@ -275,7 +276,9 @@ class PdfViewAdapter(
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo
                         ),
-                        CtrlInfo("${pageNo}0000", "drawing"), "dide", "{\"paths\"=${listPathData}}")
+                        CtrlInfo("${pageNo}0000", "drawing"),
+                        "dide",
+                        "{\"paths\"=${listPathData}}")
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
 
@@ -285,19 +288,23 @@ class PdfViewAdapter(
             }
             //개별 strokeData를 전송
             itemBinding.drawControllerView.eventChangePath.observe(lifecycleOwner) { pair ->
-                Log.d("test", "send Log onTouchEvent pageNo:${pair.first},path:${pair.second.toPathDelta()}")
+                //Log.d("test", "send Log onTouchEvent pageNo:${pair.first},path:${pair.second.toPathDelta()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val path = pair.second
+
+                    val pathDelta = path.toPathDelta()
                     val ctrlLog = CtrlLog(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo
                         ),
-                        CtrlInfo("${pageNo}0000", "drawing"), "dide", "{${path.toPathDelta()}}")
+                        CtrlInfo("${pageNo}0000", "drawing"),
+                        "dide",
+                        pathDelta.toString0())
 
-                    //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
+                    Log.d("test", "sendlog pageNo=${pageNo}, path=${pathDelta.toString0()}")
 
                     ppcEvent.postValue(ctrlLog)
                     //overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)

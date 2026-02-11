@@ -11,8 +11,13 @@ import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.PathDeltaData
 import com.google.gson.Gson
 import com.procedure.mobile.data.UserInfo
-import com.procedure.mobile.network.SendQueueManager
+import com.procedure.mobile.network.db.CtrlLogDbHelper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
@@ -22,8 +27,19 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.TimeUnit
 
-class PSSendQueueManager private constructor(context: Context)
-    : SendQueueManager(context) {
+class PSSendQueueManager(private val context: Context) {
+    enum class SEND_QUEUE_STATUS {
+        done,
+        sending,
+        waiting,
+        error
+    }
+
+    private val db = CtrlLogDbHelper(context.applicationContext)
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val mutex = Mutex()
+    private val TAG = "PS-SQN"
+    @Volatile private var isSending = false
 
     companion object {
         @Volatile private var instance: PSSendQueueManager? = null
@@ -40,7 +56,51 @@ class PSSendQueueManager private constructor(context: Context)
         }
     }
 
-    override fun sendLog(id: Long, log: CtrlLog) {
+    init {
+        // ✅ DB에서 삭제 후 자동으로 다음 큐 처리
+        db.onAfterDelete = { id ->
+            isSending = false
+            Log.d(TAG, "success db deleted isSending = false")
+            Log.d(TAG, "Deleted id=$id → 다음 processQueue() 호출")
+            processQueue()
+        }
+    }
+
+    fun enqueue(log: CtrlLog) {
+        scope.launch {
+            mutex.withLock { db.insert(log) }
+            Log.d(TAG, "insert db: ${log.ctrl.id}, ${log.value}")
+            Log.d(TAG, "load processQueue() - enqueue()")
+            processQueue()
+        }
+    }
+
+    fun processQueue() {
+        Log.d(TAG, "processQueue(): isSending = ${isSending}")
+        if (isSending) return
+
+        scope.launch {
+            val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
+            val (id, log) = logPair
+            Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
+
+            isSending = true
+            Log.d(TAG, "isSending = true")
+
+            try {
+                sendLog(id, log)
+                delay(10)
+            } catch (e: Exception) {
+                Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
+                e.printStackTrace()
+                isSending = false
+                Log.d(TAG, "isSending = false")
+                scheduleRetry()
+            }
+        }
+    }
+
+    fun sendLog(id: Long, log: CtrlLog) {
         // CtrlLog → StrokeMeta / Path 변환
         if (log.ctrl.type == "drawing"){
             scope.launch {
@@ -49,7 +109,7 @@ class PSSendQueueManager private constructor(context: Context)
         }
     }
 
-    override fun scheduleRetry() {
+    fun scheduleRetry() {
         val work = OneTimeWorkRequestBuilder<PSSendQueueWorker>()
             .setInitialDelay(5, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
@@ -75,19 +135,21 @@ class PSSendQueueManager private constructor(context: Context)
             }
 
             if (response.isSuccessful) {
-                Log.d("PS-SQN", "✅ success strokeId=${strokeInfo.id}")
+                Log.d(TAG, "✅ success strokeId=${strokeInfo.id}")
                 scope.launch { mutex.withLock { db.delete(id) } }
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
             } else {
-                Log.e("PS-SQN", "❌ server error ${response.code()}")
+                Log.e(TAG, "❌ server error ${response.code()}")
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
-            Log.e("PS-SQN", "❌ network error", e)
+            Log.e(TAG, "❌ network error", e)
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+        } finally {
+            isSending = false
         }
     }
 
@@ -145,3 +207,4 @@ class PSSendQueueManager private constructor(context: Context)
         )
     }
 }
+

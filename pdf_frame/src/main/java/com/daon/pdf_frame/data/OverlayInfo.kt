@@ -4,7 +4,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PointF
-import kotlinx.serialization.Serializable
 import kotlin.math.round
 
 /**
@@ -37,7 +36,7 @@ data class Document(
     val doc_type: String //"주기 || 정기", // 문서 유형 W / P)
 )
 
-@Serializable
+
 data class PageTpl(
     var page:Int,
     var pdfPageNo:Int,
@@ -54,7 +53,7 @@ data class PageTpl(
  * type: "text" | "number" | "checkbox"
  * 각 오버레이 컴포넌트를 그리는 좌표 체계
  */
-@Serializable
+
 data class Component(
     val id: String,
     val id_key: String?=null,
@@ -68,7 +67,7 @@ data class Component(
     var option: String? = null
 )
 
-@Serializable
+
 data class Attachment(
     var id:String,
     var type:String,
@@ -134,7 +133,7 @@ data class PdfInfo(
  * points -> 좌표 리스트 (PathData:x,y좌표 -> PathDeltaData:델타 좌표)
  * 지우개 id값이 있고 points.size, color, strokeWidth 값이 0인 경우 지우개로 간주
 **/
-@Serializable
+
 data class PathData(
     val id:UInt,
     val points: List<PointF>, // Path를 구성하는 점 목록
@@ -142,7 +141,7 @@ data class PathData(
     val strokeWidth: Float
 )
 
-@Serializable
+
 data class PathDeltaData(
     val id: UInt,
     val points: List<Short>, // [dx, dy, dx, dy, ...]
@@ -150,7 +149,7 @@ data class PathDeltaData(
     val strokWidth: Float
 )
 
-@Serializable
+
 data class StrokeData(
     val id: UInt,
     val path: Path,
@@ -316,4 +315,8 @@ fun StrokeData.toPathDelta(): PathDeltaData {
 
 fun List<StrokeData>.toPathDeltaList(): List<PathDeltaData> {
     return this.map { it.toPathDelta() }
+}
+
+fun PathDeltaData.toString0(): String{
+    return "{\"id\":$id,\"points\":$points,\"color\":$color,\"strokeWidth\":$strokWidth}"
 }

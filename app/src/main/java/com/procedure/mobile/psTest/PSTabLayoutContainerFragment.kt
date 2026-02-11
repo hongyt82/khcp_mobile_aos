@@ -68,10 +68,10 @@ class PSTabLayoutContainerFragment : Fragment(){
 
         PSSendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
-                SendQueueManager.SEND_QUEUE_STATUS.done ->{
+                PSSendQueueManager.SEND_QUEUE_STATUS.done ->{
                     viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
                 }
-                SendQueueManager.SEND_QUEUE_STATUS.sending -> {
+                PSSendQueueManager.SEND_QUEUE_STATUS.sending -> {
                     viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
                 }
                 else -> {

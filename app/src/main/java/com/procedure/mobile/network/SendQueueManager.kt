@@ -18,7 +18,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import java.util.concurrent.TimeUnit
 
-open class SendQueueManager(protected val context: Context) {
+class SendQueueManager(private val context: Context) {
     enum class SEND_QUEUE_STATUS {
         done,
         sending,
@@ -26,10 +26,11 @@ open class SendQueueManager(protected val context: Context) {
         error
     }
 
-    protected val db = CtrlLogDbHelper(context.applicationContext)
-    protected val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
-    protected val mutex = Mutex()
-    @Volatile protected var isSending = false
+    private val db = CtrlLogDbHelper(context.applicationContext)
+    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val mutex = Mutex()
+    private val TAG = "SQN"
+    @Volatile private var isSending = false
 
     companion object {
         @Volatile private var instance: SendQueueManager? = null
@@ -49,8 +50,8 @@ open class SendQueueManager(protected val context: Context) {
         // ✅ DB에서 삭제 후 자동으로 다음 큐 처리
         db.onAfterDelete = { id ->
             isSending = false
-            Log.d("SQN", "success db deleted isSending = false")
-            Log.d("SQN", "Deleted id=$id → 다음 processQueue() 호출")
+            Log.d(TAG, "success db deleted isSending = false")
+            Log.d(TAG, "Deleted id=$id → 다음 processQueue() 호출")
             processQueue()
         }
     }
@@ -58,70 +59,70 @@ open class SendQueueManager(protected val context: Context) {
     fun enqueue(log: CtrlLog) {
         scope.launch {
             mutex.withLock { db.insert(log) }
-            Log.d("SQN", "insert db: ${log.ctrl.id}, ${log.value}")
-            Log.d("SQN", "load processQueue() - enqueue()")
+            Log.d(TAG, "insert db: ${log.ctrl.id}, ${log.value}")
+            Log.d(TAG, "load processQueue() - enqueue()")
             processQueue()
         }
     }
 
     fun processQueue() {
-        Log.d("SQN", "processQueue(): isSending = ${isSending}")
+        Log.d(TAG, "processQueue(): isSending = ${isSending}")
         if (isSending) return
 
         scope.launch {
             val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
             val (id, log) = logPair
-            Log.d("SQN", "first item request db: ${log.ctrl.id}, ${log.value}")
+            Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
 
             isSending = true
-            Log.d("SQN", "isSending = true")
+            Log.d(TAG, "isSending = true")
 
             try {
                 sendLog(id, log)
                 delay(10)
             } catch (e: Exception) {
-                Log.d("SQN", "error sendLog: ${log.ctrl.id}, ${log.value}")
+                Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
                 e.printStackTrace()
                 isSending = false
-                Log.d("SQN", "isSending = false")
+                Log.d(TAG, "isSending = false")
                 scheduleRetry()
             }
         }
     }
 
-    protected open fun sendLog(id: Long, log: CtrlLog) {
+    private fun sendLog(id: Long, log: CtrlLog) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
-        Log.d("SQN", "sendLog: ${log.ctrl.id}, ${log.value}")
+        Log.d(TAG, "sendLog: ${log.ctrl.id}, ${log.value}")
         ApiClient.instance.sendLog(log)
             .enqueue(object : Callback<CtrlLog> {
                 override fun onResponse(call: Call<CtrlLog>, response: Response<CtrlLog>) {
                     if (response.isSuccessful) {
                         println("✅ 전송 성공: ${log.value}")
-                        Log.d("SQN", "전송 성공: ${log.ctrl.id}, ${log.value}")
+                        Log.d(TAG, "전송 성공: ${log.ctrl.id}, ${log.value}")
                         scope.launch { mutex.withLock { db.delete(id) } }
                         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                     } else {
-                        Log.d("SQN", "서버 에러: ${log.ctrl.id}, ${log.value}")
+                        Log.d(TAG, "서버 에러: ${log.ctrl.id}, ${log.value}")
                         println("❌ 서버 에러: ${response.code()}")
                         isSending = false
-                        Log.d("SQN", "isSending = false")
+                        Log.d(TAG, "isSending = false")
                         scheduleRetry()
                         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                     }
                 }
 
                 override fun onFailure(call: Call<CtrlLog>, t: Throwable) {
-                    Log.d("SQN", "전송 실패: ${log.ctrl.id}, ${log.value}")
+                    Log.d(TAG, "전송 실패: ${log.ctrl.id}, ${log.value}")
                     println("⚠️ 전송 실패: ${t.message}")
                     isSending = false
-                    Log.d("SQN", "isSending = false")
+                    Log.d(TAG, "isSending = false")
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
             })
     }
 
-    protected open fun scheduleRetry() {
+    private fun scheduleRetry() {
         val work = OneTimeWorkRequestBuilder<SendQueueWorker>()
             .setInitialDelay(5, TimeUnit.SECONDS)
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
