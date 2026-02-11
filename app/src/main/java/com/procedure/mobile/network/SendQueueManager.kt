@@ -100,6 +100,7 @@ class SendQueueManager(private val context: Context) {
                         println("✅ 전송 성공: ${log.value}")
                         Log.d(TAG, "전송 성공: ${log.ctrl.id}, ${log.value}")
                         scope.launch { mutex.withLock { db.delete(id) } }
+                        isSending = false
                         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                     } else {
                         Log.d(TAG, "서버 에러: ${log.ctrl.id}, ${log.value}")
