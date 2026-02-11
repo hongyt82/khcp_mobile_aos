@@ -166,7 +166,7 @@ class PSSendQueueManager(private val context: Context) {
         val metaJson = Gson().toJson(
             mapOf(
                 "STROKE_ID" to strokeInfo.id.toString(),
-                "FRM_UNQ_KY_VAL" to log.doc.id,
+                "TST_UNQ_KY_VAL" to log.doc.id,
                 "PAGE_NO" to log.doc.pageNo,
                 "STROKE_COLOR" to strokeInfo.color,
                 "STROKE_WIDTH" to strokeInfo.strokWidth,

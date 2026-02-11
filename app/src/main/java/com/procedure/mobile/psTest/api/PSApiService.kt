@@ -132,7 +132,7 @@ data class ExamItem(
 @Serializable
 data class StrokeMeta(
     val STROKE_ID: String,
-    val FRM_UNQ_KY_VAL: Int,
+    val TST_UNQ_KY_VAL: Int,
     val PAGE_NO: Int,
     val STROKE_COLOR: String,
     val STROKE_WIDTH: Double,
