@@ -165,6 +165,15 @@ class PSPdfListViewModel : ViewModel() {
             } catch (e: Exception) {
                 e.printStackTrace()
                 _errorMessage.value = e.message ?: "PDF 다운로드 실패"
+
+                val file = File(
+                    application?.getExternalFilesDir(null),
+                    findFileName(pdfuri)
+                )
+
+                if (file.exists()) {
+                    file.delete()
+                }
             } finally {
                 showLoading.value = false
                 isDownloading.value = false

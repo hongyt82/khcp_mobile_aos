@@ -28,11 +28,10 @@ class MenuBarView  @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
     private val binding = ViewMenubarBinding.inflate(LayoutInflater.from(context), this, true)
     lateinit var viewModel: MenuBarViewModel
-    val badge = BadgeDrawable.create(context)
-    val badgeUtils = BadgeUtils.attachBadgeDrawable(
-        badge,
-        binding.btnSyncMember
-    )
+    val badgeSyncMember = BadgeDrawable.create(context)
+    val badgeChatCount = BadgeDrawable.create(context)
+    val badgeUtilsChatCount:Unit? = null
+
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
@@ -43,9 +42,14 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun initControllers(lifecycleOwner: LifecycleOwner){
-        badge.number = 1
-        badge.backgroundColor = Color.RED
-        badge.badgeTextColor = Color.WHITE
+        BadgeUtils.attachBadgeDrawable(
+            badgeSyncMember,
+            binding.btnSyncMember,
+            binding.layoutSyncMember
+        )
+        badgeSyncMember.number = 1
+        badgeSyncMember.backgroundColor = Color.RED
+        badgeSyncMember.badgeTextColor = Color.WHITE
 
         binding.ivNetworkStatus.visibility = GONE
         binding.etCurrentPage.addTextChangedListener(object : TextWatcher {
@@ -148,7 +152,7 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun setBadgeSyncMamber(count:Int){
-        badge.number = count
+        badgeSyncMember.number = count
     }
 
     fun showNetworkSyncMode(show:Boolean){

@@ -155,15 +155,19 @@
                 android:layout_height="match_parent"
                 android:checked="@{viewModel.cbSyncScrolled}"
                 android:drawableLeft="@drawable/baseline_follow_the_signs_24" />
-
-            <ImageButton
-                android:id="@+id/btnSyncMember"
+            <FrameLayout
+                android:id="@+id/layoutSyncMember"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp"
-                android:layout_weight="1"
-                android:onClick="@{()->viewModel.onClickedBtnSyncMember()}"
-                app:srcCompat="@drawable/baseline_supervised_user_circle_24" />
+                android:layout_marginLeft="10dp">
+                <ImageButton
+                    android:id="@+id/btnSyncMember"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:onClick="@{()->viewModel.onClickedBtnSyncMember()}"
+                    app:srcCompat="@drawable/baseline_supervised_user_circle_24" />
+            </FrameLayout>
+
         </LinearLayout>
 
         <LinearLayout

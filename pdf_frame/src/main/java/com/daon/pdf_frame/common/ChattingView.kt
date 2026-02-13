@@ -12,4 +12,10 @@ class ChattingView@JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : ConstraintLayout(context, attrs) {
     private val binding = ViewChattingBinding.inflate(LayoutInflater.from(context), this, true)
+    private val viewModel = ChattingViewModel()
+
+    init {
+        binding.viewModel = viewModel
+
+    }
 }
