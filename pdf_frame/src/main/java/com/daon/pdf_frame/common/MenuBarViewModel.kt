@@ -24,6 +24,8 @@ class MenuBarViewModel : ViewModel() {
     val eventBtnEditPage = MutableLiveData<Unit>()
     val eventBtnShowGroupBox = MutableLiveData<Unit>()
     val eventBtnQrCode = MutableLiveData<String>()
+    val eventClickSyncIndicator = MutableLiveData<Unit>()
+    val eventBtnSyncMember = MutableLiveData<Unit>()
 
     init {
         eventPageNumChange.value = 1
@@ -84,7 +86,7 @@ class MenuBarViewModel : ViewModel() {
     }
 
     fun onClickedBtnSyncMember(){
-
+        eventBtnSyncMember.postValue(Unit)
     }
 
     fun onClickedBtnDrawingMode(){
@@ -101,5 +103,9 @@ class MenuBarViewModel : ViewModel() {
 
     fun onClickedBtnEditPage(){
         eventBtnEditPage.postValue(Unit)
+    }
+
+    fun onClickedSyncIndicator(){
+        eventClickSyncIndicator.postValue(Unit)
     }
 }

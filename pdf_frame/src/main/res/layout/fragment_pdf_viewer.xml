@@ -70,5 +70,18 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <ImageButton
+            android:id="@+id/btnShowChat"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_marginRight="20dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/fab_background"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:srcCompat="@drawable/baseline_send_24"
+            android:onClick="@{()->viewModel.onClickedBtnShowChatting()}"/>
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

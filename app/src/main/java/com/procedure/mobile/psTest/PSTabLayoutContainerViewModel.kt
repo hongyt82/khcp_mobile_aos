@@ -10,6 +10,8 @@ import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
 import com.procedure.mobile.apiTest.api.data.DOTemplateData
+import com.procedure.mobile.apiTest.chats.DOMessageCommunicator
+import com.procedure.mobile.apiTest.websocket.DOWebSocketEventHandler
 import com.procedure.mobile.psTest.api.ExamItem
 import com.procedure.mobile.psTest.api.createRetrofitService
 import kotlinx.coroutines.launch
@@ -27,6 +29,9 @@ class PSTabLayoutContainerViewModel  : ViewModel() {
     val eventOpenDocument = MutableLiveData<PSOpenDocumentInfo>()
     val eventUploadedOverlayJson = MutableLiveData<Boolean>()
     val eventErrorMessage = MutableLiveData<String>()
+
+    /** Room 동기화 연결 여부 (UI 인디케이터용) */
+    val syncConnected = MutableLiveData<Boolean>(false)
 
     // ======================
     // Overlay 업로드

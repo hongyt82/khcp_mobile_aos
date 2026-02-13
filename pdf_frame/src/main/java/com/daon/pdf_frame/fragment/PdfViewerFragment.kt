@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
@@ -39,6 +40,7 @@ import kotlinx.coroutines.cancel
 import java.io.File
 import java.io.FileOutputStream
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
+import com.google.android.material.badge.ExperimentalBadgeUtils
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -61,6 +63,8 @@ class PdfViewerFragment : Fragment() {
 
     val ppcEvent = MutableLiveData<CtrlLog>()
     val eventChangePageNum = MutableLiveData<Int>()
+    val eventClickSyncIndicator: MutableLiveData<Unit> = MutableLiveData()
+    val eventBtnSyncMember: MutableLiveData<Unit> = MutableLiveData()
 
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -86,6 +90,7 @@ class PdfViewerFragment : Fragment() {
             }
         }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -116,6 +121,7 @@ class PdfViewerFragment : Fragment() {
         return binding.root
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     private fun initObserver(){
         model.overlayManager?.let { overlayManager ->
             overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
@@ -151,7 +157,10 @@ class PdfViewerFragment : Fragment() {
             model.isLoadingListPdfLineInfo.postValue(false)
         }
 
-
+        model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
+            binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
+            binding.btnShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
+        }
     }
 
     private fun initMenuBarView() {
@@ -190,6 +199,14 @@ class PdfViewerFragment : Fragment() {
 
         binding.menuBarView.viewModel.eventBtnQrCode.observe(viewLifecycleOwner) { barcode ->
             binding.pdfRenderView.showQrCodeInCurrentPage(barcode)
+        }
+
+        binding.menuBarView.viewModel.eventClickSyncIndicator.observe(viewLifecycleOwner) {
+            eventClickSyncIndicator.postValue(Unit)
+        }
+
+        binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
+            eventBtnSyncMember.postValue(Unit)
         }
     }
 
@@ -265,6 +282,7 @@ class PdfViewerFragment : Fragment() {
 
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     private fun initPdfRenderView() {
         binding.pdfRenderView.eventInitedRenderCore.observe(viewLifecycleOwner) {
             binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
@@ -671,11 +689,44 @@ class PdfViewerFragment : Fragment() {
         )
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     fun setLogSendStatus(status: LOG_NETWORK_STATUS){
         binding.menuBarView.setLogNetWorkStatus(status)
     }
 
+    @OptIn(ExperimentalBadgeUtils::class)
     fun setNetworkStatus(status: NETWORK_STATUS) {
         binding.menuBarView.setNetworkStatus(status)
+    }
+
+    @OptIn(ExperimentalBadgeUtils::class)
+    fun showNetworkSyncMode(show: Boolean){
+        binding.menuBarView.showNetworkSyncMode(show)
+
+        if(show) {
+            model.eventChangeChattingView.postValue(false)
+        }else {
+            binding.btnShowChat.visibility = View.GONE
+            binding.chattingView.visibility = View.GONE
+        }
+    }
+
+    /**
+     * Room 동기화용: 1-based 페이지 번호로 이동.
+     */
+    fun syncJumpToPage(pageNum1Based: Int) {
+        if (!::binding.isInitialized) return
+        // 긴 거리 이동 시 즉시 이동 (순차 스크롤 방지)
+        val targetPage0Based = (pageNum1Based - 1).coerceAtLeast(0)
+        val distance = kotlin.math.abs(curPageNumber - pageNum1Based)
+        val smoothScroll = distance <= 3  // 거리 3 이하일 때만 smoothScroll 사용
+        binding.pdfRenderView.jumpToPage(targetPage0Based, smoothScroll, 150L)
+    }
+
+    /**
+     * Room 동기화용: 컨트롤 값 설정 (setForm 수신 시 호출).
+     */
+    fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String) {
+        model.overlayManager?.setValue(ctrlId, pageNum, value)
     }
 }

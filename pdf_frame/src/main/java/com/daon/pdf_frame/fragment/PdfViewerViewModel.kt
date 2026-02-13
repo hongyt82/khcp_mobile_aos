@@ -22,6 +22,10 @@ class PdfViewerViewModel : ViewModel() {
     val eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
     var tempCameraBox:DO_EditableCameraBox? = null
 
+    val eventChangeChattingView: MutableLiveData<Boolean> = MutableLiveData(false)
+
+
+
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)
         this.pdfPassword = pdfPassword
@@ -43,5 +47,7 @@ class PdfViewerViewModel : ViewModel() {
         this.constraintsJsonPath = constraintsJsonPath
     }
 
-
+    fun onClickedBtnShowChatting(){
+        eventChangeChattingView.postValue(true)
+    }
 }
