@@ -84,6 +84,7 @@ class PSPdfListFragment : Fragment(){
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+            viewModel.showLoading.value = false
             errorMessage?.let {
                 //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                 android.app.AlertDialog.Builder(requireContext())

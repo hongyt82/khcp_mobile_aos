@@ -5,31 +5,47 @@
     android:orientation="vertical">
 
     <LinearLayout
-        android:id="@+id/layoutChangeMember"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/tvNameCM"
+            android:id="@+id/tvTimeCM"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ooo"
-            android:textColor="@color/daon_dark_gray" />
+            android:text="00:00:00"
+            android:textColor="#aaaaaa"
+            android:textSize="10sp" />
 
-        <TextView
-            android:id="@+id/tvInsertMember"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/layoutChangeMember"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="님이 들어왔습니다."
-            android:textColor="@color/blue" />
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/tvRemoveMember"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="님이 나갔습니다"
-            android:textColor="@color/red" />
+            <TextView
+                android:id="@+id/tvNameCM"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginRight="5dp"
+                android:text="ooo"
+                android:textColor="@color/daon_dark_gray" />
+
+            <TextView
+                android:id="@+id/tvInsertMember"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="님이 들어왔습니다."
+                android:textColor="@color/blue" />
+
+            <TextView
+                android:id="@+id/tvRemoveMember"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="님이 나갔습니다"
+                android:textColor="@color/red" />
+
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout

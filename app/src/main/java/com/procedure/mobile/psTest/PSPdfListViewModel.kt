@@ -77,18 +77,21 @@ class PSPdfListViewModel : ViewModel() {
 
     fun getItemInfo(application: Application, item: ExamItem) {
         viewModelScope.launch {
-            val apiService = createRetrofitService()
-            val response = apiService.examJsonM(item.TST_UNQ_KY_VAL ?: 0)
-            if (!response.isSuccessful){
-                _errorMessage.value = "데이터를 불러오는데 실패했습니다."
-                return@launch
-            }
-            val jsonResponse:ExamJsonResponse = Gson().fromJson(response.body(), ExamJsonResponse::class.java)
-            overlayInfo = Gson().fromJson(jsonResponse.FRM_OVER_JSON, OverlayInfo::class.java)
-            constraintsInfo = Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
-            val pdfPath = jsonResponse.PDF_PATH
+            try {
+                val apiService = createRetrofitService()
+                val response = apiService.examJsonM(item.TST_UNQ_KY_VAL ?: 0)
+                if (!response.isSuccessful) {
+                    _errorMessage.value = "데이터를 불러오는데 실패했습니다."
+                    return@launch
+                }
+                val jsonResponse: ExamJsonResponse =
+                    Gson().fromJson(response.body(), ExamJsonResponse::class.java)
+                overlayInfo = Gson().fromJson(jsonResponse.FRM_OVER_JSON, OverlayInfo::class.java)
+                constraintsInfo =
+                    Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
+                val pdfPath = jsonResponse.PDF_PATH
 
-            downloadPdf(pdfPath)
+                downloadPdf(pdfPath)
 
 //            val pdfresponse = apiService.downloadFile(
 //                "http://211.248.231.206:18080/GE_MP_FRM_M/20260108141108507_20260108141153108_936.pdf"
@@ -105,6 +108,9 @@ class PSPdfListViewModel : ViewModel() {
 //                    }
 //                }
 //            }
+            }catch(e: Exception){
+                _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
+            }
         }
     }
 
