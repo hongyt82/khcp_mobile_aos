@@ -185,4 +185,8 @@ class MenuBarView  @JvmOverloads constructor(
 
         popupWindow?.showAsDropDown(anchor, -150, 10)
     }
+
+    fun isSyncScroll(): Boolean {
+        return binding.cbSyncScroll.isChecked
+    }
 }

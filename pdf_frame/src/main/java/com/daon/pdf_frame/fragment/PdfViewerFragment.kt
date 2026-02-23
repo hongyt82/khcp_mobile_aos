@@ -783,4 +783,8 @@ class PdfViewerFragment : Fragment() {
     fun setBadgeSyncMamber(count:Int) {
         binding.menuBarView.setBadgeSyncMamber(count)
     }
+
+    fun isSyncScroll(): Boolean{
+        return binding.menuBarView.isSyncScroll()
+    }
 }

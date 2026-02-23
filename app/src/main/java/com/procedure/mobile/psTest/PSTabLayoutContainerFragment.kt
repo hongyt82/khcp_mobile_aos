@@ -473,7 +473,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                         // 방금 맞춘 페이지 기록 (재전송 방지용)
                         lastRemoteSyncPage = page
                         lastRemoteSyncTime = System.currentTimeMillis()
-                        pdf?.syncJumpToPage(page)
+                        if(pdf?.isSyncScroll() == true) pdf.syncJumpToPage(page)
                     }
                     is DOBroadcastMessageParser.SetForm -> {
                         val formId = action.formId
