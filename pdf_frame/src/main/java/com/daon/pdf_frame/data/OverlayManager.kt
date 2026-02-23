@@ -297,10 +297,36 @@ class OverlayManager {
         return null
     }
 
-    fun setValue(ctrlId: String, pageNum: Int, value: String) {
-        findCtrl(ctrlId, pageNum)?.let {
-            it.value = value
+    fun setStrokeValue(pageNum: Int, value: String) : Boolean{
+        if (cached != null) {
+            for (page in cached!!.pages) {
+                if (page.page != pageNum) continue
+
+                val pathData = Gson().fromJson(value, PathDeltaData::class.java)
+
+                if (pathData.points.size > 0) page.pathData?.add(pathData)
+                else {
+                    page.pathData?.forEach { item ->
+                        if (pathData.id == item.id) {
+                            page.pathData?.remove(item)
+                            return true
+                        }
+                    }
+                }
+                return true
+            }
+        }
+        return false
+    }
+
+    fun setValue(ctrlId: String, pageNum: Int, value: String) : Boolean {
+        val component = findCtrl(ctrlId, pageNum)
+
+        if(component != null){
+            component.value = value
+            return true
         }
 
+        return false
     }
 }

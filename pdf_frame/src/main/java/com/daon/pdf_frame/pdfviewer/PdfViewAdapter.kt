@@ -276,7 +276,7 @@ class PdfViewAdapter(
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo
                         ),
-                        CtrlInfo("${pageNo}0000", "drawing"),
+                        CtrlInfo("drawing", "drawing"),
                         "dide",
                         "{\"paths\"=${listPathData}}")
 
@@ -288,7 +288,7 @@ class PdfViewAdapter(
             }
             //개별 strokeData를 전송
             itemBinding.drawControllerView.eventChangePath.observe(lifecycleOwner) { pair ->
-                //Log.d("test", "send Log onTouchEvent pageNo:${pair.first},path:${pair.second.toPathDelta()}")
+                Log.d("test", "send Log onTouchEvent pageNo:${pair.first},path:${pair.second.toPathDelta()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
                     val path = pair.second
@@ -300,7 +300,7 @@ class PdfViewAdapter(
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo
                         ),
-                        CtrlInfo("${pageNo}0000", "drawing"),
+                        CtrlInfo("drawing", "drawing"),
                         "dide",
                         pathDelta.toString0())
 

@@ -252,7 +252,9 @@ class DrawingControllerView @JvmOverloads constructor(
                     originPaths.addAll(getPaths())
                     eventChangePaths.postValue(Pair(pageNo, getPaths()))
 
-                    if (drawingMode != DRAW_MODE.eraser) eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
+                    if (drawingMode != DRAW_MODE.eraser){
+                        eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
+                    }
                 }
                 doEditing = false
             }

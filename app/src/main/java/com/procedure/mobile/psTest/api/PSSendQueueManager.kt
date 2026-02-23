@@ -169,7 +169,7 @@ class PSSendQueueManager(private val context: Context) {
                 "TST_UNQ_KY_VAL" to log.doc.id,
                 "PAGE_NO" to log.doc.pageNo,
                 "STROKE_COLOR" to strokeInfo.color,
-                "STROKE_WIDTH" to strokeInfo.strokWidth,
+                "STROKE_WIDTH" to strokeInfo.strokeWidth,
                 "CREPR_ID" to UserInfo.USER_ID,
                 "CRE_DT" to log.createTime
             )

@@ -772,7 +772,12 @@ class PdfViewerFragment : Fragment() {
      * Room 동기화용: 컨트롤 값 설정 (setForm 수신 시 호출).
      */
     fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String) {
-        model.overlayManager?.setValue(ctrlId, pageNum, value)
+        if (ctrlId == "drawing") {
+            model.overlayManager?.setStrokeValue(pageNum, value)
+            binding.pdfRenderView.reDrawing()
+        }else if(model.overlayManager?.setValue(ctrlId, pageNum, value) == true){
+            binding.pdfRenderView.reDrawing()
+        }
     }
 
     fun setChatUserList(culist:List<ChatUser>){

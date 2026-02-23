@@ -146,7 +146,7 @@ data class PathDeltaData(
     val id: UInt,
     val points: List<Short>, // [dx, dy, dx, dy, ...]
     val color: Int,
-    val strokWidth: Float
+    val strokeWidth: Float
 )
 
 
@@ -268,7 +268,7 @@ fun PathData.toDelta(): PathDeltaData {
 
 fun PathDeltaData.toPathData(): PathData {
     if (points.size < 4) {
-        return PathData(id,emptyList(), color, strokWidth)
+        return PathData(id,emptyList(), color, strokeWidth)
     }
 
     val restored = mutableListOf<PointF>()
@@ -293,7 +293,7 @@ fun PathDeltaData.toPathData(): PathData {
         id,
         points = restored,
         color = color,
-        strokeWidth = strokWidth
+        strokeWidth = strokeWidth
     )
 }
 
@@ -318,5 +318,5 @@ fun List<StrokeData>.toPathDeltaList(): List<PathDeltaData> {
 }
 
 fun PathDeltaData.toString0(): String{
-    return "{\"id\":$id,\"points\":$points,\"color\":$color,\"strokeWidth\":$strokWidth}"
+    return "{\"id\":$id,\"points\":$points,\"color\":$color,\"strokeWidth\":$strokeWidth}"
 }
