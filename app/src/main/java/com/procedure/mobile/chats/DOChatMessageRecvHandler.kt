@@ -57,8 +57,7 @@ class DOChatMessageRecvHandler(
             val userInfo = json.optJSONObject("userInfo")
             val userName = userInfo?.optString("USER_NAME")?.takeIf { it.isNotBlank() }
                 ?: userInfo?.optString("USER_ID")?.takeIf { it.isNotBlank() }
-            val content =
-                if (userName != null) "${userName}님이 나갔습니다." else "한 명이 나갔습니다."
+            val content = "out"
             val ts = json.optLong("timestamp", System.currentTimeMillis())
             val datetime =
                 SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(ts))
@@ -69,8 +68,8 @@ class DOChatMessageRecvHandler(
                     MessageType.SYSTEM,
                     datetime,
                     null,
-                    null,
-                    null
+                    userInfo?.optString("USER_ID"),
+                    userName
                 )
             )
             Log.d(
@@ -88,8 +87,7 @@ class DOChatMessageRecvHandler(
             val user = json.optJSONObject("user")
             val userName = user?.optString("USER_NAME")?.takeIf { it.isNotBlank() }
                 ?: user?.optString("USER_ID")?.takeIf { it.isNotBlank() }
-            val content =
-                if (userName != null) "${userName}님이 들어왔습니다." else "한 명이 들어왔습니다."
+            val content = "in"
             val datetime =
                 SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
 
@@ -99,8 +97,8 @@ class DOChatMessageRecvHandler(
                     MessageType.SYSTEM,
                     datetime,
                     null,
-                    null,
-                    null
+                    user?.optString("USER_ID"),
+                    userName
                 )
             )
             Log.d(

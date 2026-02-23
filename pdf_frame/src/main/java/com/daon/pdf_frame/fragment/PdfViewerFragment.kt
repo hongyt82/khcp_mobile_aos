@@ -21,8 +21,12 @@ import androidx.core.content.FileProvider
 import androidx.databinding.DataBindingUtil
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.common.ChattingViewModel
+import com.daon.pdf_frame.data.ChatItem
+import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
@@ -50,6 +54,7 @@ class PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
 
     private val model: PdfViewerViewModel = PdfViewerViewModel()
+    val chatViewModel: ChattingViewModel by viewModels()
 
     private val TAG: String = "PdfViewerFragment"
     private var oldJumpToPageNumber = 0
@@ -109,6 +114,7 @@ class PdfViewerFragment : Fragment() {
         binding.editPageBarView.bindViewModel(this, viewLifecycleOwner)
         binding.floatingDrawingToolbox.bindViewModel(this, viewLifecycleOwner)
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
+        binding.chattingView.bind(chatViewModel, viewLifecycleOwner)
 
         model.overlayManager = binding.pdfRenderView.overlayManager
 
@@ -159,7 +165,33 @@ class PdfViewerFragment : Fragment() {
 
         model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
             binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
-            binding.btnShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
+            binding.layoutShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
+            if(isShowing) model.notReadChatCount.postValue(0)
+
+        }
+
+        model.notReadChatCount.observe(viewLifecycleOwner) { count ->
+            binding.tvChatBadge.visibility = if (count > 0) View.VISIBLE else View.GONE
+            binding.tvChatBadge.text = "${count}"
+        }
+
+        chatViewModel.closeEvent.observe(viewLifecycleOwner) {
+            model.eventChangeChattingView.postValue(false)
+        }
+
+        chatViewModel.chatItems.observe(viewLifecycleOwner) { chatItems ->
+            var newCount = 0
+            chatItems.forEach { item ->
+                if (item is ChatItem.Message) newCount++
+            }
+
+            val showChatView =  model.eventChangeChattingView.value as Boolean
+            if (showChatView) {
+                model.notReadChatCount.postValue(0)
+                model.readChatCount = newCount
+            } else {
+                model.notReadChatCount.postValue(newCount-model.readChatCount)
+            }
         }
     }
 
@@ -706,7 +738,7 @@ class PdfViewerFragment : Fragment() {
         if(show) {
             model.eventChangeChattingView.postValue(false)
         }else {
-            binding.btnShowChat.visibility = View.GONE
+            binding.layoutShowChat.visibility = View.GONE
             binding.chattingView.visibility = View.GONE
         }
     }
@@ -728,5 +760,14 @@ class PdfViewerFragment : Fragment() {
      */
     fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String) {
         model.overlayManager?.setValue(ctrlId, pageNum, value)
+    }
+
+    fun setChatUserList(culist:List<ChatUser>){
+        model.userList.postValue(culist)
+        setBadgeSyncMamber(culist.size)
+    }
+
+    fun setBadgeSyncMamber(count:Int) {
+        binding.menuBarView.setBadgeSyncMamber(count)
     }
 }

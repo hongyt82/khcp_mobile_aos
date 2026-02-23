@@ -3,6 +3,7 @@ package com.daon.pdf_frame.fragment
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.common.DO_EditableCameraBox
+import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.OverlayManager
 import java.io.File
 
@@ -24,7 +25,9 @@ class PdfViewerViewModel : ViewModel() {
 
     val eventChangeChattingView: MutableLiveData<Boolean> = MutableLiveData(false)
 
-
+    val userList: MutableLiveData<List<ChatUser>> = MutableLiveData()
+    val notReadChatCount: MutableLiveData<Int> = MutableLiveData(0)
+    var readChatCount = 0
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)

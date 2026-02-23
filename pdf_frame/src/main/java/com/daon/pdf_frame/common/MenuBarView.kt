@@ -1,7 +1,6 @@
 package com.daon.pdf_frame.common
 
 import android.content.Context
-import android.graphics.Color
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
@@ -17,21 +16,14 @@ import com.daon.pdf_frame.R
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.databinding.ViewMenubarBinding
-import com.google.android.material.badge.BadgeDrawable
-import com.google.android.material.badge.BadgeUtils
-import com.google.android.material.badge.ExperimentalBadgeUtils
 
-@ExperimentalBadgeUtils
+
 class MenuBarView  @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : LinearLayout(context, attrs) {
     private val binding = ViewMenubarBinding.inflate(LayoutInflater.from(context), this, true)
     lateinit var viewModel: MenuBarViewModel
-    val badgeSyncMember = BadgeDrawable.create(context)
-    val badgeChatCount = BadgeDrawable.create(context)
-    val badgeUtilsChatCount:Unit? = null
-
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
@@ -42,15 +34,6 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun initControllers(lifecycleOwner: LifecycleOwner){
-        BadgeUtils.attachBadgeDrawable(
-            badgeSyncMember,
-            binding.btnSyncMember,
-            binding.layoutSyncMember
-        )
-        badgeSyncMember.number = 1
-        badgeSyncMember.backgroundColor = Color.RED
-        badgeSyncMember.badgeTextColor = Color.WHITE
-
         binding.ivNetworkStatus.visibility = GONE
         binding.etCurrentPage.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
@@ -152,7 +135,8 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun setBadgeSyncMamber(count:Int){
-        badgeSyncMember.number = count
+        binding.tvMemberBadge.visibility = if (count>0) VISIBLE else GONE
+        binding.tvMemberBadge.text = "${count}"
     }
 
     fun showNetworkSyncMode(show:Boolean){

@@ -55,7 +55,9 @@
                 android:layout_marginEnd="5dp"
                 android:layout_weight="1"
                 android:ems="10"
-                android:inputType="text" />
+                android:imeOptions="actionSend"
+                android:inputType="text"
+                android:text="@={viewModel.editText}"/>
 
             <Button
                 android:id="@+id/btnSend"
@@ -65,10 +67,13 @@
                 android:onClick="@{()->viewModel.onClickedSend()}" />
         </LinearLayout>
 
-        <ListView
-            android:id="@+id/listView"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerView"
             android:layout_width="0dp"
             android:layout_height="0dp"
+            android:fadeScrollbars="false"
+            android:scrollbarAlwaysDrawVerticalTrack="true"
+            android:scrollbars="vertical"
             app:layout_constraintBottom_toTopOf="@+id/bottomLayout"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

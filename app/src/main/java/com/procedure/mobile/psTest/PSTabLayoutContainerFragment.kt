@@ -9,12 +9,16 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
+import com.daon.pdf_frame.data.ChatItem
+import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.adapter.ChatMessage
+import com.procedure.mobile.adapter.MessageType
 import com.procedure.mobile.apiTest.chats.DOChatMessageRecvHandler
 import com.procedure.mobile.apiTest.chats.DOChatMessageSender
 import com.procedure.mobile.apiTest.chats.DOChatViewModel
@@ -26,6 +30,7 @@ import com.procedure.mobile.apiTest.websocket.DOWebSocketEventHandler
 import com.procedure.mobile.apiTest.websocket.DOWebSocketMessageBuilder
 import com.procedure.mobile.apiTest.websocket.DOWebSocketSender
 import com.procedure.mobile.apiTest.websocket.DOWebSocketUserInfo
+import com.procedure.mobile.data.SocketUser
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
 import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.psTest.api.PSSendQueueManager
@@ -34,9 +39,12 @@ import com.procedure.mobile.websocket.DORoomStateMessageHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import org.json.JSONObject
+import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
 import kotlin.getValue
 
 class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMessageCommunicator,
@@ -46,7 +54,6 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
 
     private var userPermission: USER_PERMISSION = USER_PERMISSION.viewer
 
-    private val docChatViewModel: DOChatViewModel by activityViewModels()
     private val chatMessageHandler by lazy { DOChatMessageRecvHandler(this::addMessage) }
     private val broadcastMessageParser by lazy { DOBroadcastMessageParser() }
     private val webSocketMessageBuilder by lazy { DOWebSocketMessageBuilder() }
@@ -245,6 +252,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
 
         // PDF가 떠 있다면 hide
         viewModel.pdfViewerFragment?.let { fragment ->
+            webSocketConnection.stop()
             trans.remove(fragment)
         }
         viewModel.pdfViewerFragment = null
@@ -267,76 +275,90 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
         viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
 
         viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
-            if (viewLifecycleOwner != null) {
-                //viewModel.downloadOverlay(openDocInfo.pdfInfo)
-                viewModel.pdfViewerFragment!!.loadPdfFile(
-                    openDocInfo.File,
-                    null,
-                    openDocInfo.overlayInfo,
-                    openDocInfo.constraintsInfo,
-                    userPermission
-                )
+            if (viewLifecycleOwner == null) return@observe
+            //viewModel.downloadOverlay(openDocInfo.pdfInfo)
+            viewModel.pdfViewerFragment!!.loadPdfFile(
+                openDocInfo.File,
+                null,
+                openDocInfo.overlayInfo,
+                openDocInfo.constraintsInfo,
+                userPermission
+            )
+
+            viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) { ctrlLog ->
+                ctrlLog.createTime = nowTimeKorea()
+                PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+
+                if (isApplyingRemoteSync) return@observe
+                currentRoomId()?.let { rid ->
+                    try {
+
+                        val payload = webSocketMessageBuilder.buildBroadcastSetForm(
+                            roomId = rid,
+                            formId = ctrlLog.ctrl.id,
+                            value = ctrlLog.value,
+                            page = ctrlLog.doc.pageNo,
+                            ctrlType = ctrlLog.ctrl.type,
+                        )
+                        val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
+                        webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
+                    } catch (e: Exception) {
+                        Log.e("DO_WS", "send setForm failed: ${e.message}")
+                    }
+                }
             }
-        }
 
-        viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) { ctrlLog ->
-            ctrlLog.createTime = nowTimeKorea()
-            PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+            //페이지 값 변경 이벤트
+            viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) { number ->
+                if (isApplyingRemoteSync) return@observe
 
-            if (isApplyingRemoteSync) return@observe
-            currentRoomId()?.let { rid ->
-                try {
-
-                    val payload = webSocketMessageBuilder.buildBroadcastSetForm(
-                        roomId = rid,
-                        formId = ctrlLog.ctrl.id,
-                        value = ctrlLog.value,
-                        page = ctrlLog.doc.pageNo,
-                        ctrlType = ctrlLog.ctrl.type,
+                // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
+                val now = System.currentTimeMillis()
+                if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
+                    Log.d(
+                        "DO_WS",
+                        "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
                     )
-                    val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
-                    webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
-                } catch (e: Exception) {
-                    Log.e("DO_WS", "send setForm failed: ${e.message}")
+                    return@observe
+                }
+
+                val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
+                Log.d("control eventChangePageNum : ", "$number $doc_info")
+                currentRoomId()?.let { rid ->
+                    val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
+                    try {
+                        webSocketSender.sendRaw(data, purpose = "movePage", extraLog = "page=$number")
+                    } catch (e: Exception) {
+                        Log.e("DO_WS", "send movePage failed: ${e.message}")
+                    }
                 }
             }
-        }
 
-        //페이지 값 변경 이벤트
-        viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) { number ->
-            if (isApplyingRemoteSync) return@observe
+            viewModel.pdfViewerFragment?.eventClickSyncIndicator?.observe(viewLifecycleOwner) {
+                val roomId = currentRoomId() ?: return@observe
+                val message = webSocketMessageBuilder.buildRequest(roomId)
 
-            // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
-            val now = System.currentTimeMillis()
-            if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
-                Log.d(
-                    "DO_WS",
-                    "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
-                )
-                return@observe
+                webSocketSender.sendRaw(message, purpose = "request")
             }
 
-            val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
-            Log.d("control eventChangePageNum : ", "$number $doc_info")
-            currentRoomId()?.let { rid ->
-                val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
-                try {
-                    webSocketSender.sendRaw(data, purpose = "movePage", extraLog = "page=$number")
-                } catch (e: Exception) {
-                    Log.e("DO_WS", "send movePage failed: ${e.message}")
+            viewModel.pdfViewerFragment?.eventBtnSyncMember?.observe(viewLifecycleOwner) {
+                requestClientList()
+            }
+
+            viewModel.pdfViewerFragment?.chatViewModel?.sendEvent?.observe(viewLifecycleOwner) { item ->
+                val roomId = currentRoomId() ?: return@observe
+                when(item) {
+                    is ChatItem.Message ->{
+                        chatMessageSender.sendMessage(roomId, item.message).onSuccess {
+                            addMessage(it)
+                        }
+                    }
+                    is ChatItem.MemberEvent -> {
+
+                    }
                 }
+
             }
-        }
-
-        viewModel.pdfViewerFragment?.eventClickSyncIndicator?.observe(viewLifecycleOwner) {
-            val roomId = currentRoomId() ?: return@observe
-            val message = webSocketMessageBuilder.buildRequest(roomId)
-
-            webSocketSender.sendRaw(message, purpose = "request")
-        }
-
-        viewModel.pdfViewerFragment?.eventBtnSyncMember?.observe(viewLifecycleOwner) {
-            requestClientList()
         }
 
         trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
@@ -420,7 +442,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                     requestClientList()
                 }
                 "clientList" -> {
-                    //userListController.handleClientListMessage(json)
+                    handleClientListMessage(json)
                 }
                 "broadcast", "broadcastAll" -> handleBroadcastMessage(json, roomId)
                 else -> {
@@ -497,9 +519,32 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
      */
     fun addMessage(message: ChatMessage) {
         val roomId = currentRoomId() ?: return
-        //Log.d("DO_WS", "← [addMessage] roomId=$roomId content=${message.content.take(20)}... isChatSheetVisible=$isChatSheetVisible")
+        Log.d("DO_WS", "← [addMessage] roomId=$roomId content=${message.content.take(20)}")
         requireActivity().runOnUiThread {
             //docChatViewModel.addMessage(roomId, message, isChatSheetVisible)
+
+            when(message.type) {
+                MessageType.USER -> {
+                    val newItem = ChatItem.Message(
+                        id = message.userId ?: "",
+                        name = message.userName ?: "",
+                        message = message.content,
+                        time = message.datetime)
+
+                    viewModel.pdfViewerFragment?.chatViewModel?.addChatMessage(newItem)
+                }
+                MessageType.SYSTEM -> {
+                    val memberType = if(message.content == "in") ChatItem.MemberEvent.Type.ENTER else ChatItem.MemberEvent.Type.LEAVE
+
+                    val systemItem = ChatItem.MemberEvent(
+                        id = message.userId ?: "",
+                        name = message.userName ?: "",
+                        type = memberType,
+                        time = message.datetime)
+
+                    viewModel.pdfViewerFragment?.chatViewModel?.addMemberEvent(systemItem)
+                }
+            }
         }
     }
 
@@ -531,5 +576,25 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
         raw: JSONObject?,
     ) {
         viewModel.pdfViewerFragment?.syncSetControlValue(formId, pageNum, value)
+    }
+
+    fun handleClientListMessage(json: JSONObject) {
+        try {
+            val users = json.optJSONArray("users") ?: return
+            val newList = mutableListOf<ChatUser>()
+            for (i in 0 until users.length()) {
+                val user = users.optJSONObject(i) ?: continue
+                val userId = user.optString("USER_ID", "")
+                val userName = user.optString("USER_NAME", "")
+                val deptName = user.optString("DEPT_NM", "")
+                if (userId.isNotBlank() && newList.none { it.USER_ID == userId }) {
+                    newList.add(ChatUser(userId, userName, deptName))
+                }
+            }
+
+            viewModel.pdfViewerFragment?.setChatUserList(newList)
+        } catch (e: Exception) {
+            Log.e("DO_WS", "DOUserListController.handleClientListMessage error: ${e.message}")
+        }
     }
 }

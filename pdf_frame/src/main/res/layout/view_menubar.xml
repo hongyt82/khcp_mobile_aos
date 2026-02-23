@@ -155,17 +155,34 @@
                 android:layout_height="match_parent"
                 android:checked="@{viewModel.cbSyncScrolled}"
                 android:drawableLeft="@drawable/baseline_follow_the_signs_24" />
+
             <FrameLayout
                 android:id="@+id/layoutSyncMember"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="10dp">
+                android:layout_marginLeft="10dp"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
                 <ImageButton
                     android:id="@+id/btnSyncMember"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:onClick="@{()->viewModel.onClickedBtnSyncMember()}"
                     app:srcCompat="@drawable/baseline_supervised_user_circle_24" />
+
+                <TextView
+                    android:id="@+id/tvMemberBadge"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="right|top"
+                    android:background="@drawable/bg_badge_red"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="@android:color/white"
+                    android:includeFontPadding="false"
+                    android:textSize="10sp"
+                    android:visibility="visible" />
             </FrameLayout>
 
         </LinearLayout>

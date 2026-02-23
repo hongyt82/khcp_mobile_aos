@@ -8,7 +8,13 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.procedure.mobile.R
 
-data class ChatMessage(val content: String, val type: MessageType, val datetime: String, val department: String?=null, val userId: String?=null, val userName: String?=null)
+data class ChatMessage(
+    val content: String,
+    val type: MessageType,
+    val datetime: String,
+    val department: String?=null,
+    val userId: String?=null,
+    val userName: String?=null)
 
 enum class MessageType {
     USER,
