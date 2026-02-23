@@ -1,14 +1,19 @@
 package com.daon.pdf_frame.common
 
 import android.content.Context
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.AttributeSet
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.widget.TextView
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
@@ -24,6 +29,8 @@ class MenuBarView  @JvmOverloads constructor(
 ) : LinearLayout(context, attrs) {
     private val binding = ViewMenubarBinding.inflate(LayoutInflater.from(context), this, true)
     lateinit var viewModel: MenuBarViewModel
+
+    private var popupWindow: PopupWindow? = null
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
@@ -141,5 +148,41 @@ class MenuBarView  @JvmOverloads constructor(
 
     fun showNetworkSyncMode(show:Boolean){
         viewModel.networkSyncMode.postValue(show)
+    }
+
+    fun showMemberPopup(userList: List<String>) {
+        val anchor = binding.btnSyncMember
+
+        // 이미 열려있으면 닫기
+        if (popupWindow?.isShowing == true) {
+            popupWindow?.dismiss()
+            return
+        }
+
+        val view = LayoutInflater.from(context)
+            .inflate(R.layout.view_sync_member_popup, null)
+
+        val layoutUserList = view.findViewById<LinearLayout>(R.id.layoutUserList)
+
+        userList.forEach { name ->
+            val tv = TextView(context).apply {
+                text = name
+                textSize = 13f
+                setPadding(0, 6, 0, 6)
+            }
+            layoutUserList.addView(tv)
+        }
+
+        popupWindow = PopupWindow(
+            view,
+            LayoutParams.WRAP_CONTENT,
+            LayoutParams.WRAP_CONTENT,
+            true // focusable
+        ).apply {
+            isOutsideTouchable = true
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        }
+
+        popupWindow?.showAsDropDown(anchor, -150, 10)
     }
 }

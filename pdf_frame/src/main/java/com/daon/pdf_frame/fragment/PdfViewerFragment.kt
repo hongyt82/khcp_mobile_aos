@@ -193,6 +193,19 @@ class PdfViewerFragment : Fragment() {
                 model.notReadChatCount.postValue(newCount-model.readChatCount)
             }
         }
+
+        eventBtnSyncMember.observe(viewLifecycleOwner) {
+            val listChatUser = model.userList.value
+            if (listChatUser.isNullOrEmpty()) return@observe
+            val listUser:MutableList<String> = mutableListOf()
+
+            listChatUser.forEach { item ->
+                listUser.add(item.USER_NAME)
+            }
+
+
+            binding.menuBarView.showMemberPopup(listUser)
+        }
     }
 
     private fun initMenuBarView() {
