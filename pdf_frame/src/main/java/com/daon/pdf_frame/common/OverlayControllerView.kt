@@ -54,6 +54,7 @@ import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Calendar
@@ -69,7 +70,7 @@ class OverlayControllerView @JvmOverloads constructor(
     var overlayManager: OverlayManager? = null
     var constraintsManager: ConstraintsManager? = null
     private var ppcList:MutableMap<String, PdfOverlayControl> = mutableMapOf()
-    val ppcEvent = MutableLiveData<CtrlLog>()
+    var ppcEvent: MutableSharedFlow<CtrlLog>? = null
     var sizeContainer: Size = Size(0, 0)
     private val controlPool = OverlayControlPool()
     private var curPageTpl: PageTpl? = null
@@ -107,7 +108,6 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     fun loadControlleresOnPage(pageNo: Int, listSearchResult:List<SearchLineInfo>){
         //removeAllViews()
         for (child in children) {
@@ -269,7 +269,6 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.Q)
     private fun loadControls(layoutWidth:Int, layoutHeight:Int){
         sizeContainer = Size(layoutWidth, layoutHeight)
         curPageTpl?.let { pageTpl ->
@@ -368,7 +367,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 userId,
                 value
             )
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
     }
@@ -418,7 +417,7 @@ class OverlayControllerView @JvmOverloads constructor(
                         userId,
                         resultValue
                     )
-                    ppcEvent.postValue(ctrlLog)
+                    ppcEvent?.tryEmit(ctrlLog)
                 }else{
                     val ctrlLog = CtrlLog(
                         DocInfo(
@@ -433,7 +432,7 @@ class OverlayControllerView @JvmOverloads constructor(
                         userId,
                         ""
                     )
-                    ppcEvent.postValue(ctrlLog)
+                    ppcEvent?.tryEmit(ctrlLog)
                     overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "")
                 }
                 return true
@@ -510,7 +509,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     userId,
                     enteredText
                 )
-                ppcEvent.postValue(ctrlLog)
+                ppcEvent?.tryEmit(ctrlLog)
                 overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
 
                 var status:String? = null
@@ -830,7 +829,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 value
             )
 
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
         eventSetNACircleSlash?.observe(lifecycleOwner) { list ->
@@ -893,7 +892,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 value
             )
 
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
 
@@ -950,7 +949,7 @@ class OverlayControllerView @JvmOverloads constructor(
 //                        value
 //                    )
 //
-//                    ppcEvent.postValue(ctrlLog)
+//                    ppcEvent?.tryEmit(ctrlLog)
 //                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
 //                }
 //            ).show()
@@ -1004,7 +1003,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 userId,
                 value
             )
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
         }
@@ -1061,7 +1060,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 userId,
                 value
             )
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
     }
@@ -1123,7 +1122,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 userId,
                 value
             )
-            ppcEvent.postValue(ctrlLog)
+            ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
 

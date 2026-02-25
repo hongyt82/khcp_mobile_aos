@@ -22,7 +22,10 @@ import androidx.databinding.DataBindingUtil
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
 import com.daon.pdf_frame.data.ChatItem
@@ -36,6 +39,7 @@ import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.PdfTextLineManager
 import com.daon.pdf_frame.data.USER_PERMISSION
+import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +49,8 @@ import java.io.File
 import java.io.FileOutputStream
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.google.android.material.badge.ExperimentalBadgeUtils
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -65,8 +71,6 @@ class PdfViewerFragment : Fragment() {
     private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var imageUri: Uri? = null
-
-    val ppcEvent = MutableLiveData<CtrlLog>()
     val eventChangePageNum = MutableLiveData<Int>()
     val eventClickSyncIndicator: MutableLiveData<Unit> = MutableLiveData()
     val eventBtnSyncMember: MutableLiveData<Unit> = MutableLiveData()
@@ -338,19 +342,22 @@ class PdfViewerFragment : Fragment() {
             pdfTextLineManager.curSearchResultNum = curSearchResultNum
         }
 
-        binding.pdfRenderView.ppcEvent.observe(viewLifecycleOwner) { ctrlLog ->
-            ppcEvent.postValue(ctrlLog)
 
-            val pagePtl = model.overlayManager?.getPageTpl(ctrlLog.doc.pageNo)
-            var ctrl: Component? = null
-            for (c in pagePtl?.components ?: listOf()) {
-                if (c.id == ctrlLog.ctrl.id) {
-                    ctrl = c
-                    break
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                binding.pdfRenderView.ppcEvent.collect { ctrlLog ->
+                    val pagePtl = model.overlayManager?.getPageTpl(ctrlLog.doc.pageNo)
+                    var ctrl: Component? = null
+                    for (c in pagePtl?.components ?: listOf()) {
+                        if (c.id == ctrlLog.ctrl.id) {
+                            ctrl = c
+                            break
+                        }
+                    }
+                    if (ctrl == null) return@collect
+                    ctrl.input_time = nowKorea()
                 }
             }
-            if (ctrl == null) return@observe
-            ctrl.input_time = nowKorea()
         }
 
         binding.pdfRenderView.statusListener = object : PdfRendererView.StatusCallBack {
@@ -400,11 +407,6 @@ class PdfViewerFragment : Fragment() {
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
             }
         }
-    }
-
-    private fun nowKorea(): String {
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-        return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
     }
 
     private fun initFloatingDrawingToolbox() {
@@ -791,5 +793,9 @@ class PdfViewerFragment : Fragment() {
 
     fun isSyncScroll(): Boolean{
         return binding.menuBarView.isSyncScroll()
+    }
+
+    fun getPPCEvent():MutableSharedFlow<CtrlLog>{
+        return binding.pdfRenderView.ppcEvent
     }
 }

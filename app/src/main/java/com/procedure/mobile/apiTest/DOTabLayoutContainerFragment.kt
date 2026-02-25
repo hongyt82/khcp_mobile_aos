@@ -9,6 +9,9 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -21,6 +24,7 @@ import com.procedure.mobile.apiTest.api.repository.DOApiPdfTabLayoutContainerVie
 import com.procedure.mobile.databinding.FragmentDoTabLayoutContainerBinding
 import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.network.SendQueueManager
+import kotlinx.coroutines.launch
 
 
 class DOTabLayoutContainerFragment : Fragment(){
@@ -167,9 +171,14 @@ class DOTabLayoutContainerFragment : Fragment(){
             }
 
         //컨트롤 값 변경 이벤트
-        viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) {
-            SendQueueManager.getInstance(requireContext()).enqueue(it)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.pdfViewerFragment?.getPPCEvent()?.collect {
+                    SendQueueManager.getInstance(requireContext()).enqueue(it)
+                }
+            }
         }
+
         //페이지 값 변경 이벤트
         viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) {
 

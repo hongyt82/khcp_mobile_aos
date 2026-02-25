@@ -4,6 +4,9 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PointF
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.round
 
 /**
@@ -319,4 +322,9 @@ fun List<StrokeData>.toPathDeltaList(): List<PathDeltaData> {
 
 fun PathDeltaData.toString0(): String{
     return "{\"id\":$id,\"points\":$points,\"color\":$color,\"strokeWidth\":$strokeWidth}"
+}
+
+fun nowKorea(): String {
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
 }

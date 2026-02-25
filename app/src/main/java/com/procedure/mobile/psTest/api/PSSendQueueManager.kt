@@ -122,7 +122,7 @@ class PSSendQueueManager(private val context: Context) {
     }
 
     private suspend fun sendStrokInfo(id: Long, log: CtrlLog) {
-        val apiService = createRetrofitService()
+        val apiService = createRetrofitServiceStroke()
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
@@ -165,7 +165,7 @@ class PSSendQueueManager(private val context: Context) {
         // 1. meta JSON
         val metaJson = Gson().toJson(
             mapOf(
-                "STROKE_ID" to strokeInfo.id.toString(),
+                "STROKE_SEQ" to strokeInfo.id.toString(),
                 "TST_UNQ_KY_VAL" to log.doc.id,
                 "PAGE_NO" to log.doc.pageNo,
                 "STROKE_COLOR" to strokeInfo.color,

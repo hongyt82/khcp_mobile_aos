@@ -55,13 +55,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.annotations.TestOnly
 import java.io.File
 
 /**
- * Created by Rajat on 11,July,2020
+ * Created by Rajat on 11,July 2020
  */
 
 class PdfRendererView @JvmOverloads constructor(
@@ -140,7 +141,9 @@ class PdfRendererView @JvmOverloads constructor(
 
     private var sizeView = Size(0, 0)
 
-    val ppcEvent = MutableLiveData<CtrlLog>()
+    val ppcEvent = MutableSharedFlow<CtrlLog>(
+        extraBufferCapacity = 64
+    )
 
     //region Public APIs
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
@@ -384,9 +387,7 @@ class PdfRendererView @JvmOverloads constructor(
         //preloadCacheIntoMemory()
         eventInitedRenderCore.postValue(Unit)
 
-        pdfViewAdapter.ppcEvent.observe(lifecycleOwner) {
-            ppcEvent.postValue(it)
-        }
+        pdfViewAdapter.ppcEvent = ppcEvent
 
         eventSetNACircleSlash.observe(lifecycleOwner){ list ->
             setNACircleSlashInOverlayManager(list)
@@ -401,7 +402,7 @@ class PdfRendererView @JvmOverloads constructor(
                     if(item.type == "circleslash") {
                         item.value = "na"
 
-                        ppcEvent.postValue(
+                        ppcEvent.tryEmit(
                             CtrlLog(
                                 DocInfo(
                                     overlayManager.getOrNull()?.doc?.id ?: "",

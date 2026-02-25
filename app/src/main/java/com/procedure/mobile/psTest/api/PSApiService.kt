@@ -149,11 +149,21 @@ data class StrokeResponse(
 //val baseUrl = "http://10.53.0.21:7200/"
 //var baseUrl = "http://10.53.0.21:8200/"
 val baseUrl = "http://211.248.231.206:18080/"
+val baseUrlStroke = "http://192.168.0.26:8084/"
 val baseUrlLogIn = "http://10.53.0.21/"
 
 fun createRetrofitService(): PSApiService {
     val retrofit = Retrofit.Builder()
         .baseUrl(baseUrl)
+        .addConverterFactory(ScalarsConverterFactory.create())
+        .build()
+
+    return retrofit.create(PSApiService::class.java)
+}
+
+fun createRetrofitServiceStroke(): PSApiService {
+    val retrofit = Retrofit.Builder()
+        .baseUrl(baseUrlStroke)
         .addConverterFactory(ScalarsConverterFactory.create())
         .build()
 

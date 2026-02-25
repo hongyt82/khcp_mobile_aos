@@ -34,6 +34,7 @@ import com.daon.pdf_frame.data.toString0
 import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
 import com.google.gson.Gson
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlin.coroutines.resume
 import kotlin.math.max
 
@@ -55,7 +56,7 @@ class PdfViewAdapter(
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
-    val ppcEvent:MutableLiveData<CtrlLog> = MutableLiveData()
+    var ppcEvent: MutableSharedFlow<CtrlLog>? = null
     private var doClearDraw = false
 
     // 🟩 Adapter-level scope. All holder jobs are launched from here so we can cancel all when adapter cleared.
@@ -282,7 +283,7 @@ class PdfViewAdapter(
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
 
-                    //ppcEvent.postValue(ctrlLog)
+                    //ppcEvent?.tryEmit(ctrlLog)
                     overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
             }
@@ -306,7 +307,7 @@ class PdfViewAdapter(
 
                     Log.d("test", "sendlog pageNo=${pageNo}, path=${pathDelta.toString0()}")
 
-                    ppcEvent.postValue(ctrlLog)
+                    ppcEvent?.tryEmit(ctrlLog)
                     //overlayManager.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
                 }
             }
@@ -314,9 +315,7 @@ class PdfViewAdapter(
 
         private fun initOverlayController(position: Int) {
             itemBinding.overlayContainer.loadControlleresOnPage(position, listSearchResult)
-            itemBinding.overlayContainer.ppcEvent.observe(lifecycleOwner) { ctrlLog ->
-                ppcEvent.postValue(ctrlLog)
-            }
+            itemBinding.overlayContainer.ppcEvent = ppcEvent
         }
 
         private fun setDrawingControllerWithPageNo(pageNo: Int) {

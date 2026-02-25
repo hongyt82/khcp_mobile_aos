@@ -4,6 +4,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.data.ChatItem
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -14,8 +19,8 @@ class ChattingViewModel : ViewModel() {
     val editText = MutableLiveData("")
 
     // 채팅 리스트
-    private val _chatItems = MutableLiveData<List<ChatItem>>(emptyList())
-    val chatItems: LiveData<List<ChatItem>> = _chatItems
+    private val _chatItems = MutableStateFlow<List<ChatItem>>(emptyList())
+    val chatItems = _chatItems.asStateFlow()
 
     // 닫기 이벤트 (Single Event)
     private val _closeEvent = MutableLiveData<Unit>()
@@ -47,11 +52,15 @@ class ChattingViewModel : ViewModel() {
     }
 
     fun addChatMessage(newItem: ChatItem.Message){
-        _chatItems.value = _chatItems.value.orEmpty() + newItem
+        _chatItems.update { current ->
+            current + newItem
+        }
     }
 
     fun addMemberEvent(newItem: ChatItem.MemberEvent) {
-        _chatItems.value = _chatItems.value.orEmpty() + newItem
+        _chatItems.update { current ->
+            current + newItem
+        }
     }
 }
 

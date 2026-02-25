@@ -6,10 +6,14 @@ import android.view.LayoutInflater
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.daon.pdf_frame.adapter.ChattingAdapter
 import com.daon.pdf_frame.databinding.ViewChattingBinding
+import kotlinx.coroutines.launch
 
 
 class ChattingView @JvmOverloads constructor(
@@ -35,24 +39,29 @@ class ChattingView @JvmOverloads constructor(
         binding.viewModel = viewModel
         binding.lifecycleOwner = lifecycleOwner
 
+        lifecycleOwner.lifecycleScope.launch {
+            lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.chatItems.collect {
+                    val layoutManager = binding.recyclerView.layoutManager as LinearLayoutManager
+                    val lastVisible = layoutManager.findLastVisibleItemPosition()
+                    val isAtBottom = lastVisible >= adapter.itemCount - 2
 
-        viewModel.chatItems.observe(lifecycleOwner) {
-            val layoutManager = binding.recyclerView.layoutManager as LinearLayoutManager
-            val lastVisible = layoutManager.findLastVisibleItemPosition()
-            val isAtBottom = lastVisible >= adapter.itemCount - 2
-
-            adapter.submitList(it) {
-                if (isAtBottom) {
-                    val lastIndex = adapter.itemCount - 1
-                    if (lastIndex >= 0) {
-                        binding.recyclerView.smoothScrollToPosition(lastIndex)
+                    adapter.submitList(it) {
+                        if (isAtBottom) {
+                            val lastIndex = adapter.itemCount - 1
+                            if (lastIndex >= 0) {
+                                binding.recyclerView.smoothScrollToPosition(lastIndex)
+                            }
+                        }
                     }
+
+                    //binding.editText.clearFocus()
+                    //hideKeyboard()
                 }
             }
-
-            binding.editText.clearFocus()
-            hideKeyboard()
         }
+
+
 
         viewModel.closeEvent.observe(lifecycleOwner) {
             hideKeyboard()
@@ -67,7 +76,6 @@ class ChattingView @JvmOverloads constructor(
             }
         }
     }
-
 
     private fun hideKeyboard() {
         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager

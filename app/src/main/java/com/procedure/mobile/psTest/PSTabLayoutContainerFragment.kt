@@ -9,7 +9,10 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
@@ -33,11 +36,13 @@ import com.procedure.mobile.apiTest.websocket.DOWebSocketUserInfo
 import com.procedure.mobile.data.SocketUser
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
 import com.procedure.mobile.network.NetworkMonitor
+import com.procedure.mobile.network.SendQueueManager
 import com.procedure.mobile.psTest.api.PSSendQueueManager
 import com.procedure.mobile.websocket.DOBroadcastSyncTarget
 import com.procedure.mobile.websocket.DORoomStateMessageHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.time.LocalDateTime
@@ -285,25 +290,28 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 userPermission
             )
 
-            viewModel.pdfViewerFragment?.ppcEvent?.observe(viewLifecycleOwner) { ctrlLog ->
-                ctrlLog.createTime = nowTimeKorea()
-                PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                        ctrlLog.createTime = nowTimeKorea()
+                        PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
 
-                if (isApplyingRemoteSync) return@observe
-                currentRoomId()?.let { rid ->
-                    try {
-
-                        val payload = webSocketMessageBuilder.buildBroadcastSetForm(
-                            roomId = rid,
-                            formId = ctrlLog.ctrl.id,
-                            value = ctrlLog.value,
-                            page = ctrlLog.doc.pageNo,
-                            ctrlType = ctrlLog.ctrl.type,
-                        )
-                        val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
-                        webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
-                    } catch (e: Exception) {
-                        Log.e("DO_WS", "send setForm failed: ${e.message}")
+                        if (isApplyingRemoteSync) return@collect
+                        currentRoomId()?.let { rid ->
+                            try {
+                                val payload = webSocketMessageBuilder.buildBroadcastSetForm(
+                                    roomId = rid,
+                                    formId = ctrlLog.ctrl.id,
+                                    value = ctrlLog.value,
+                                    page = ctrlLog.doc.pageNo,
+                                    ctrlType = ctrlLog.ctrl.type,
+                                )
+                                val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
+                                webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
+                            } catch (e: Exception) {
+                                Log.e("DO_WS", "send setForm failed: ${e.message}")
+                            }
+                        }
                     }
                 }
             }
