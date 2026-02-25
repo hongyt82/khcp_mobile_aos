@@ -183,18 +183,22 @@ class PdfViewerFragment : Fragment() {
             model.eventChangeChattingView.postValue(false)
         }
 
-        chatViewModel.chatItems.observe(viewLifecycleOwner) { chatItems ->
-            var newCount = 0
-            chatItems.forEach { item ->
-                if (item is ChatItem.Message) newCount++
-            }
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                chatViewModel.chatItems.collect { chatItems ->
+                    var newCount = 0
+                    chatItems.forEach { item ->
+                        if (item is ChatItem.Message) newCount++
+                    }
 
-            val showChatView =  model.eventChangeChattingView.value as Boolean
-            if (showChatView) {
-                model.notReadChatCount.postValue(0)
-                model.readChatCount = newCount
-            } else {
-                model.notReadChatCount.postValue(newCount-model.readChatCount)
+                    val showChatView =  model.eventChangeChattingView.value as Boolean
+                    if (showChatView) {
+                        model.notReadChatCount.postValue(0)
+                        model.readChatCount = newCount
+                    } else {
+                        model.notReadChatCount.postValue(newCount-model.readChatCount)
+                    }
+                }
             }
         }
 
