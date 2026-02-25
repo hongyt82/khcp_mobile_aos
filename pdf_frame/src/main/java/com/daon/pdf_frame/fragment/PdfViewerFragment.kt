@@ -51,9 +51,6 @@ import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
-import java.time.LocalDateTime
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlin.math.abs
 
 class PdfViewerFragment : Fragment() {
@@ -138,7 +135,6 @@ class PdfViewerFragment : Fragment() {
                 binding.menuBarView.showEditPageButton(initialized)
             }
             binding.menuBarView.showEditPageButton(overlayManager.isInitialized)
-            binding.pdfRenderView.reDrawing()
         }
 
         model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
@@ -315,7 +311,7 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
-                if (binding.pdfRenderView.subPdfPage(curPageNumber)) {
+                if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
                     binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
@@ -780,9 +776,10 @@ class PdfViewerFragment : Fragment() {
     fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String) {
         if (ctrlId == "drawing") {
             model.overlayManager?.setStrokeValue(pageNum, value)
-            binding.pdfRenderView.reDrawing()
-        }else if(model.overlayManager?.setValue(ctrlId, pageNum, value) == true){
-            binding.pdfRenderView.reDrawing()
+            binding.pdfRenderView.updateDrawingView(pageNum)
+        }else {
+            model.overlayManager?.setValue(ctrlId, pageNum, value)
+            binding.pdfRenderView.updateOverlayView(pageNum)
         }
     }
 

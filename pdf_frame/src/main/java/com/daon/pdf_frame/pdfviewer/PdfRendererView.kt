@@ -793,7 +793,7 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
-    fun subPdfPage(pageNum:Int): Boolean {
+    fun removePdfPage(pageNum:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
         if (overlayManager.removePage(pageNum)){
@@ -892,5 +892,25 @@ class PdfRendererView @JvmOverloads constructor(
             }
         }
         return Pair(-1, null)
+    }
+
+    fun updateDrawingView(pageNum:Int){
+        val holder = findHolder(pageNum)
+        holder?.setDrawingControllerWithPageNo(pageNum)
+        Log.d("DO_WS", "updateDrawingView pageNum=${pageNum}")
+    }
+
+    fun updateOverlayView(pageNum:Int){
+        val holder = findHolder(pageNum)
+
+        holder?.updateOverlayView()
+    }
+
+    fun findHolder(pageNum: Int): PdfViewAdapter.PdfPageViewHolder?{
+        val position = pageNum - 1
+
+        return recyclerView
+            .findViewHolderForAdapterPosition(position)
+                as? PdfViewAdapter.PdfPageViewHolder
     }
 }

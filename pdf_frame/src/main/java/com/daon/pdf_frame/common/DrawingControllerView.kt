@@ -20,7 +20,7 @@ class DrawingControllerView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
     private var drawingMode = DRAW_MODE.pen
-    private var baseThickness = 5f
+    private var baseThickness = 3f
     private var currentStrokeId: UInt = 0u
     private var currentPath = Path()
     private var currentPaint = Paint()
@@ -94,7 +94,7 @@ class DrawingControllerView @JvmOverloads constructor(
         if (drawingMode == DRAW_MODE.pen)
             currentPaint.color = (color and 0x00FFFFFF) or 0xFF000000.toInt()
         else if (drawingMode == DRAW_MODE.highlighter){
-            currentPaint.color = (color and 0x00FFFFFF) or 0x66000000.toInt()
+            currentPaint.color = (color and 0x00FFFFFF) or 0x66000000
         }
 
         currentPaint.xfermode = null

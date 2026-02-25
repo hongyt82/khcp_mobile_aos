@@ -304,6 +304,10 @@ class OverlayManager {
 
                 val pathData = Gson().fromJson(value, PathDeltaData::class.java)
 
+                if (page.pathData == null) {
+                    page.pathData = mutableListOf()
+                }
+
                 if (pathData.points.size > 0) page.pathData?.add(pathData)
                 else {
                     page.pathData?.forEach { item ->
