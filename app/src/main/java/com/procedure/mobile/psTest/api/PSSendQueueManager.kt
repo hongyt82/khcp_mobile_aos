@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.PathDeltaData
+import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.network.db.CtrlLogDbHelper
@@ -129,7 +130,7 @@ class PSSendQueueManager(private val context: Context) {
 
         try {
             val response = if (isDeleteStorke(strokeInfo)) {
-                sendDeleteStorke(apiService, strokeInfo)
+                sendDeleteStorke(apiService, strokeInfo, log)
             } else {
                 sendUploadStorke(apiService, strokeInfo, log)
             }
@@ -190,7 +191,7 @@ class PSSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "path",
-            filename = "stroke_${strokeInfo.id}.bin",
+            filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
             body = pathBody
         )
 
@@ -200,10 +201,17 @@ class PSSendQueueManager(private val context: Context) {
 
     private suspend fun sendDeleteStorke(
         apiService: PSApiService,
-        strokeInfo: PathDeltaData
+        strokeInfo: PathDeltaData,
+        log: CtrlLog
     ): Response<String> {
         return apiService.deleteStroke(
-            strokeId = strokeInfo.id.toString()
+            DeleteStrokeRequest(
+                log.doc.id,
+                log.doc.pageNo,
+                strokeInfo.id.toInt(),
+                UserInfo.USER_ID ?: "userid",
+                log.createTime ?: nowKorea()
+            )
         )
     }
 }

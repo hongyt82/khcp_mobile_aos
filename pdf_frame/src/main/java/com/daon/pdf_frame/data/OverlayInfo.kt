@@ -325,6 +325,6 @@ fun PathDeltaData.toString0(): String{
 }
 
 fun nowKorea(): String {
-    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-ddTHH:mm:ss.SSS")
     return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
 }

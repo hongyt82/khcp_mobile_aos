@@ -318,7 +318,7 @@ class PdfViewAdapter(
         }
 
         fun updateOverlayView(){
-            itemBinding.overlayContainer.invalidate()
+            itemBinding.overlayContainer.updateComponentsValue()
         }
 
         fun recycle() {

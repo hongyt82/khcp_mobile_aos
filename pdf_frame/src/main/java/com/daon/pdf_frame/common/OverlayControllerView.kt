@@ -895,74 +895,6 @@ class OverlayControllerView @JvmOverloads constructor(
             ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
-
-//    private fun addCalendarOnOverlay(context: Context,
-//                                     component: Component,
-//                                     pageNo: Int,
-//                                     pageSize: SizePt,
-//                                     constraintsInfo : ConstraintsInComponent?=null){
-//        val ctrl = controlPool.acquire(
-//            ControllerType.calendar,
-//            context
-//        ) {
-//            DO_Textbox(context)
-//        } as DO_Textbox
-//        ctrl.apply {
-//            setBackgroundResource(R.drawable.border_textview)
-//            gravity = Gravity.CENTER
-//            hint = "0000.00.00 00:00"
-//            text = component.value
-//            //setBackgroundColor(Color.YELLOW)
-//        }
-//        add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
-//        ctrl.setOnClickListener {
-//
-//            DateTimePickerDialog(
-//                context,
-//                mode = DateTimePickerDialog.Mode.DATE_TIME,
-//                listener = { calendar: Calendar ->
-//                    val year = calendar.get(Calendar.YEAR)
-//                    val month = calendar.get(Calendar.MONTH) + 1
-//                    val day = calendar.get(Calendar.DAY_OF_MONTH)
-//                    val hour = calendar.get(Calendar.HOUR_OF_DAY)
-//                    val minute = calendar.get(Calendar.MINUTE)
-//
-//                    val value =
-//                        "$year.${"%02d".format(month)}.${"%02d".format(day)} ${"%02d".format(hour)}:${
-//                            "%02d".format(minute)
-//                        }"
-//                    ctrl.text = value
-//
-//                    val ctrlInfo = ctrl.tag as ControlInfo
-//
-//                    val ctrlLog = CtrlLog(
-//                        DocInfo(
-//                            overlayManager?.getOrNull()?.doc?.id ?: "",
-//                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
-//                            ctrlInfo.pageNo
-//                        ),
-//                        CtrlInfo(
-//                            ctrlInfo.id,
-//                            "calendar"
-//                        ),
-//                        userId,
-//                        value
-//                    )
-//
-//                    ppcEvent?.tryEmit(ctrlLog)
-//                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
-//                }
-//            ).show()
-//        }
-
-//        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
-//            val height = ctrl.height
-//            if (height > 0) {
-//                // 높이에 비례해서 글자 크기 지정 (예: 높이의 40%)
-//                val textSize = height * 0.4f
-//                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
-//            }
-//        }
     }
 
     private fun addSignatureboxOnOverlay(context: Context,
@@ -1483,6 +1415,52 @@ class OverlayControllerView @JvmOverloads constructor(
             val centerDiff = (child.x + child.width/2) - (view.x + view.width/2)
             if (abs(centerDiff) < SNAP_RANGE) {
                 // guide line 표시만
+            }
+        }
+    }
+
+    fun updateComponentsValue() {
+        curPageTpl?.components?.forEach { component ->
+            for (ctrl in children) {
+                val ctrlInfo = ctrl.tag as ControlInfo
+                if (component.id == ctrlInfo.id) {
+                    when(DOControlType.from(component.type)) {
+                        DOControlType.TEXTBOX -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_NUM -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_MULTILINE -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_UNUSING -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_NAME -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_VERIFIER -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.CHECKBOX -> { val checkbox = ctrl as DO_Checkbox; checkbox.isChecked = (component.value=="y")}
+                        DOControlType.CIRCLESLASH -> {
+                            val circleslash = ctrl as DO_CircleSlash
+                            when(component.value) {
+                                "c" -> circleslash.state = DO_CircleSlash.State.Cirecle
+                                "cs" -> circleslash.state = DO_CircleSlash.State.CircleSliash
+                                "na" -> circleslash.state = DO_CircleSlash.State.NA
+                                else -> circleslash.state = DO_CircleSlash.State.None
+                            }
+                        }
+                        DOControlType.CALENDAR -> { val calendar = ctrl as DO_Calendar; calendar.setValue(component.value) }
+                        DOControlType.SIGNATURE,
+                        DOControlType.SIGNATURE_VERIFIER -> {
+                            val sign = ctrl as DO_SignatureBox;
+                            if (component.value.contains("data:image/png;base64,")) {
+                                val bitmap: Bitmap? = decodeBase64ToBitmap(component.value)
+                                if (bitmap != null) {
+                                    sign.setImage(bitmap)
+                                }
+                            }
+                        }
+                        DOControlType.SATISFACTIONBOX -> { val btn = ctrl as DO_SatisfactionBox; btn.setValue(component.value)}
+                        DOControlType.BUTTON_OX -> { val btn = ctrl as DO_OXUnifiedControl; btn.setValue(component.value)}
+                        DOControlType.BUTTON_OXN -> {val btn = ctrl as DO_OXUnifiedControl; btn.setValue(component.value)}
+                        DOControlType.BUTTON_OXT -> {val btn = ctrl as DO_OXUnifiedControl; btn.setValue(component.value)}
+                        DOControlType.BUTTON_OXTN -> {val btn = ctrl as DO_OXUnifiedControl; btn.setValue(component.value)}
+                        else -> {}
+                    }
+                    break
+                }
             }
         }
     }

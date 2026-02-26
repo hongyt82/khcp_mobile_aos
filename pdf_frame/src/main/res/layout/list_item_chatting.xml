@@ -14,6 +14,7 @@
             android:id="@+id/tvTimeCM"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
             android:text="00:00:00"
             android:textColor="#aaaaaa"
             android:textSize="10sp" />
@@ -28,6 +29,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="5dp"
+                android:includeFontPadding="false"
                 android:text="ooo"
                 android:textColor="@color/daon_dark_gray" />
 
@@ -35,6 +37,7 @@
                 android:id="@+id/tvInsertMember"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="님이 들어왔습니다."
                 android:textColor="@color/blue" />
 
@@ -42,6 +45,7 @@
                 android:id="@+id/tvRemoveMember"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="님이 나갔습니다"
                 android:textColor="@color/red" />
 
@@ -64,6 +68,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="10dp"
+                android:includeFontPadding="false"
                 android:text="ooo"
                 android:textColor="#aaaaaa"
                 android:textSize="10sp" />
@@ -72,6 +77,7 @@
                 android:id="@+id/tvTimeChat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="00:00:00"
                 android:textColor="#aaaaaa"
                 android:textSize="10sp" />
@@ -81,6 +87,7 @@
             android:id="@+id/tvChatMessage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
             android:text="채팅메시지"
             android:textColor="@color/black" />
     </LinearLayout>

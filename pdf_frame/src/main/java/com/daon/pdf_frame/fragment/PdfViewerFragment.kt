@@ -778,8 +778,7 @@ class PdfViewerFragment : Fragment() {
             model.overlayManager?.setStrokeValue(pageNum, value)
             binding.pdfRenderView.updateDrawingView(pageNum)
         }else {
-            model.overlayManager?.setValue(ctrlId, pageNum, value)
-            binding.pdfRenderView.updateOverlayView(pageNum)
+            binding.pdfRenderView.setCtrlValue(ctrlId, pageNum, value)
         }
     }
 

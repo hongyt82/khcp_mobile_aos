@@ -8,6 +8,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
@@ -47,19 +48,25 @@ interface PSApiService {
     ): Response<String>
 
     @Multipart
-    @POST("/stroke/upload")
+    @POST("/api/strokes")
     suspend fun uploadStroke(
         @Part("meta") meta: RequestBody,
         @Part path: MultipartBody.Part
     ): Response<String>
 
-    @DELETE("/api/strokes/{strokeId}")
+    @DELETE("/api/strokes")
     suspend fun deleteStroke(
-        @Path("strokeId") strokeId: String
+        @Body request: DeleteStrokeRequest
     ): Response<String>
 }
 
-
+data class DeleteStrokeRequest(
+    val TST_UNQ_KY_VAL: String,
+    val PAGE_NO : Int,
+    val STROKE_SEQ: Int,
+    val DLTPR_ID: String,
+    val DLT_DT: String
+)
 
 
 data class ExamJsonResponse(

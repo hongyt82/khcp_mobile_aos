@@ -453,6 +453,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                     handleClientListMessage(json)
                 }
                 "broadcast", "broadcastAll" -> handleBroadcastMessage(json, roomId)
+                "roomState" -> roomStateMessageHandler.handle(json, roomId)
                 else -> {
                     Log.d("DO_WS", "← recv message type=$msgType (not handled)")
                 }
