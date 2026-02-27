@@ -81,24 +81,67 @@ class PSSendQueueManager(private val context: Context) {
         if (isSending) return
 
         scope.launch {
-            val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
-            val (id, log) = logPair
-            Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
+            val listLogPair = mutex.withLock { db.getAll() }
 
-            isSending = true
-            Log.d(TAG, "isSending = true")
+            if (listLogPair.isNullOrEmpty()) return@launch
+            else if (listLogPair.size == 1) {
+                val (id, log) = listLogPair[0]
+                Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
 
-            try {
-                sendLog(id, log)
-                delay(10)
-            } catch (e: Exception) {
-                Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
-                e.printStackTrace()
-                isSending = false
-                Log.d(TAG, "isSending = false")
-                scheduleRetry()
+                isSending = true
+                Log.d(TAG, "isSending = true")
+
+                try {
+                    sendLog(id, log)
+                    delay(10)
+                } catch (e: Exception) {
+                    Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
+                    e.printStackTrace()
+                    isSending = false
+                    Log.d(TAG, "isSending = false")
+                    scheduleRetry()
+                }
+            }else {
+                val listSendLogPair: MutableList<Pair<Long, CtrlLog>> = mutableListOf()
+                for (i in 0 until minOf(10, listLogPair.size)) {
+                    listSendLogPair.add(listLogPair[i])
+                }
+
+                isSending = true
+                Log.d(TAG, "isSending = true")
+
+                try{
+                    sendListLog(listSendLogPair)
+                    delay(10)
+                } catch (e: Exception) {
+                    Log.d(TAG, "error sendListLog: ${listSendLogPair.toLog()}")
+                    e.printStackTrace()
+                    isSending = false
+                    Log.d(TAG, "isSending = false")
+                    scheduleRetry()
+                }
             }
         }
+
+//        scope.launch {
+//            val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
+//            val (id, log) = logPair
+//            Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
+//
+//            isSending = true
+//            Log.d(TAG, "isSending = true")
+//
+//            try {
+//                sendLog(id, log)
+//                delay(10)
+//            } catch (e: Exception) {
+//                Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
+//                e.printStackTrace()
+//                isSending = false
+//                Log.d(TAG, "isSending = false")
+//                scheduleRetry()
+//            }
+//        }
     }
 
     fun sendLog(id: Long, log: CtrlLog) {
@@ -106,6 +149,45 @@ class PSSendQueueManager(private val context: Context) {
         if (log.ctrl.type == "drawing"){
             scope.launch {
                 sendStrokInfo(id, log)
+            }
+        }else{
+            scope.launch {
+                mutex.withLock { db.delete(id) }
+            }
+        }
+    }
+
+    fun sendListLog(listSendLogPair:List<Pair<Long, CtrlLog>>) {
+        val apiService = createRetrofitServiceStroke()
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+
+        scope.launch {
+            try {
+                val response = sendUploadStrokeList(apiService, listSendLogPair)
+
+                if (response.isSuccessful) {
+                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
+                    scope.launch {
+                        mutex.withLock {
+                            listSendLogPair.forEach { pair ->
+                                val id = pair.first
+                                db.delete(id)
+                            }
+                        }
+                    }
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+                } else {
+                    Log.e(TAG, "❌ server error ${response.code()}")
+                    scheduleRetry()
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ network error", e)
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            } finally {
+                isSending = false
             }
         }
     }
@@ -130,9 +212,9 @@ class PSSendQueueManager(private val context: Context) {
 
         try {
             val response = if (isDeleteStorke(strokeInfo)) {
-                sendDeleteStorke(apiService, strokeInfo, log)
+                sendDeleteStroke(apiService, strokeInfo, log)
             } else {
-                sendUploadStorke(apiService, strokeInfo, log)
+                sendUploadStroke(apiService, strokeInfo, log)
             }
 
             if (response.isSuccessful) {
@@ -158,7 +240,7 @@ class PSSendQueueManager(private val context: Context) {
         return storkeInfo.points.isEmpty()
     }
 
-    private suspend fun sendUploadStorke(
+    private suspend fun sendUploadStroke(
         apiService: PSApiService,
         strokeInfo: PathDeltaData,
         log: CtrlLog
@@ -199,7 +281,7 @@ class PSSendQueueManager(private val context: Context) {
         return apiService.uploadStroke(metaBody, pathPart)
     }
 
-    private suspend fun sendDeleteStorke(
+    private suspend fun sendDeleteStroke(
         apiService: PSApiService,
         strokeInfo: PathDeltaData,
         log: CtrlLog
@@ -213,6 +295,69 @@ class PSSendQueueManager(private val context: Context) {
                 log.createTime ?: nowKorea()
             )
         )
+    }
+
+    private suspend fun sendUploadStrokeList(
+        apiService: PSApiService,
+        listSendLogPair:List<Pair<Long, CtrlLog>>
+    ): Response<String> {
+        val listMultipartBody:MutableList<MultipartBody.Part> = mutableListOf()
+        var metaJson:String = "["
+
+        listSendLogPair.forEach { pair->
+            val log = pair.second
+            val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
+
+            metaJson += "{"
+            // 1. meta JSON
+            metaJson += Gson().toJson(
+                mapOf(
+                    "STROKE_SEQ" to strokeInfo.id.toString(),
+                    "TST_UNQ_KY_VAL" to log.doc.id,
+                    "PAGE_NO" to log.doc.pageNo,
+                    "STROKE_COLOR" to strokeInfo.color,
+                    "STROKE_WIDTH" to strokeInfo.strokeWidth,
+                    "CREPR_ID" to UserInfo.USER_ID,
+                    "CRE_DT" to log.createTime
+                )
+            )
+            metaJson += "}"
+
+            // 2. path binary (Short → ByteArray)
+            val buffer = ByteBuffer
+                .allocate(strokeInfo.points.size * 2)
+                .order(ByteOrder.LITTLE_ENDIAN)
+
+            strokeInfo.points.forEach { buffer.putShort(it) }
+
+            val pathBody = buffer.array()
+                .toRequestBody("application/octet-stream".toMediaType())
+
+            val pathPart = MultipartBody.Part.createFormData(
+                name = "path",
+                filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
+                body = pathBody
+            )
+
+            listMultipartBody.add(pathPart)
+        }
+
+        metaJson += "]"
+
+        val metaBody = metaJson
+            .toRequestBody("application/json".toMediaType())
+
+        // 3. API 호출
+        return apiService.updateStrokeList(metaBody, listMultipartBody)
+    }
+
+    fun List<Pair<Long, CtrlLog>>.toLog():String {
+        var str = "ides = ["
+        this.forEach { pair ->
+            str += "${pair.first}, "
+        }
+        str += "]"
+        return str
     }
 }
 

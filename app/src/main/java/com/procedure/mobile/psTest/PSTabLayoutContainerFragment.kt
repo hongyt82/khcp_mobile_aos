@@ -294,7 +294,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
                         ctrlLog.createTime = nowTimeKorea()
-                        PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+                        if(ctrlLog.ctrl.type == "drawing") PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
 
                         if (isApplyingRemoteSync) return@collect
                         currentRoomId()?.let { rid ->

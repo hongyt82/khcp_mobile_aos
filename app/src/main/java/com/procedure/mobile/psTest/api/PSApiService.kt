@@ -58,6 +58,13 @@ interface PSApiService {
     suspend fun deleteStroke(
         @Body request: DeleteStrokeRequest
     ): Response<String>
+
+    @Multipart
+    @POST("/api/strokes/bulk")
+    suspend fun updateStrokeList(
+        @Part("meta") meta: RequestBody,
+        @Part files: List<MultipartBody.Part>
+    ): Response<String>
 }
 
 data class DeleteStrokeRequest(
@@ -138,13 +145,14 @@ data class ExamItem(
 
 @Serializable
 data class StrokeMeta(
-    val STROKE_ID: String,
-    val TST_UNQ_KY_VAL: Int,
+    val TST_UNQ_KY_VAL: Long,
     val PAGE_NO: Int,
-    val STROKE_COLOR: String,
-    val STROKE_WIDTH: Double,
+    val STROKE_SEQ: Int,
+    val STROKE_COLOR: Int,
+    val STROKE_WIDTH: Float,
     val CREPR_ID: String,
-    val CRE_DT: String
+    val CRE_DT: String,
+    val DLT_DT: String? = null
 )
 
 @Serializable
