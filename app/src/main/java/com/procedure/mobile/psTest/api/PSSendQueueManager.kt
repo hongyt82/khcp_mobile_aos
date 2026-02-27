@@ -148,7 +148,7 @@ class PSSendQueueManager(private val context: Context) {
         // CtrlLog → StrokeMeta / Path 변환
         if (log.ctrl.type == "drawing"){
             scope.launch {
-                sendStrokInfo(id, log)
+                sendStrokeInfo(id, log)
             }
         }else{
             scope.launch {
@@ -204,14 +204,14 @@ class PSSendQueueManager(private val context: Context) {
         )
     }
 
-    private suspend fun sendStrokInfo(id: Long, log: CtrlLog) {
+    private suspend fun sendStrokeInfo(id: Long, log: CtrlLog) {
         val apiService = createRetrofitServiceStroke()
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
 
         try {
-            val response = if (isDeleteStorke(strokeInfo)) {
+            val response = if (isDeleteStroke(strokeInfo)) {
                 sendDeleteStroke(apiService, strokeInfo, log)
             } else {
                 sendUploadStroke(apiService, strokeInfo, log)
@@ -236,7 +236,7 @@ class PSSendQueueManager(private val context: Context) {
         }
     }
 
-    private fun isDeleteStorke(storkeInfo: PathDeltaData): Boolean {
+    private fun isDeleteStroke(storkeInfo: PathDeltaData): Boolean {
         return storkeInfo.points.isEmpty()
     }
 
@@ -248,9 +248,9 @@ class PSSendQueueManager(private val context: Context) {
         // 1. meta JSON
         val metaJson = Gson().toJson(
             mapOf(
-                "STROKE_SEQ" to strokeInfo.id.toString(),
-                "TST_UNQ_KY_VAL" to log.doc.id,
+                "TST_UNQ_KY_VAL" to log.doc.publishId,
                 "PAGE_NO" to log.doc.pageNo,
+                "STROKE_SEQ" to strokeInfo.id.toString(),
                 "STROKE_COLOR" to strokeInfo.color,
                 "STROKE_WIDTH" to strokeInfo.strokeWidth,
                 "CREPR_ID" to UserInfo.USER_ID,
@@ -263,7 +263,7 @@ class PSSendQueueManager(private val context: Context) {
 
         // 2. path binary (Short → ByteArray)
         val buffer = ByteBuffer
-            .allocate(strokeInfo.points.size * 2)
+            .allocate(strokeInfo.points.size * Short.SIZE_BYTES)
             .order(ByteOrder.LITTLE_ENDIAN)
 
         strokeInfo.points.forEach { buffer.putShort(it) }
@@ -272,7 +272,7 @@ class PSSendQueueManager(private val context: Context) {
             .toRequestBody("application/octet-stream".toMediaType())
 
         val pathPart = MultipartBody.Part.createFormData(
-            name = "path",
+            name = "file",
             filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
             body = pathBody
         )
@@ -310,17 +310,32 @@ class PSSendQueueManager(private val context: Context) {
 
             metaJson += "{"
             // 1. meta JSON
-            metaJson += Gson().toJson(
-                mapOf(
-                    "STROKE_SEQ" to strokeInfo.id.toString(),
-                    "TST_UNQ_KY_VAL" to log.doc.id,
-                    "PAGE_NO" to log.doc.pageNo,
-                    "STROKE_COLOR" to strokeInfo.color,
-                    "STROKE_WIDTH" to strokeInfo.strokeWidth,
-                    "CREPR_ID" to UserInfo.USER_ID,
-                    "CRE_DT" to log.createTime
+            if(strokeInfo.points.isNullOrEmpty()){
+                metaJson += Gson().toJson(
+                    mapOf(
+                        "TST_UNQ_KY_VAL" to log.doc.publishId,
+                        "PAGE_NO" to log.doc.pageNo,
+                        "STROKE_SEQ" to strokeInfo.id.toString(),
+                        "STROKE_COLOR" to strokeInfo.color,
+                        "STROKE_WIDTH" to strokeInfo.strokeWidth,
+                        "CREPR_ID" to UserInfo.USER_ID,
+                        "DLT_DT" to log.createTime
+                    )
                 )
-            )
+            }
+            else{
+                metaJson += Gson().toJson(
+                    mapOf(
+                        "TST_UNQ_KY_VAL" to log.doc.publishId,
+                        "PAGE_NO" to log.doc.pageNo,
+                        "STROKE_SEQ" to strokeInfo.id.toString(),
+                        "STROKE_COLOR" to strokeInfo.color,
+                        "STROKE_WIDTH" to strokeInfo.strokeWidth,
+                        "CREPR_ID" to UserInfo.USER_ID,
+                        "CRE_DT" to log.createTime
+                    )
+                )
+            }
             metaJson += "}"
 
             // 2. path binary (Short → ByteArray)
@@ -334,7 +349,7 @@ class PSSendQueueManager(private val context: Context) {
                 .toRequestBody("application/octet-stream".toMediaType())
 
             val pathPart = MultipartBody.Part.createFormData(
-                name = "path",
+                name = "file",
                 filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
                 body = pathBody
             )

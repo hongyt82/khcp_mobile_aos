@@ -132,7 +132,6 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
             itemBinding.overlayContainer.eventRequestGalleryOpen = eventRequestGalleryOpen
             itemBinding.overlayContainer.eventSetNACircleSlash = eventSetNACircleSlash
-            itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1)
 
             if(overlayManager.isInitialized){
                 itemBinding.overlayContainer.curPdfPageNum = 0
@@ -150,6 +149,7 @@ class PdfViewAdapter(
                             itemBinding.updateLayoutParams(height)
                         }
                     }
+                    itemBinding.drawControllerView.bindViewModel(owner, lifecycleOwner, drawingInfo, position+1, pageTpl.pageDataSeq)
                 }
             }else{
                 currentBoundPage = position
@@ -222,17 +222,15 @@ class PdfViewAdapter(
             }
             setDrawingControllerWithPageNo(position + 1)
             //list<strokeData> 를 전송
-            itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { pair ->
+            itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { drawingInfos ->
                 //Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pair.first},paths:${pair.second.toPathDeltaList()}")
                 if (drawingInfo.enableDrawing.value == true) {
-                    val pageNo = pair.first
-                    val paths = pair.second
-                    val listPathData = overlayManager.setPagePath(pageNo, paths)
+                    val listPathData = overlayManager.setPagePath(drawingInfos.pageNo, drawingInfos.paths, drawingInfos.pageDataSeq)
                     val ctrlLog = CtrlLog(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
-                            pageNo
+                            drawingInfos.pageNo
                         ),
                         CtrlInfo("drawing", "drawing"),
                         "dide",

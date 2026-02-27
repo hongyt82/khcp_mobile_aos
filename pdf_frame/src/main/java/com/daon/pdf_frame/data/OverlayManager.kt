@@ -92,7 +92,7 @@ class OverlayManager {
         return null
     }
 
-    fun setPagePath(no:Int, paths:List<StrokeData>):List<PathDeltaData>? {
+    fun setPagePath(no:Int, paths:List<StrokeData>, pageDataSeq:Long):List<PathDeltaData>? {
         val pageTpl = getPageTpl(no)
         if (pageTpl != null) {
             if (pageTpl.pathData == null){
@@ -101,6 +101,7 @@ class OverlayManager {
 
             pageTpl.pathData!!.clear()
             pageTpl.pathData!!.addAll(paths.toPathDeltaList())
+            pageTpl.pageDataSeq = pageDataSeq
             //Log.d("test", "overlayManager.setPagePath(pageNo=$no, paths=${pageTpl.pathData})")
         }
         return pageTpl?.pathData

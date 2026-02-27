@@ -294,6 +294,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
                         ctrlLog.createTime = nowTimeKorea()
+                        ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL.toString()
                         if(ctrlLog.ctrl.type == "drawing") PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
 
                         if (isApplyingRemoteSync) return@collect
@@ -415,7 +416,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
     }
 
     private fun nowTimeKorea(): String {
-        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS")
+        val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")
         return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
     }
 

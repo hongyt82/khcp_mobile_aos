@@ -47,6 +47,7 @@ data class PageTpl(
     val height: Double,
     val isChange: String,
     val components: List<Component>,
+    var pageDataSeq: Long = 0, //path.id 를 만들기 위한 시퀀스 넘버
     var pathData: MutableList<PathDeltaData>? = null,
     var attachments: MutableList<Attachment>? = null
 )
@@ -217,6 +218,7 @@ fun PageTpl.copyDeep(): PageTpl {
         height = height,
         isChange = isChange,
         components = components.map { it.copy() },
+        pageDataSeq = pageDataSeq,
         pathData = pathData?.map { it.copy() }?.toMutableList(),
         attachments = attachments?.map { it.copy() }?.toMutableList()
     )
@@ -325,6 +327,6 @@ fun PathDeltaData.toString0(): String{
 }
 
 fun nowKorea(): String {
-    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-ddTHH:mm:ss.SSS")
+    val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS")
     return LocalDateTime.now(ZoneId.of("Asia/Seoul")).format(formatter)
 }

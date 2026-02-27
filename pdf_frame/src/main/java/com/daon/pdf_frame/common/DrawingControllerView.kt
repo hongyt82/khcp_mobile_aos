@@ -12,7 +12,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import com.daon.pdf_frame.data.DRAW_MODE
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.StrokeData
-import com.daon.pdf_frame.data.toPathDeltaList
+import com.daon.pdf_frame.data.DrawingInfosForPage
 
 
 class DrawingControllerView @JvmOverloads constructor(
@@ -31,9 +31,10 @@ class DrawingControllerView @JvmOverloads constructor(
 
     private var transformMatrix: Matrix? = null // 외부 Matrix 적용용
     private var pageNo:Int = 0
+    private var pageDataSeq:Long = 0
 
     private lateinit var drawingSettings: DrawingSettings
-    val eventChangePaths:MutableLiveData<Pair<Int, List<StrokeData>>> = MutableLiveData()
+    val eventChangePaths:MutableLiveData<DrawingInfosForPage> = MutableLiveData()
     val eventChangePath:MutableLiveData<Pair<Int, StrokeData>> = MutableLiveData()
 
     var doEditing:Boolean = false
@@ -46,8 +47,9 @@ class DrawingControllerView @JvmOverloads constructor(
         setLayerType(LAYER_TYPE_HARDWARE, null)
     }
 
-    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, inDrawingSettings: DrawingSettings, pageNo:Int) {
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, inDrawingSettings: DrawingSettings, pageNo:Int, pageDataSeq:Long) {
         this.pageNo = pageNo
+        this.pageDataSeq = pageDataSeq
         drawingSettings = inDrawingSettings
         drawingSettings.enableDrawing.observe(lifecycleOwner) { enable ->
             isEnabled = enable
@@ -216,8 +218,14 @@ class DrawingControllerView @JvmOverloads constructor(
 
     private fun newStrokeId():UInt {
         var id:UInt = 1u
-        for (strokdata in paths) {
-            if (strokdata.id >= id) id = strokdata.id + 1u
+        if (pageDataSeq.toInt() == 0) {
+            for (strokdata in paths) {
+                if (strokdata.id >= id) id = strokdata.id + 1u
+            }
+            pageDataSeq = id.toLong()
+        }else{
+            pageDataSeq++
+            id = pageDataSeq.toUInt()
         }
         return id
     }
@@ -250,7 +258,7 @@ class DrawingControllerView @JvmOverloads constructor(
                 if (doEditing) {
                     originPaths.clear()
                     originPaths.addAll(getPaths())
-                    eventChangePaths.postValue(Pair(pageNo, getPaths()))
+                    eventChangePaths.postValue(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
 
                     if (drawingMode != DRAW_MODE.eraser){
                         eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
