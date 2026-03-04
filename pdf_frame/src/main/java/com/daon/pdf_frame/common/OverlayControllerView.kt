@@ -2,6 +2,7 @@ package com.daon.pdf_frame.common
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -52,6 +53,7 @@ import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
+import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -220,6 +222,16 @@ class OverlayControllerView @JvmOverloads constructor(
             params.topMargin = ypos
 
             layoutParams = params
+
+            if (controller is ChangeTextSizeFromPageSize) {
+                val orientation = resources.configuration.orientation
+
+                val tv = controller as ChangeTextSizeFromPageSize
+
+                val containerWidth = sizeContainer.width.toDouble()
+                val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+                tv.chageTextSize(containerHeight)
+            }
         }
     }
 

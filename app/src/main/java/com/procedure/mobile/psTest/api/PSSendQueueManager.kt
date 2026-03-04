@@ -246,17 +246,16 @@ class PSSendQueueManager(private val context: Context) {
         log: CtrlLog
     ): Response<String> {
         // 1. meta JSON
-        val metaJson = Gson().toJson(
-            mapOf(
-                "TST_UNQ_KY_VAL" to log.doc.publishId,
-                "PAGE_NO" to log.doc.pageNo,
-                "STROKE_SEQ" to strokeInfo.id.toString(),
-                "STROKE_COLOR" to strokeInfo.color,
-                "STROKE_WIDTH" to strokeInfo.strokeWidth,
-                "CREPR_ID" to UserInfo.USER_ID,
-                "CRE_DT" to log.createTime
-            )
+        val strokeReq = StrokeRequest(
+            log.doc.publishId,
+            log.doc.pageNo,
+            strokeInfo.id,
+            strokeInfo.color,
+            strokeInfo.strokeWidth,
+            UserInfo.USER_ID,
+            log.createTime
         )
+        val metaJson = Gson().toJson(strokeReq)
 
         val metaBody = metaJson
             .toRequestBody("application/json".toMediaType())
@@ -273,7 +272,7 @@ class PSSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "file",
-            filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
+            filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id}.bin",
             body = pathBody
         )
 
@@ -287,10 +286,14 @@ class PSSendQueueManager(private val context: Context) {
         log: CtrlLog
     ): Response<String> {
         return apiService.deleteStroke(
-            DeleteStrokeRequest(
+            StrokeRequest(
                 log.doc.id,
                 log.doc.pageNo,
-                strokeInfo.id.toInt(),
+                strokeInfo.id,
+                null,
+                null,
+                null,
+                null,
                 UserInfo.USER_ID ?: "userid",
                 log.createTime ?: nowKorea()
             )
@@ -302,62 +305,55 @@ class PSSendQueueManager(private val context: Context) {
         listSendLogPair:List<Pair<Long, CtrlLog>>
     ): Response<String> {
         val listMultipartBody:MutableList<MultipartBody.Part> = mutableListOf()
-        var metaJson:String = "["
+        val listStroke: MutableList<StrokeRequest> = mutableListOf()
 
         listSendLogPair.forEach { pair->
             val log = pair.second
             val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
 
-            metaJson += "{"
             // 1. meta JSON
-            if(strokeInfo.points.isNullOrEmpty()){
-                metaJson += Gson().toJson(
-                    mapOf(
-                        "TST_UNQ_KY_VAL" to log.doc.publishId,
-                        "PAGE_NO" to log.doc.pageNo,
-                        "STROKE_SEQ" to strokeInfo.id.toString(),
-                        "STROKE_COLOR" to strokeInfo.color,
-                        "STROKE_WIDTH" to strokeInfo.strokeWidth,
-                        "CREPR_ID" to UserInfo.USER_ID,
-                        "DLT_DT" to log.createTime
-                    )
-                )
+            if(strokeInfo.points.isEmpty()){
+                for(strokeReq in listStroke){
+                    if (strokeReq.TST_UNQ_KY_VAL == log.doc.publishId
+                        && strokeReq.PAGE_NO == log.doc.pageNo
+                        && strokeReq.STROKE_SEQ == strokeInfo.id) {
+                        strokeReq.DLTPR_ID = UserInfo.USER_ID
+                        strokeReq.DLT_DT = log.createTime
+                    }
+                }
             }
             else{
-                metaJson += Gson().toJson(
-                    mapOf(
-                        "TST_UNQ_KY_VAL" to log.doc.publishId,
-                        "PAGE_NO" to log.doc.pageNo,
-                        "STROKE_SEQ" to strokeInfo.id.toString(),
-                        "STROKE_COLOR" to strokeInfo.color,
-                        "STROKE_WIDTH" to strokeInfo.strokeWidth,
-                        "CREPR_ID" to UserInfo.USER_ID,
-                        "CRE_DT" to log.createTime
-                    )
+                listStroke.add(StrokeRequest(
+                    log.doc.publishId,
+                    log.doc.pageNo,
+                    strokeInfo.id,
+                    strokeInfo.color,
+                    strokeInfo.strokeWidth,
+                    UserInfo.USER_ID,
+                    log.createTime
+                ))
+
+                // 2. path binary (Short → ByteArray)
+                val buffer = ByteBuffer
+                    .allocate(strokeInfo.points.size * 2)
+                    .order(ByteOrder.LITTLE_ENDIAN)
+
+                strokeInfo.points.forEach { buffer.putShort(it) }
+
+                val pathBody = buffer.array()
+                    .toRequestBody("application/octet-stream".toMediaType())
+
+                val pathPart = MultipartBody.Part.createFormData(
+                    name = "files",
+                    filename = "stroke_${log.doc.publishId}${log.doc.pageNo}_${strokeInfo.id}.bin",
+                    body = pathBody
                 )
+
+                listMultipartBody.add(pathPart)
             }
-            metaJson += "}"
-
-            // 2. path binary (Short → ByteArray)
-            val buffer = ByteBuffer
-                .allocate(strokeInfo.points.size * 2)
-                .order(ByteOrder.LITTLE_ENDIAN)
-
-            strokeInfo.points.forEach { buffer.putShort(it) }
-
-            val pathBody = buffer.array()
-                .toRequestBody("application/octet-stream".toMediaType())
-
-            val pathPart = MultipartBody.Part.createFormData(
-                name = "file",
-                filename = "stroke_${log.doc.pageNo}_${strokeInfo.id}.bin",
-                body = pathBody
-            )
-
-            listMultipartBody.add(pathPart)
         }
 
-        metaJson += "]"
+        val metaJson = Gson().toJson(listStroke)
 
         val metaBody = metaJson
             .toRequestBody("application/json".toMediaType())

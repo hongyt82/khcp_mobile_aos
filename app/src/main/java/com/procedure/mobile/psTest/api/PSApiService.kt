@@ -56,7 +56,7 @@ interface PSApiService {
 
     @DELETE("/api/strokes")
     suspend fun deleteStroke(
-        @Body request: DeleteStrokeRequest
+        @Body request: StrokeRequest
     ): Response<String>
 
     @Multipart
@@ -67,12 +67,16 @@ interface PSApiService {
     ): Response<String>
 }
 
-data class DeleteStrokeRequest(
+data class StrokeRequest(
     val TST_UNQ_KY_VAL: String,
     val PAGE_NO : Int,
-    val STROKE_SEQ: Int,
-    val DLTPR_ID: String,
-    val DLT_DT: String
+    val STROKE_SEQ: UInt,
+    val STROKE_COLOR: Int?=null,
+    val STROKE_WIDTH: Float?=null,
+    val CREPR_ID: String?=null,
+    val CRE_DT: String?=null,
+    var DLTPR_ID: String?=null,
+    var DLT_DT: String?=null
 )
 
 
