@@ -11,6 +11,7 @@ import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.HTTP
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -54,9 +55,9 @@ interface PSApiService {
         @Part path: MultipartBody.Part
     ): Response<String>
 
-    @DELETE("/api/strokes")
+    @HTTP(method = "DELETE", path = "/api/strokes", hasBody = true)
     suspend fun deleteStroke(
-        @Body request: StrokeRequest
+        @Body body: RequestBody
     ): Response<String>
 
     @Multipart
@@ -68,7 +69,7 @@ interface PSApiService {
 }
 
 data class StrokeRequest(
-    val TST_UNQ_KY_VAL: String,
+    val TST_UNQ_KY_VAL: Int,
     val PAGE_NO : Int,
     val STROKE_SEQ: UInt,
     val STROKE_COLOR: Int?=null,

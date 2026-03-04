@@ -11,6 +11,7 @@ import com.procedure.mobile.apiTest.api.DOApiClientLogin
 import com.procedure.mobile.apiTest.api.DOApiClientPdf
 import com.procedure.mobile.common.LoadingDialogManager
 import com.procedure.mobile.data.GlobalData
+import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.databinding.ActivityPsLoginBinding
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.showMessage
@@ -51,6 +52,7 @@ class PSLoginActivity : AppCompatActivity() {
         viewModel.loginSuccessEvent.observe(this) { result ->
             LoadingDialogManager.hide()
             GlobalData.loginInfo = result
+            UserInfo.USER_ID = "1234"
             startMainActivity()
         }
 

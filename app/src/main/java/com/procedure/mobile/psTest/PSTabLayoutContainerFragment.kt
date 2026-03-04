@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
+import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -138,6 +139,8 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
     /** 방금 원격으로 맞춘 시점 (ms). */
     @Volatile
     private var lastRemoteSyncTime: Long = 0
+
+    private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
 
     companion object {
         private const val KEY_WS_USER = "do_ws_user"
@@ -293,9 +296,23 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                        oldCtrLog?.apply {
+                            if (ctrlLog.ctrl.id == ctrl.id &&
+                                ctrlLog.ctrl.type == ctrl.type &&
+                                ctrlLog.doc.pageNo == doc.pageNo &&
+                                ctrlLog.doc.id == doc.id &&
+                                ctrlLog.doc.publishId == doc.publishId &&
+                                ctrlLog.value == value &&
+                                ctrlLog.user == user &&
+                                ctrlLog.createTime == createTime) return@collect
+                        }
+
                         ctrlLog.createTime = nowTimeKorea()
                         ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL.toString()
-                        if(ctrlLog.ctrl.type == "drawing") PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+                        if(ctrlLog.ctrl.type == "drawing") {
+                            Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
+                            PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
+                        }
 
                         if (isApplyingRemoteSync) return@collect
                         currentRoomId()?.let { rid ->
@@ -313,6 +330,8 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                                 Log.e("DO_WS", "send setForm failed: ${e.message}")
                             }
                         }
+
+                        oldCtrLog = ctrlLog
                     }
                 }
             }

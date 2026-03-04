@@ -245,9 +245,10 @@ class PSSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
+        Log.d(TAG, "sendUploadStroke(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
         // 1. meta JSON
         val strokeReq = StrokeRequest(
-            log.doc.publishId,
+            log.doc.publishId.toInt(),
             log.doc.pageNo,
             strokeInfo.id,
             strokeInfo.color,
@@ -258,7 +259,7 @@ class PSSendQueueManager(private val context: Context) {
         val metaJson = Gson().toJson(strokeReq)
 
         val metaBody = metaJson
-            .toRequestBody("application/json".toMediaType())
+            .toRequestBody("application/json; charset=utf-8".toMediaType())
 
         // 2. path binary (Short → ByteArray)
         val buffer = ByteBuffer
@@ -285,19 +286,26 @@ class PSSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        return apiService.deleteStroke(
-            StrokeRequest(
-                log.doc.id,
-                log.doc.pageNo,
-                strokeInfo.id,
-                null,
-                null,
-                null,
-                null,
-                UserInfo.USER_ID ?: "userid",
-                log.createTime ?: nowKorea()
-            )
+
+        Log.d(TAG, "sendDeleteStroke(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+
+        val requestObj = StrokeRequest(
+            log.doc.publishId.toInt(),
+            log.doc.pageNo,
+            strokeInfo.id,
+            null,
+            null,
+            null,
+            null,
+            UserInfo.USER_ID ?: "userid",
+            log.createTime ?: nowKorea()
         )
+
+        val json = Gson().toJson(requestObj)
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.deleteStroke(body)
     }
 
     private suspend fun sendUploadStrokeList(
@@ -314,7 +322,7 @@ class PSSendQueueManager(private val context: Context) {
             // 1. meta JSON
             if(strokeInfo.points.isEmpty()){
                 for(strokeReq in listStroke){
-                    if (strokeReq.TST_UNQ_KY_VAL == log.doc.publishId
+                    if (strokeReq.TST_UNQ_KY_VAL == log.doc.publishId.toInt()
                         && strokeReq.PAGE_NO == log.doc.pageNo
                         && strokeReq.STROKE_SEQ == strokeInfo.id) {
                         strokeReq.DLTPR_ID = UserInfo.USER_ID
@@ -323,8 +331,10 @@ class PSSendQueueManager(private val context: Context) {
                 }
             }
             else{
+                Log.d(TAG, "sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+
                 listStroke.add(StrokeRequest(
-                    log.doc.publishId,
+                    log.doc.publishId.toInt(),
                     log.doc.pageNo,
                     strokeInfo.id,
                     strokeInfo.color,
@@ -341,11 +351,11 @@ class PSSendQueueManager(private val context: Context) {
                 strokeInfo.points.forEach { buffer.putShort(it) }
 
                 val pathBody = buffer.array()
-                    .toRequestBody("application/octet-stream".toMediaType())
+                    .toRequestBody("application/json; charset=utf-8".toMediaType())
 
                 val pathPart = MultipartBody.Part.createFormData(
                     name = "files",
-                    filename = "stroke_${log.doc.publishId}${log.doc.pageNo}_${strokeInfo.id}.bin",
+                    filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id}.bin",
                     body = pathBody
                 )
 
