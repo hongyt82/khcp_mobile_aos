@@ -48,6 +48,11 @@ interface PSApiService {
         @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
     ): Response<String>
 
+    @GET("/api/strokes")
+    suspend fun getStrokes(
+        @Query("tstUnqKyVal") tstUnqKyVal: Int
+    ): Response<ResponseBody>
+
     @Multipart
     @POST("/api/strokes")
     suspend fun uploadStroke(

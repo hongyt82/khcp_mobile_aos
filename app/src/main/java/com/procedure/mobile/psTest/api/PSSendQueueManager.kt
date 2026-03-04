@@ -70,7 +70,7 @@ class PSSendQueueManager(private val context: Context) {
     fun enqueue(log: CtrlLog) {
         scope.launch {
             mutex.withLock { db.insert(log) }
-            Log.d(TAG, "insert db: ${log.ctrl.id}, ${log.value}")
+            Log.d(TAG, "ps insert db: ${log.ctrl.id}, ${log.value}")
             Log.d(TAG, "load processQueue() - enqueue()")
             processQueue()
         }
