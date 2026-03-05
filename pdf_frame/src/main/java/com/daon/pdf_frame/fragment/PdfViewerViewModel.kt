@@ -18,9 +18,6 @@ class PdfViewerViewModel : ViewModel() {
 
     val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
 
-    val eventChangeEditPageMode: MutableLiveData<Boolean> = MutableLiveData(false)
-    val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
-    val eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox> = MutableLiveData()
     var tempCameraBox:DO_EditableCameraBox? = null
 
     val eventChangeChattingView: MutableLiveData<Boolean> = MutableLiveData(false)

@@ -11,12 +11,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
 import android.view.animation.LinearInterpolator
-import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.recyclerview.widget.RecyclerView
-import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.CtrlInfo
@@ -25,14 +22,12 @@ import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PageTpl
-import com.daon.pdf_frame.data.PathDeltaData
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.toPathDelta
 import com.daon.pdf_frame.data.toString0
 import com.daon.pdf_frame.databinding.ListItemPdfPageBinding
-import com.google.gson.Gson
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlin.coroutines.resume
@@ -49,10 +44,9 @@ class PdfViewAdapter(
     private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,
-    private val eventChangeEditPageMode: MutableLiveData<Boolean>? = null,
-    private val eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null,
-    private val eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null,
-    private var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
+    private val listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null,
+    private val listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null,
+    private var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
@@ -126,12 +120,12 @@ class PdfViewAdapter(
 
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
-            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner, eventChangeEditPageMode)
+            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner)
             itemBinding.overlayContainer.overlayManager = overlayManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
-            itemBinding.overlayContainer.eventRequestCameraOpen = eventRequestCameraOpen
-            itemBinding.overlayContainer.eventRequestGalleryOpen = eventRequestGalleryOpen
-            itemBinding.overlayContainer.eventSetNACircleSlash = eventSetNACircleSlash
+            itemBinding.overlayContainer.listenerRequestCameraOpen = listenerRequestCameraOpen
+            itemBinding.overlayContainer.listenerRequestGalleryOpen = listenerRequestGalleryOpen
+            itemBinding.overlayContainer.listenerSetNACircleSlash = listenerSetNACircleSlash
 
             if(overlayManager.isInitialized){
                 itemBinding.overlayContainer.curPdfPageNum = 0
@@ -222,7 +216,7 @@ class PdfViewAdapter(
             }
             setDrawingControllerWithPageNo(position + 1)
             //list<strokeData> 를 전송
-            itemBinding.drawControllerView.eventChangePaths.observe(lifecycleOwner) { drawingInfos ->
+            itemBinding.drawControllerView.listenerChangePaths = { drawingInfos ->
                 //Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pair.first},paths:${pair.second.toPathDeltaList()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val listPathData = overlayManager.setPagePath(drawingInfos.pageNo, drawingInfos.paths, drawingInfos.pageDataSeq)
@@ -243,7 +237,7 @@ class PdfViewAdapter(
                 }
             }
             //개별 strokeData를 전송
-            itemBinding.drawControllerView.eventChangePath.observe(lifecycleOwner) { pair ->
+            itemBinding.drawControllerView.listenerChangePath = { pair ->
                 Log.d("test", "send Log onTouchEvent pageNo:${pair.first},path:${pair.second.toPathDelta()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val pageNo = pair.first
@@ -322,7 +316,12 @@ class PdfViewAdapter(
         fun recycle() {
             currentBoundPage = -1
         }
+
+        fun changeEditMode(editMode: Boolean) {
+            itemBinding.overlayContainer.changeEditPageMode(editMode)
+        }
     }
+
 
 
 }

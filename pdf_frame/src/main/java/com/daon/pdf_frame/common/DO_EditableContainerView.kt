@@ -26,9 +26,9 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     open var editMode: Boolean = false
         set(value) {
             field = value
-            invalidate()        // redraw
-            requestLayout()     // 필요시 layout
+            invalidate()
         }
+
     var isSelectedMode: Boolean = false
     var strokeWidthPx = 6f
 
@@ -41,8 +41,8 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     private var lastRawX = 0f
     private var lastRawY = 0f
 
-    val eventBtnClickedRemove = MutableLiveData<Unit>()
-    val eventChangeLayoutParams = MutableLiveData<Unit>()
+    var listenerRemove: (() -> Unit)? = null
+    var listenerChangeLayout: (() -> Unit)? = null
 
 
     // 오른쪽 아래 리사이즈 핸들 이미지
@@ -157,7 +157,7 @@ open class DO_EditableContainerView @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                if (resizing || isSelectedMode) eventChangeLayoutParams.postValue(Unit)
+                if (resizing || isSelectedMode) listenerChangeLayout?.invoke()
                 resizing = false
                 isSelectedMode = false
                 parent?.requestDisallowInterceptTouchEvent(false)
@@ -170,7 +170,7 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     private fun checkDeleteTouch(event: MotionEvent): Boolean {
         val inside = event.x in 0f..deleteBtnSize && event.y in 0f..deleteBtnSize
         if (inside) {
-            eventBtnClickedRemove.postValue(Unit)
+            listenerRemove?.invoke()
             return true
         }
         return false

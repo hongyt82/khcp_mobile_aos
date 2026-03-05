@@ -8,9 +8,7 @@ import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.FrameLayout
-import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
 
@@ -46,7 +44,7 @@ class DO_SatisfactionBox @JvmOverloads constructor(
     }
 
     var stateChangeListener: ((State) -> Unit)? = null
-    val stateLiveData = MutableLiveData<State>()
+    var listenerState: ((State) -> Unit)? = null
 
     var state: State = State.NONE
         set(value) {

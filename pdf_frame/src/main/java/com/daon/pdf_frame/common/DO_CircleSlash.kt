@@ -27,7 +27,6 @@ class DO_CircleSlash @JvmOverloads constructor(
         }
 
     var stateChangeListener: ((State) -> Unit)? = null
-    val stateLiveData = MutableLiveData<State>()
 
     init {
         setOnClickListener {

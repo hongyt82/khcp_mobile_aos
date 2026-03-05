@@ -34,8 +34,8 @@ class DrawingControllerView @JvmOverloads constructor(
     private var pageDataSeq:Long = 0
 
     private lateinit var drawingSettings: DrawingSettings
-    val eventChangePaths:MutableLiveData<DrawingInfosForPage> = MutableLiveData()
-    val eventChangePath:MutableLiveData<Pair<Int, StrokeData>> = MutableLiveData()
+    var listenerChangePaths:((DrawingInfosForPage) -> Unit)? = null
+    var listenerChangePath:((Pair<Int, StrokeData>) -> Unit)? = null
 
     var doEditing:Boolean = false
         private set(value) {
@@ -258,11 +258,11 @@ class DrawingControllerView @JvmOverloads constructor(
                 if (doEditing) {
                     originPaths.clear()
                     originPaths.addAll(getPaths())
-                    eventChangePaths.postValue(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
+                    listenerChangePaths?.invoke(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
 
                     if (drawingMode != DRAW_MODE.eraser){
                         Log.d("DRAW_TOUCH_EVET", "send eventChangePath")
-                        eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
+                        listenerChangePath?.invoke(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
                     }
                 }
                 doEditing = false
@@ -298,7 +298,7 @@ class DrawingControllerView @JvmOverloads constructor(
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble())
                 if (dist <= eraseRadius) {
                     Log.d("DRAW_TOUCH_EVET", "[erase] send eventChangePath")
-                    eventChangePath.postValue(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
+                    listenerChangePath?.invoke(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
 
                     iterator.remove()  // 해당 Path만 삭제
                     doEditing = true

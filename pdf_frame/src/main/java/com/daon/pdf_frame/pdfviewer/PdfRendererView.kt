@@ -52,6 +52,7 @@ import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.dialog.DialogInPdfPage
+import com.daon.pdf_frame.pdfviewer.PdfViewAdapter.PdfPageViewHolder
 import com.daon.pdf_frame.pdfviewer.util.CacheManager
 import com.daon.pdf_frame.pdfviewer.util.CacheStrategy
 import kotlinx.coroutines.CoroutineScope
@@ -153,10 +154,10 @@ class PdfRendererView @JvmOverloads constructor(
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
     fun getZoomScale(): Float = if (this::recyclerView.isInitialized) recyclerView.getZoomScale() else 1f
 
-    var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
-    var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
-    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
-    var eventSetNACircleSlash = MutableLiveData<List<TreeItem>>()
+    var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
+    var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
+    var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
+
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
 //    private var overlayProvider: ((Int) -> OverlayPageData<Any?>?)? = null
@@ -337,10 +338,9 @@ class PdfRendererView @JvmOverloads constructor(
             overlayManager,
             constraintsManager,
             drawingSettings,
-            eventChangeEditPageMode,
-            eventRequestCameraOpen,
-            eventRequestGalleryOpen,
-            eventSetNACircleSlash
+            listenerRequestCameraOpen,
+            listenerRequestGalleryOpen,
+            listenerSetNACircleSlash
         )
 
         recyclerView.apply {
@@ -393,7 +393,7 @@ class PdfRendererView @JvmOverloads constructor(
 
         pdfViewAdapter.ppcEvent = ppcEvent
 
-        eventSetNACircleSlash.observe(lifecycleOwner){ list ->
+        listenerSetNACircleSlash = { list ->
             setNACircleSlashInOverlayManager(list)
         }
     }
@@ -972,5 +972,15 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
         return listRadio
+    }
+
+    fun changeEditPageMode(editMode: Boolean) {
+        val rv = recyclerView ?: return
+
+        for (i in 0 until rv.childCount) {
+            val child = rv.getChildAt(i)
+            val holder = rv.getChildViewHolder(child) as? PdfPageViewHolder
+            holder?.changeEditMode(editMode)
+        }
     }
 }

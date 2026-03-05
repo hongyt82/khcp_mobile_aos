@@ -30,7 +30,7 @@ class DO_Calendar @JvmOverloads constructor(
     private val hasTime: Boolean
         get() = format.contains("H") || format.contains("h") || format.contains("m")
 
-    val eventChangeCalendarValue = MutableLiveData<String>()
+    var listenerChangeCalendarValue: ((String) -> Unit)? = null
 
     init {
         isClickable = true
@@ -63,7 +63,7 @@ class DO_Calendar @JvmOverloads constructor(
         ) { calendar ->
             val sdf = SimpleDateFormat(format, Locale.getDefault())
             text = sdf.format(calendar.time)
-            eventChangeCalendarValue.postValue(text.toString())
+            listenerChangeCalendarValue?.invoke(text.toString())
         }.show()
     }
 

@@ -2,7 +2,6 @@ package com.daon.pdf_frame.common
 
 import android.app.AlertDialog
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
@@ -23,12 +22,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.TextView
-import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
 import com.daon.pdf_frame.R
@@ -52,14 +48,12 @@ import com.daon.pdf_frame.data.PdfOverlayControl
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.data.TreeItem
-import com.daon.pdf_frame.dialog.DateTimePickerDialog
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.Calendar
 import org.mariuszgromada.math.mxparser.*
 import kotlin.collections.iterator
 import kotlin.math.abs
@@ -83,24 +77,14 @@ class OverlayControllerView @JvmOverloads constructor(
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
     private val SNAP_RANGE = 20.dp
-    private var eventChangeEditPageMode: MutableLiveData<Boolean>? = null
-    var eventRequestCameraOpen: MutableLiveData<DO_EditableCameraBox>? = null
-    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
-    var eventSetNACircleSlash: MutableLiveData<List<TreeItem>>? = null
+
+    var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
+    var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
+    var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
 
 
-    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, eventChangeEditPageMode: MutableLiveData<Boolean>? = null) {
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         this.lifecycleOwner = lifecycleOwner
-        this.eventChangeEditPageMode = eventChangeEditPageMode
-        eventChangeEditPageMode?.observe(lifecycleOwner) { editMode ->
-            for (ctrl in children) {
-                val info = ctrl.tag as ControlInfo
-                if (info.isAttachment){
-                    val ctrl = ctrl as DO_EditableContainerView
-                    ctrl.editMode = editMode
-                }
-            }
-        }
     }
 
     private fun findTypeFromView(view: View): ControllerType? {
@@ -360,10 +344,8 @@ class OverlayControllerView @JvmOverloads constructor(
 
             isChecked = (component.value == "y")
 
-            lifecycleOwner.let { owner ->
-                checkedLiveData.observe(owner) { newChecked ->
-                    isChecked = newChecked
-                }
+            listenerChecked = { newChecked ->
+                isChecked = newChecked
             }
         }
         add(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
@@ -610,8 +592,6 @@ class OverlayControllerView @JvmOverloads constructor(
             setBackgroundResource(R.drawable.border_textview)
 
             text = attachment.text?:""
-            editMode = eventChangeEditPageMode?.value?:false
-
 
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
@@ -639,7 +619,7 @@ class OverlayControllerView @JvmOverloads constructor(
             chageTextSize(containerHeight)
         }
 
-        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+        ctrl.listenerRemove = {
             overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
@@ -649,7 +629,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+        ctrl.listenerChangeLayout = {
             val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
             val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
             val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
@@ -691,16 +671,15 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_EditableCameraBox
 
         ctrl.apply {
-            editMode = eventChangeEditPageMode?.value?:false
 
-            this.eventRequestCameraOpen = this@OverlayControllerView.eventRequestCameraOpen
-            if (eventRequestCameraOpen == null) {
-                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestCameraOpen is null")
+            this.listenerRequestCameraOpen = this@OverlayControllerView.listenerRequestCameraOpen
+            if (listenerRequestCameraOpen == null) {
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment listenerRequestCameraOpen is null")
             }
 
-            this.eventRequestGalleryOpen = this@OverlayControllerView.eventRequestGalleryOpen
-            if(eventRequestGalleryOpen == null){
-                Log.d("event", "OverlayControllerView addCameraboxOnAttachment eventRequestGalleryOpen is null")
+            this.listenerRequestGalleryOpen = this@OverlayControllerView.listenerRequestGalleryOpen
+            if(listenerRequestGalleryOpen == null){
+                Log.d("event", "OverlayControllerView addCameraboxOnAttachment listenerRequestGalleryOpen is null")
             }
 
             val containerWidth = sizeContainer.width.toDouble()
@@ -730,7 +709,7 @@ class OverlayControllerView @JvmOverloads constructor(
             Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
         }
 
-        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+        ctrl.listenerRemove = {
             overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
@@ -740,7 +719,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+        ctrl.listenerChangeLayout={
             val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
             val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
             val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
@@ -755,8 +734,8 @@ class OverlayControllerView @JvmOverloads constructor(
                 height.toFloat())
         }
 
-        ctrl.eventRequestCameraOpen = eventRequestCameraOpen
-        ctrl.eventRequestGalleryOpen = eventRequestGalleryOpen
+        ctrl.listenerRequestCameraOpen = listenerRequestCameraOpen
+        ctrl.listenerRequestGalleryOpen = listenerRequestGalleryOpen
 
         addView(ctrl)
     }
@@ -773,7 +752,6 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_EditableAuditorBox(context)
         } as DO_EditableAuditorBox
         ctrl.apply {
-            editMode = eventChangeEditPageMode?.value?:false
 
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
@@ -795,13 +773,14 @@ class OverlayControllerView @JvmOverloads constructor(
 
             tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableAuditorBox,true)
 
+            Log.d("test", "add attachment x:${attachment.x} y:${attachment.y}")
             Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
             Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
 
             chageTextSize(containerHeight)
         }
 
-        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+        ctrl.listenerRemove = {
             overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
@@ -811,7 +790,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+        ctrl.listenerChangeLayout = {
             val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
             val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
             val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
@@ -927,7 +906,8 @@ class OverlayControllerView @JvmOverloads constructor(
             ppcEvent?.tryEmit(ctrlLog)
             overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
         }
-        eventSetNACircleSlash?.observe(lifecycleOwner) { list ->
+
+        listenerSetNACircleSlash = { list ->
             setNACircleSlash(list, component.id, ctrl)
         }
     }
@@ -948,7 +928,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private fun setNACircleSlashChildren(treeItem: TreeItem?=null){
         treeItem?.let { item ->
             item.children?.let { list ->
-                eventSetNACircleSlash?.postValue(list)
+                listenerSetNACircleSlash?.invoke(list)
             }
         }
     }
@@ -974,7 +954,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
-        ctrl.eventChangeCalendarValue.observe(lifecycleOwner) { value ->
+        ctrl.listenerChangeCalendarValue = { value ->
             val ctrlInfo = ctrl.tag as ControlInfo
 
             val ctrlLog = CtrlLog(
@@ -1059,10 +1039,8 @@ class OverlayControllerView @JvmOverloads constructor(
                 else -> state = DO_SatisfactionBox.State.NONE
             }
 
-            lifecycleOwner.let { owner ->
-                stateLiveData.observe(owner) { newState ->
-                    state = newState
-                }
+            listenerState = { newState ->
+                state = newState
             }
         }
 
@@ -1560,6 +1538,16 @@ class OverlayControllerView @JvmOverloads constructor(
                     }
                     break
                 }
+            }
+        }
+    }
+
+    fun changeEditPageMode(editMode: Boolean){
+        for (ctrl in children) {
+            val info = ctrl.tag as ControlInfo
+            if (info.isAttachment) {
+                val ctrl = ctrl as DO_EditableContainerView
+                ctrl.editMode = editMode
             }
         }
     }

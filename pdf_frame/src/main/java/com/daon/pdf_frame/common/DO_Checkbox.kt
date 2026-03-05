@@ -27,7 +27,8 @@ class DO_Checkbox @JvmOverloads constructor(
     private var uncheckedDrawable: Drawable? = null
     private var imageSize = 200
     private var imagePadding = 0
-    val checkedLiveData = MutableLiveData<Boolean>()
+
+    var listenerChecked : ((Boolean)->Unit)? = null
 
     init {
         val a = context.obtainStyledAttributes(attrs, R.styleable.DO_Checkbox)

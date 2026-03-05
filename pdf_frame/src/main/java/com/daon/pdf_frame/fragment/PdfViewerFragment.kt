@@ -106,10 +106,6 @@ class PdfViewerFragment : Fragment() {
         binding.viewModel = model
         binding.lifecycleOwner = viewLifecycleOwner
 
-        binding.pdfRenderView.eventChangeEditPageMode = model.eventChangeEditPageMode
-        binding.pdfRenderView.eventRequestCameraOpen = model.eventRequestCameraOpen
-        binding.pdfRenderView.eventRequestGalleryOpen = model.eventRequestGalleryOpen
-
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
         binding.editPageBarView.bindViewModel(this, viewLifecycleOwner)
@@ -137,12 +133,12 @@ class PdfViewerFragment : Fragment() {
             binding.menuBarView.showEditPageButton(overlayManager.isInitialized)
         }
 
-        model.eventRequestCameraOpen.observe(viewLifecycleOwner) { cameraBox ->
+        binding.pdfRenderView.listenerRequestCameraOpen = { cameraBox ->
             model.tempCameraBox = cameraBox
             checkCameraPermissionAndOpen()
         }
 
-        model.eventRequestGalleryOpen.observe(viewLifecycleOwner) { cameraBox ->
+        binding.pdfRenderView.listenerRequestGalleryOpen = { cameraBox ->
             model.tempCameraBox = cameraBox
             openGallery()
         }
@@ -239,7 +235,7 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.viewModel.eventBtnEditPage.observe(viewLifecycleOwner) {
             binding.searchBarView.viewModel.eventBtnClickedClose.postValue(Unit)
             binding.editPageBarView.visibility = View.VISIBLE
-            model.eventChangeEditPageMode.postValue(true)
+            binding.pdfRenderView.changeEditPageMode(true)
         }
 
         binding.menuBarView.viewModel.eventBtnShowGroupBox.observe(viewLifecycleOwner) {
@@ -294,7 +290,7 @@ class PdfViewerFragment : Fragment() {
     private fun initEditPageBarView() {
         binding.editPageBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
             binding.editPageBarView.visibility = View.GONE
-            model.eventChangeEditPageMode.postValue(false)
+            binding.pdfRenderView.changeEditPageMode(false)
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {

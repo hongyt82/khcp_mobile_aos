@@ -26,8 +26,9 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : DO_EditableContainerView(context, attrs) {
-    var eventRequestCameraOpen:MutableLiveData<DO_EditableCameraBox>? = null
-    var eventRequestGalleryOpen: MutableLiveData<DO_EditableCameraBox>? = null
+
+    var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
+    var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
 
     private val imageView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
@@ -73,16 +74,10 @@ class DO_EditableCameraBox @JvmOverloads constructor(
             .setItems(arrayOf("촬영", "앨범")) { _, which ->
                 when (which) {
                     0 -> {
-                        if (eventRequestCameraOpen == null) {
-                            Log.d("event", "eventRequestCameraOpen is null")
-                        }
-                        eventRequestCameraOpen?.postValue(this@DO_EditableCameraBox)
+                        listenerRequestCameraOpen?.invoke(this@DO_EditableCameraBox)
                     }
                     1 -> {
-                        if (eventRequestGalleryOpen == null) {
-                            Log.d("event", "eventRequestGalleryOpen is null")
-                        }
-                        eventRequestGalleryOpen?.postValue(this@DO_EditableCameraBox)
+                        listenerRequestGalleryOpen?.invoke(this@DO_EditableCameraBox)
                     }
                 }
             }
