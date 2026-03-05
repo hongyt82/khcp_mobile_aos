@@ -329,6 +329,9 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.addCameraBoxInPage(curPageNumber)
         }
 
+        binding.editPageBarView.viewModel.eventBtnClickedAddAuditorBox.observe(viewLifecycleOwner) {
+            binding.pdfRenderView.addAuditorBoxInPage(curPageNumber)
+        }
     }
 
     @OptIn(ExperimentalBadgeUtils::class)

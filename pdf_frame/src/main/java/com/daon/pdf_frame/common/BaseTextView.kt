@@ -13,7 +13,7 @@ open class BaseTextView  @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : AppCompatTextView(context, attrs, defStyleAttr), ChangeTextSizeFromPageSize {
     override val basePageHeight: Float = 690f
-    override val baseTextSize: Float = 11f
+    override var baseTextSize: Float = 11f
 
     init {
         includeFontPadding = false

@@ -180,7 +180,7 @@ class OverlayManager {
      *         (예: 페이지 번호가 유효하지 않거나, 오버레이 정보가 초기화되지 않은 경우)
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    fun addAttachmentCtrlInPage(pageNum:Int, type:String): Boolean{
+    fun addAttachmentCtrlInPage(pageNum: Int, type: DOAttachmentType): Boolean{
         if (cached != null) {
             if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
             val pt = getPageTpl(pageNum) ?: return false
@@ -192,14 +192,14 @@ class OverlayManager {
 
             val attachment = Attachment(
                 id = ctrlId,
-                type = type,
+                type = type.value,
                 url = null,
                 null,
                 text = "",
                 100f,
                 100f,
-                100f,
-                50f
+                if(type == DOAttachmentType.AUDITORBOX) 190f else 100f,
+                if(type == DOAttachmentType.AUDITORBOX) 78f else 50f
             )
 
             pt.attachments!!.add(attachment)

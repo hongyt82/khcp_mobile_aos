@@ -19,5 +19,6 @@ enum class ControllerType {
     searchResultBox,
     editableTextBox,
     editableCameraBox,
+    editableAuditorBox,
     buttonOXTN
 }

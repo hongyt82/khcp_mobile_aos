@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
+import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 
 /**
@@ -21,7 +22,12 @@ import com.daon.pdf_frame.interface_class.OverlayControl
 class DO_EditableTextBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs){
+) : DO_EditableContainerView(context, attrs), ChangeTextSizeFromPageSize{
+
+    override val basePageHeight = 690f
+    override val baseTextSize = 11f
+
+
     val editText: BaseTextView = BaseTextView(context).apply {
         setBackgroundColor(Color.TRANSPARENT)
         isSingleLine = false
@@ -100,6 +106,10 @@ class DO_EditableTextBox @JvmOverloads constructor(
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         return editMode   // true면 EditText 터치 차단 → 이동/리사이즈 동작
+    }
+
+    override fun chageTextSize(pageHeightPx: Double) {
+        editText.chageTextSize(pageHeightPx)
     }
 }
 

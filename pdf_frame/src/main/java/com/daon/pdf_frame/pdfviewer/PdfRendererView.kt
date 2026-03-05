@@ -37,10 +37,10 @@ import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsManager
-import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.ControllInfo
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOAttachmentType
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
@@ -816,7 +816,7 @@ class PdfRendererView @JvmOverloads constructor(
     fun addTextBoxInPage(pageIndex:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        if(overlayManager.addAttachmentCtrlInPage(pageIndex, "text")){
+        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.TEXT)){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }
@@ -827,7 +827,18 @@ class PdfRendererView @JvmOverloads constructor(
     fun addCameraBoxInPage(pageIndex:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        if(overlayManager.addAttachmentCtrlInPage(pageIndex, "camera")){
+        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.CAMERA)){
+            pdfViewAdapter.notifyDataSetChanged()
+            return true
+        }
+
+        return false
+    }
+
+    fun addAuditorBoxInPage(pageIndex:Int): Boolean {
+        if (!overlayManager.isInitialized) return false
+
+        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)){
             pdfViewAdapter.notifyDataSetChanged()
             return true
         }

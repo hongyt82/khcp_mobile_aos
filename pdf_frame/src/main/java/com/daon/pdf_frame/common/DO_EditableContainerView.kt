@@ -27,6 +27,8 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     var isSelectedMode: Boolean = false
     var strokeWidthPx = 6f
 
+    var editableChangeSize: Boolean = true
+
     private val handleSize = 40.dp
     private val deleteBtnSize = 48.dp
 
@@ -77,23 +79,25 @@ open class DO_EditableContainerView @JvmOverloads constructor(
         }
     }
 
-    override fun onDraw(canvas: Canvas) {
-        super.onDraw(canvas)
+    override fun dispatchDraw(canvas: Canvas) {
+        super.dispatchDraw(canvas)
 
         if (!editMode) return
 
         // 테두리
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), borderPaint)
 
-        // 오른쪽 아래 리사이즈 핸들
-        val hx = width.toFloat()
-        val hy = height.toFloat()
-        val left = hx - handleSize
-        val top = hy - handleSize
-        val right = hx
-        val bottom = hy
-        val destRect = RectF(left, top, right, bottom)
-        canvas.drawBitmap(resizeBitmap, null, destRect, null)
+        if(editableChangeSize) {
+            // 오른쪽 아래 리사이즈 핸들
+            val hx = width.toFloat()
+            val hy = height.toFloat()
+            val left = hx - handleSize
+            val top = hy - handleSize
+            val right = hx
+            val bottom = hy
+            val destRect = RectF(left, top, right, bottom)
+            canvas.drawBitmap(resizeBitmap, null, destRect, null)
+        }
 
         // 삭제 버튼 왼쪽 위
         val deleteLeft = 0f
@@ -168,6 +172,7 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     }
 
     private fun isTouchedResizeHandle(tx: Float, ty: Float): Boolean {
+        if(editableChangeSize==false) return false
         val hx = width.toFloat()
         val hy = height.toFloat()
         val left = hx - handleSize

@@ -224,10 +224,7 @@ class OverlayControllerView @JvmOverloads constructor(
             layoutParams = params
 
             if (controller is ChangeTextSizeFromPageSize) {
-                val orientation = resources.configuration.orientation
-
                 val tv = controller as ChangeTextSizeFromPageSize
-
                 val containerWidth = sizeContainer.width.toDouble()
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
                 tv.chageTextSize(containerHeight)
@@ -278,6 +275,13 @@ class OverlayControllerView @JvmOverloads constructor(
             params.topMargin = ypos
 
             layoutParams = params
+
+            if (controller is ChangeTextSizeFromPageSize) {
+                val tv = controller as ChangeTextSizeFromPageSize
+                val containerWidth = sizeContainer.width.toDouble()
+                val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+                tv.chageTextSize(containerHeight)
+            }
         }
     }
 
@@ -326,6 +330,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     when (DOAttachmentType.from(attachment.type)) {
                         DOAttachmentType.TEXT -> addTextboxOnAttachment(context, attachment, curPageNum, pagesize)
                         DOAttachmentType.CAMERA -> addCameraboxOnAttachment(context, attachment, curPageNum, pagesize)
+                        DOAttachmentType.AUDITORBOX -> addAuditorBoxOnAttachment(context, attachment, curPageNum, pagesize)
                     }
                 }
             }
@@ -496,6 +501,10 @@ class OverlayControllerView @JvmOverloads constructor(
                     else -> inputType = InputType.TYPE_CLASS_TEXT
                 }
             }
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+            chageTextSize(containerHeight)
         }
         add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
 
@@ -626,6 +635,8 @@ class OverlayControllerView @JvmOverloads constructor(
 
             Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
             Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+
+            chageTextSize(containerHeight)
         }
 
         ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
@@ -746,6 +757,78 @@ class OverlayControllerView @JvmOverloads constructor(
 
         ctrl.eventRequestCameraOpen = eventRequestCameraOpen
         ctrl.eventRequestGalleryOpen = eventRequestGalleryOpen
+
+        addView(ctrl)
+    }
+
+    private fun addAuditorBoxOnAttachment(context: Context,
+                                          attachment: Attachment,
+                                          pageNo: Int,
+                                          pageSize: SizePt
+    ){
+        val ctrl = controlPool.acquire(
+            ControllerType.editableAuditorBox,
+            context
+        ) {
+            DO_EditableAuditorBox(context)
+        } as DO_EditableAuditorBox
+        ctrl.apply {
+            editMode = eventChangeEditPageMode?.value?:false
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+
+            val params = LayoutParams(
+                width, // width(px)
+                height  // height(px)
+            )
+
+            params.marginStart = xpos
+            params.topMargin = ypos
+
+            layoutParams = params
+
+            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableAuditorBox,true)
+
+            Log.d("test", "add attachment containerWidth:${containerWidth} containerHeight:${containerHeight}")
+            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
+
+            chageTextSize(containerHeight)
+        }
+
+        ctrl.eventBtnClickedRemove.observe(lifecycleOwner){
+            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
+
+            ctrl.post {
+                this.removeView(ctrl)
+                this.requestLayout()
+                this.postInvalidateOnAnimation()
+            }
+        }
+
+        ctrl.eventChangeLayoutParams.observe(lifecycleOwner){
+            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+
+            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                xpos.toFloat(),
+                ypos.toFloat(),
+                width.toFloat(),
+                height.toFloat())
+        }
+
+        ctrl.setOnClickListener {
+
+        }
 
         addView(ctrl)
     }
@@ -884,6 +967,10 @@ class OverlayControllerView @JvmOverloads constructor(
         ctrl.apply {
             bind(component.id)
             setValue(component.value)
+
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+            chageTextSize(containerHeight)
         }
 
         add(component, pageNo, pageSize, ControllerType.calendar, ctrl)

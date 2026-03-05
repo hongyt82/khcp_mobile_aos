@@ -23,5 +23,7 @@ class EditPageBarView   @JvmOverloads constructor(
         //initControllers(lifecycleOwner)
     }
 
-
+    fun showAuditorBox(inShow: Boolean) {
+        binding.layoutAddAuditorbox.visibility = if (inShow) VISIBLE else GONE
+    }
 }
