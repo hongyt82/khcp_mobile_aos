@@ -81,6 +81,9 @@ class PdfRendererView @JvmOverloads constructor(
 
     private lateinit var userPermission: USER_PERMISSION
 
+    var editMode: Boolean = false
+        private set
+
     companion object {
         private const val LOG_TAG = "PdfRendererCore"
 
@@ -975,6 +978,8 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun changeEditPageMode(editMode: Boolean) {
+        if (this.editMode == editMode) return
+        this.editMode = editMode
         val rv = recyclerView ?: return
 
         for (i in 0 until rv.childCount) {
