@@ -827,7 +827,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.setOnClickListener {
-
+            ctrl.showInpuDialog()
         }
 
         addView(ctrl)

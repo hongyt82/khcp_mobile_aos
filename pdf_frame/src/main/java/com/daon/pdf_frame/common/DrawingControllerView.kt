@@ -258,11 +258,11 @@ class DrawingControllerView @JvmOverloads constructor(
                 if (doEditing) {
                     originPaths.clear()
                     originPaths.addAll(getPaths())
-                    eventChangePaths.value = DrawingInfosForPage(pageNo, getPaths(), pageDataSeq)
+                    eventChangePaths.postValue(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
 
                     if (drawingMode != DRAW_MODE.eraser){
                         Log.d("DRAW_TOUCH_EVET", "send eventChangePath")
-                        eventChangePath.value = Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel())
+                        eventChangePath.postValue(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
                     }
                 }
                 doEditing = false
@@ -298,7 +298,7 @@ class DrawingControllerView @JvmOverloads constructor(
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble())
                 if (dist <= eraseRadius) {
                     Log.d("DRAW_TOUCH_EVET", "[erase] send eventChangePath")
-                    eventChangePath.value = Pair(pageNo, StrokeData(strokdata.id, Path(), Paint()))
+                    eventChangePath.postValue(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
 
                     iterator.remove()  // 해당 Path만 삭제
                     doEditing = true

@@ -3,7 +3,11 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import androidx.appcompat.app.AppCompatActivity
+import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.ViewAuditorBoxBinding
+import com.daon.pdf_frame.dialog.AuditorBoxDialog
+import com.daon.pdf_frame.dialog.SignatureDialog
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 
@@ -52,6 +56,8 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         binding.titleName.baseTextSize = baseTextSize
         binding.titleConformance.baseTextSize = baseTextSize
         binding.titleDateTime.baseTextSize = baseTextSize
+
+        binding.tvDateTime.text = nowKorea(" yyyy.MM.dd ")
     }
 
     override fun chageTextSize(pageHeightPx: Double) {
@@ -62,5 +68,10 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         binding.titleName.chageTextSize(pageHeightPx)
         binding.titleConformance.chageTextSize(pageHeightPx)
         binding.titleDateTime.chageTextSize(pageHeightPx)
+    }
+
+    fun showInpuDialog(){
+        val dialog = AuditorBoxDialog()
+        dialog.show((context as AppCompatActivity).supportFragmentManager, "AuditorBoxDialog")
     }
 }

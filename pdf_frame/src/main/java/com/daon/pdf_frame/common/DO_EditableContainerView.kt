@@ -24,6 +24,11 @@ open class DO_EditableContainerView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
     open var editMode: Boolean = false
+        set(value) {
+            field = value
+            invalidate()        // redraw
+            requestLayout()     // 필요시 layout
+        }
     var isSelectedMode: Boolean = false
     var strokeWidthPx = 6f
 
