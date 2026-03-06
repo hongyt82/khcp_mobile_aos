@@ -9,12 +9,12 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
+import com.daon.pdf_frame.data.AUDITOR_INFO
+import com.daon.pdf_frame.data.SATISFACTION_TYPE
+import com.daon.pdf_frame.data.WPHP_TYPE
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.ViewAuditorBoxBinding
-import com.daon.pdf_frame.dialog.AUDITOR_INFO
 import com.daon.pdf_frame.dialog.AuditorBoxDialog
-import com.daon.pdf_frame.dialog.SATISFACTION_TYPE
-import com.daon.pdf_frame.dialog.WPHP_TYPE
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 import com.google.gson.Gson
@@ -29,7 +29,7 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
 
     private lateinit var binding:ViewAuditorBoxBinding
 
-    private var valueInfo:AUDITOR_INFO = AUDITOR_INFO()
+    private var valueInfo: AUDITOR_INFO = AUDITOR_INFO()
 
     var listenerChangeValues:((AUDITOR_INFO)-> Unit)? = null
 

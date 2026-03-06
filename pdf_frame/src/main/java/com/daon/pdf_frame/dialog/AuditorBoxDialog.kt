@@ -1,10 +1,7 @@
 package com.daon.pdf_frame.dialog
 
 import android.content.Context
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.text.Editable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,7 +11,9 @@ import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.fragment.app.DialogFragment
 import com.daon.pdf_frame.R
-import com.daon.pdf_frame.data.nowKorea
+import com.daon.pdf_frame.data.AUDITOR_INFO
+import com.daon.pdf_frame.data.SATISFACTION_TYPE
+import com.daon.pdf_frame.data.WPHP_TYPE
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -93,29 +92,3 @@ class AuditorBoxDialog(
     }
 }
 
-enum class WPHP_TYPE(val value:String){
-    none("empty"),
-    WP("wp"),
-    HP("hp"),
-
-}
-
-enum class SATISFACTION_TYPE(val value: String){
-    none("empty"),
-    Satisfaction("y"),
-    Dissatisfaction("n")
-}
-
-data class AUDITOR_INFO(
-    var wphp: String = WPHP_TYPE.none.value,
-    var date:String = nowKorea("yyyy.MM.dd"),
-    var name:String?=null,
-    var satisfaction: String = SATISFACTION_TYPE.none.value
-) {
-    fun set(ai: AUDITOR_INFO){
-        wphp = ai.wphp
-        date = ai.date
-        name = ai.name
-        satisfaction = ai.satisfaction
-    }
-}

@@ -129,12 +129,11 @@ open class EditableContainerView @JvmOverloads constructor(
                     isSelectedMode = true
                     bringToFront()
                 }
-                else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                else
                     pointerIcon = PointerIcon.getSystemIcon(
                         context,
                         PointerIcon.TYPE_TOP_LEFT_DIAGONAL_DOUBLE_ARROW
                     )
-                }
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -175,7 +174,7 @@ open class EditableContainerView @JvmOverloads constructor(
     }
 
     private fun isTouchedResizeHandle(tx: Float, ty: Float): Boolean {
-        if(editableChangeSize==false) return false
+        if(!editableChangeSize) return false
         val hx = width.toFloat()
         val hy = height.toFloat()
         val left = hx - handleSize
