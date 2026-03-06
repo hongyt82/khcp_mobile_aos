@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.RectF
 import android.os.Build
 import android.text.Editable
 import android.text.InputType
@@ -187,23 +188,23 @@ class OverlayControllerView @JvmOverloads constructor(
 
     private fun setSizeChangedControl(component: Component,
                                       pageSize: SizePt,
-                                      controller: View){
+                                      controller: View): RectF {
         controller.apply {
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, component.width).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, component.height).toInt()
+            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
+            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
+            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
+            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
 
             val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
+                width.toInt(), // width(px)
+                height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos
-            params.topMargin = ypos
+            params.marginStart = xpos.toInt()
+            params.topMargin = ypos.toInt()
 
             layoutParams = params
 
@@ -213,50 +214,53 @@ class OverlayControllerView @JvmOverloads constructor(
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
                 tv.chageTextSize(containerHeight)
             }
+            return RectF(xpos, ypos, xpos+width, ypos+height)
         }
     }
 
-    private fun setSizeChangedControl(searchLineInfo: SearchLineInfo, controller: View){
+    private fun setSizeChangedControl(searchLineInfo: SearchLineInfo, controller: View):RectF{
         controller.apply {
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
 
-            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble()).toInt()
-            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble()).toInt()
-            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble()).toInt()
-            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()).toInt()
+            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
 
             val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
+                width.toInt(), // width(px)
+                height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos
-            params.topMargin = ypos
+            params.marginStart = xpos.toInt()
+            params.topMargin = ypos.toInt()
 
             layoutParams = params
+
+            return RectF(xpos, ypos, xpos+width, ypos+height)
         }
     }
 
     private fun setSizeChangedControl(attachment: Attachment,
                                       pageSize: SizePt,
-                                      controller: View){
+                                      controller: View):RectF{
         controller.apply {
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble()).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble()).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble()).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble()).toInt()
+            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
 
             val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
+                width.toInt(), // width(px)
+                height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos
-            params.topMargin = ypos
+            params.marginStart = xpos.toInt()
+            params.topMargin = ypos.toInt()
 
             layoutParams = params
 
@@ -266,6 +270,8 @@ class OverlayControllerView @JvmOverloads constructor(
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
                 tv.chageTextSize(containerHeight)
             }
+
+            return RectF(xpos, ypos, xpos+width, ypos+height)
         }
     }
 
@@ -349,7 +355,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 isChecked = newChecked
             }
         }
-        add(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
             if (checkRadioButtons(ctrlInfo, ctrl.isChecked)) return@setOnClickListener
@@ -490,7 +496,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)
             chageTextSize(containerHeight)
         }
-        add(component, pageNo, pageSize, ControllerType.textbox, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.textbox, ctrl)
 
         ctrl.setOnClickListener {
             if(ctrlType == DO_TEXTBOX_TYPE.number) {
@@ -596,30 +602,11 @@ class OverlayControllerView @JvmOverloads constructor(
 
             text = attachment.text?:""
 
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+            val rc = setSizeChangedControl(attachment, pageSize, ctrl)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableTextBox,true)
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble()).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble()).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble()).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble()).toInt()
-
-            val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableTextBox,true)
-
-            Log.d("test", "add attachment id:${attachment.id} containerWidth:${containerWidth} containerHeight:${containerHeight}")
-            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
-
-            chageTextSize(containerHeight)
+            Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
+            Log.d("test", "addCameraboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
         }
 
         ctrl.listenerRemove = {
@@ -633,10 +620,12 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout = {
-            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
-            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
-            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
-            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+            val params = ctrl.layoutParams as FrameLayout.LayoutParams
+
+            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
+            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
+            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
+            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
 
             Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
 
@@ -663,6 +652,10 @@ class OverlayControllerView @JvmOverloads constructor(
         addView(ctrl)
     }
 
+    private fun changePosAndSizeAttachmentCtrlInPage(){
+
+    }
+
     private fun addCameraboxOnAttachment(context: Context,
                                        attachment: Attachment,
                                        pageNo: Int,
@@ -687,31 +680,14 @@ class OverlayControllerView @JvmOverloads constructor(
                 Log.d("event", "OverlayControllerView addCameraboxOnAttachment listenerRequestGalleryOpen is null")
             }
 
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+            val rc = setSizeChangedControl(attachment, pageSize, ctrl)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableCameraBox,true)
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble()).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble()).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble()).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble()).toInt()
-
-            val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
+            Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
+            Log.d("test", "addCameraboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
 
             if (!attachment.imagePath.isNullOrEmpty()) setFilePath(attachment.imagePath!!)
             //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
-
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableCameraBox, true)
-
-            Log.d("test", "add attachment id:${attachment.id} containerWidth:${containerWidth} containerHeight:${containerHeight}")
-            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
         }
 
         ctrl.listenerRemove = {
@@ -725,10 +701,12 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout={
-            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
-            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
-            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
-            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+            val params = ctrl.layoutParams as FrameLayout.LayoutParams
+
+            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
+            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
+            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
+            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
 
             Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
 
@@ -760,35 +738,16 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_EditableAuditorBox
         ctrl.apply {
             bind(attachment.id)
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble()).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble()).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble()).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble()).toInt()
+            val rc = setSizeChangedControl(attachment, pageSize, ctrl)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableAuditorBox,true)
 
-            val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
+            Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
+            Log.d("test", "addAuditorBoxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
 
             attachment.text?.let {
-                setValue(it)
+                if (it.isNotEmpty()) setValue(it)
             }
-
-            tag = ControlInfo(attachment.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, ControllerType.editableAuditorBox,true)
-
-            Log.d("test", "add attachment id:${attachment.id} x:${attachment.x} y:${attachment.y}")
-            Log.d("test", "add attachment id:${attachment.id} containerWidth:${containerWidth} containerHeight:${containerHeight}")
-            Log.d("test", "add attachment id:${attachment.id} xpos:${xpos} ypos:${ypos} width:${width} height:${height}")
-
-            chageTextSize(containerHeight)
         }
 
         ctrl.listenerRemove = {
@@ -802,10 +761,12 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout = {
-            val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
-            val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
-            val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
-            val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
+            val params = ctrl.layoutParams as FrameLayout.LayoutParams
+
+            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
+            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
+            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
+            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
 
             Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
 
@@ -896,7 +857,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 else -> state = DO_CircleSlash.State.None
             }
         }
-        add(component, pageNo, pageSize, ControllerType.circleSlash, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.circleSlash, ctrl)
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
             var value = "none"
@@ -974,7 +935,7 @@ class OverlayControllerView @JvmOverloads constructor(
             chageTextSize(containerHeight)
         }
 
-        add(component, pageNo, pageSize, ControllerType.calendar, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.calendar, ctrl)
         ctrl.listenerChangeCalendarValue = { value ->
             val ctrlInfo = ctrl.tag as ControlInfo
 
@@ -1017,7 +978,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
         }
-        add(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
         ctrl.onSignatureSaved = { bitmap ->
             lifecycleOwner.lifecycleScope.launch {
             val value = encodeBitmapToBase64(bitmap)
@@ -1065,7 +1026,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        add(component, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
 
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -1118,7 +1079,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        add(component, pageNo, pageSize, ControllerType.buttonOXTN, ctrl)
+        addCmponent(component, pageNo, pageSize, ControllerType.buttonOXTN, ctrl)
 
         ctrl.setOnValueChangeListener { ctrlId, state ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -1168,24 +1129,9 @@ class OverlayControllerView @JvmOverloads constructor(
             DO_SearchResultBox(context)
         } as DO_SearchResultBox
         ctrl.apply {
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
+            val rc = setSizeChangedControl(searchLineInfo, ctrl)
 
-            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble()).toInt()
-            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble()).toInt()
-            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble()).toInt()
-            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble()).toInt()
-
-            val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo("00000000000000", xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(),
+            tag = ControlInfo("00000000000000", rc.left, rc.top, rc.width(), rc.height(),
                 pageNo, ControllerType.searchResultBox)
         }
         addView(ctrl)
@@ -1194,31 +1140,15 @@ class OverlayControllerView @JvmOverloads constructor(
 
 
 
-    private fun add(component: Component,
-                    pageNo: Int,
-                    pageSize: SizePt,
-                    type: ControllerType,
-                    controller: View
+    private fun addCmponent(component: Component,
+                            pageNo: Int,
+                            pageSize: SizePt,
+                            type: ControllerType,
+                            controller: View
     ):PdfOverlayControl {
         controller.apply {
-            val containerWidth = sizeContainer.width.toDouble()
-            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
-
-            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x).toInt()
-            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y).toInt()
-            val width = comSizeScreen(pageSize.w, containerWidth, component.width).toInt()
-            val height = comSizeScreen(pageSize.h, containerHeight, component.height).toInt()
-
-            val params = LayoutParams(
-                width, // width(px)
-                height  // height(px)
-            )
-
-            params.marginStart = xpos
-            params.topMargin = ypos
-
-            layoutParams = params
-            tag = ControlInfo(component.id, xpos.toFloat(), ypos.toFloat(), width.toFloat(), height.toFloat(), pageNo, type)
+            val rc = setSizeChangedControl(component, pageSize, controller)
+            tag = ControlInfo(component.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, type)
         }
         addView(controller)
 

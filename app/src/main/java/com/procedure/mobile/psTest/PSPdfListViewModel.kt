@@ -90,7 +90,8 @@ class PSPdfListViewModel : ViewModel() {
                 constraintsInfo =
                     Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = jsonResponse.PDF_PATH
-
+                //val newPath = pdfPath.replace("211.248.231.206", "218.157.239.4") //임시
+                //downloadPdf(newPath)
                 downloadPdf(pdfPath)
 
 //            val pdfresponse = apiService.downloadFile(
