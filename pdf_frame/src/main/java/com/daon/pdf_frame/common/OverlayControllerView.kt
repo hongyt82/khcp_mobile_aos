@@ -277,6 +277,26 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    private fun changePosAndSizeAttachmentCtrlInPage(pageSize: SizePt, ctrl:View, pageNo: Int, ctrlId:String){
+        val containerWidth = sizeContainer.width.toDouble()
+        val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+        val xpos = comSizeScreen(containerWidth, pageSize.w, ctrl.x.toDouble())
+        val ypos = comSizeScreen(containerHeight, pageSize.h, ctrl.y.toDouble())
+        val width = comSizeScreen(containerWidth, pageSize.w, ctrl.width.toDouble())
+        val height = comSizeScreen(containerHeight, pageSize.h, ctrl.height.toDouble())
+
+        Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${ctrlId}, x=${xpos}, y=${ypos}, w=${width}, h=${height}) containerWidth=${containerWidth}")
+
+        overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+            pageNo,
+            ctrlId,
+            xpos,
+            ypos,
+            width,
+            height)
+    }
+
     private fun loadControls(layoutWidth:Int, layoutHeight:Int){
         sizeContainer = Size(layoutWidth, layoutHeight)
         curPageTpl?.let { pageTpl ->
@@ -608,21 +628,7 @@ class OverlayControllerView @JvmOverloads constructor(
             tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableTextBox,true)
 
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
-            Log.d("test", "addCameraboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
-        }
-
-        ctrl.listenerRemove = {
-            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
-
-            ctrl.post {
-                this.removeView(ctrl)
-                this.requestLayout()
-                this.postInvalidateOnAnimation()
-            }
-        }
-
-        ctrl.listenerChangeLayout = {
-            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
+            Log.d("test", "addTextboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
         }
 
         ctrl.setOnClickListener {
@@ -636,24 +642,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        addView(ctrl)
-    }
-
-    private fun changePosAndSizeAttachmentCtrlInPage(pageSize: SizePt, ctrl:View, pageNo: Int, ctrlId:String){
-        val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
-        val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
-        val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
-        val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
-
-        Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${ctrlId}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
-
-        overlayManager?.changePosAndSizeAttachmentCtrlInPage(
-            pageNo,
-            ctrlId,
-            xpos,
-            ypos,
-            width,
-            height)
+        addAttachment(ctrl, pageNo, attachment, pageSize)
     }
 
     private fun addCameraboxOnAttachment(context: Context,
@@ -690,24 +679,10 @@ class OverlayControllerView @JvmOverloads constructor(
             //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
         }
 
-        ctrl.listenerRemove = {
-            overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
-
-            ctrl.post {
-                this.removeView(ctrl)
-                this.requestLayout()
-                this.postInvalidateOnAnimation()
-            }
-        }
-
-        ctrl.listenerChangeLayout={
-            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
-        }
-
         ctrl.listenerRequestCameraOpen = listenerRequestCameraOpen
         ctrl.listenerRequestGalleryOpen = listenerRequestGalleryOpen
 
-        addView(ctrl)
+        addAttachment(ctrl, pageNo, attachment, pageSize)
     }
 
     private fun addAuditorBoxOnAttachment(context: Context,
@@ -735,6 +710,22 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
+        ctrl.setOnClickListener {
+            ctrl.showInpuDialog()
+        }
+
+        ctrl.listenerChangeValues = { values ->
+            overlayManager?.changeTextAttachmentCtrlInPage(
+                pageNo,
+                attachment.id,
+                ctrl.getValue()
+            )
+        }
+
+        addAttachment(ctrl, pageNo, attachment, pageSize)
+    }
+
+    private fun addAttachment(ctrl: EditableContainerView, pageNo: Int, attachment: Attachment, pageSize: SizePt){
         ctrl.listenerRemove = {
             overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
@@ -747,18 +738,6 @@ class OverlayControllerView @JvmOverloads constructor(
 
         ctrl.listenerChangeLayout = {
             changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
-        }
-
-        ctrl.setOnClickListener {
-            ctrl.showInpuDialog()
-        }
-
-        ctrl.listenerChangeValues = { values ->
-            overlayManager?.changeTextAttachmentCtrlInPage(
-                pageNo,
-                attachment.id,
-                ctrl.getValue()
-            )
         }
 
         addView(ctrl)
