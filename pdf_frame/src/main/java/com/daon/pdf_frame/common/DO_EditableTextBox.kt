@@ -22,11 +22,24 @@ import com.daon.pdf_frame.interface_class.OverlayControl
 class DO_EditableTextBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs), ChangeTextSizeFromPageSize{
+) : DO_EditableContainerView(context, attrs), ChangeTextSizeFromPageSize, OverlayControl{
 
     override val basePageHeight = 690f
     override val baseTextSize = 11f
 
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
+    override fun getValue(): String {
+        TODO("Not yet implemented")
+    }
+
+    override fun setValue(value: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun reset() {
+        TODO("Not yet implemented")
+    }
 
     val editText: BaseTextView = BaseTextView(context).apply {
         setBackgroundColor(Color.TRANSPARENT)

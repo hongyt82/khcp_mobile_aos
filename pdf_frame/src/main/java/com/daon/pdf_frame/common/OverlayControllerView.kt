@@ -474,6 +474,7 @@ class OverlayControllerView @JvmOverloads constructor(
             setBackgroundResource(R.drawable.border_textview)
             gravity = Gravity.CENTER
             text = component.value
+            ctrl.ctrlType = ctrlType
 
             component.option?.let{ option ->
                 when(option){

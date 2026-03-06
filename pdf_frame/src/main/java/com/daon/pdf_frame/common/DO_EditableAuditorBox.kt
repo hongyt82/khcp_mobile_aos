@@ -1,26 +1,35 @@
 package com.daon.pdf_frame.common
 
 import android.content.Context
+import android.graphics.Color
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.ViewAuditorBoxBinding
+import com.daon.pdf_frame.dialog.AUDITOR_INFO
 import com.daon.pdf_frame.dialog.AuditorBoxDialog
+import com.daon.pdf_frame.dialog.SATISFACTION_TYPE
 import com.daon.pdf_frame.dialog.SignatureDialog
+import com.daon.pdf_frame.dialog.WPHP_TYPE
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
+import com.google.gson.Gson
 
 class DO_EditableAuditorBox  @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : DO_EditableContainerView(context, attrs), OverlayControl, ChangeTextSizeFromPageSize {
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
-    private var value:String = ""
     override val basePageHeight = 690f
     override val baseTextSize = 8f
 
     private lateinit var binding:ViewAuditorBoxBinding
+
+    private var valueInfo:AUDITOR_INFO = AUDITOR_INFO()
 
     init {
         binding = ViewAuditorBoxBinding.inflate(
@@ -36,14 +45,18 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         this.controlId = controlId
     }
 
-    override fun getValue(): String = value
+    override fun getValue(): String{
+        return Gson().toJson(valueInfo)
+    }
 
     override fun setValue(value: String) {
-        this.value = value
+        val ai = Gson().fromJson(value, AUDITOR_INFO::class.java)
+        valueInfo.set(ai)
+        setCtrlWithValue()
     }
 
     override fun reset() {
-        value = ""
+        //value = ""
     }
 
     private fun initControllers(){
@@ -71,7 +84,38 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
     }
 
     fun showInpuDialog(){
-        val dialog = AuditorBoxDialog()
+        val dialog = AuditorBoxDialog(context, valueInfo) { auditorInfo ->
+            valueInfo.set(auditorInfo)
+            setCtrlWithValue()
+        }
         dialog.show((context as AppCompatActivity).supportFragmentManager, "AuditorBoxDialog")
+    }
+
+    private fun setCtrlWithValue(){
+        binding.tvWPHP.text = setWPHPtext()
+        binding.tvName.text = valueInfo.name
+        binding.tvDateTime.text = valueInfo.date
+        binding.tvConformance.text = when (valueInfo.satisfaction) {
+            SATISFACTION_TYPE.Satisfaction.value -> "만족"
+            SATISFACTION_TYPE.Dissatisfaction.value -> "불만족"
+            else -> ""
+        }
+    }
+
+    private fun setWPHPtext(): SpannableString {
+        val text = " WP/HP "
+        val spannable = SpannableString(text)
+        when(valueInfo.wphp){
+            WPHP_TYPE.WP.value -> {
+                spannable.setSpan(ForegroundColorSpan(Color.RED), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                spannable.setSpan(ForegroundColorSpan(Color.LTGRAY), 3, text.length-1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            WPHP_TYPE.HP.value -> {
+                spannable.setSpan(ForegroundColorSpan(Color.LTGRAY), 0, 4, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                spannable.setSpan(ForegroundColorSpan(Color.RED), 5, text.length-1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+                else -> spannable.setSpan(ForegroundColorSpan(Color.RED), 0, text.length-1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return spannable
     }
 }

@@ -21,14 +21,30 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
+import androidx.core.view.isVisible
 
 class DO_EditableCameraBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs) {
+) : DO_EditableContainerView(context, attrs), OverlayControl {
+    override lateinit var controlId: String
+    override var isReadOnly: Boolean = false
+
 
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
+
+    override fun getValue(): String {
+        TODO("Not yet implemented")
+    }
+
+    override fun setValue(value: String) {
+        TODO("Not yet implemented")
+    }
+
+    override fun reset() {
+        TODO("Not yet implemented")
+    }
 
     private val imageView = ImageView(context).apply {
         scaleType = ImageView.ScaleType.FIT_CENTER
@@ -40,7 +56,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
 
         setOnClickListener {
             if (editMode || this.drawable == null) return@setOnClickListener
-            if (cameraButton.visibility == VISIBLE) {
+            if (cameraButton.isVisible) {
                 cameraButton.visibility = GONE
             }else{
                 cameraButton.visibility = VISIBLE

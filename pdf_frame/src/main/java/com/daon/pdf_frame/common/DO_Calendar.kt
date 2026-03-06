@@ -3,7 +3,6 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
-import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
 import com.daon.pdf_frame.interface_class.OverlayControl
