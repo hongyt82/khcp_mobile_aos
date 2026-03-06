@@ -322,7 +322,7 @@ class PdfViewAdapter(
         }
 
         fun resetOverlayContainer(){
-            itemBinding.overlayContainer.resetControlers()
+            itemBinding.overlayContainer.reloadControlers()
         }
     }
 

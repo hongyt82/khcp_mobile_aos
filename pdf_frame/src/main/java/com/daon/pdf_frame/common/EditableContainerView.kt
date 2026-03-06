@@ -144,8 +144,13 @@ open class EditableContainerView @JvmOverloads constructor(
 
                 if (resizing) resizeRightBottom(dx, dy)
                 else if (isSelectedMode) {
-                    x += dx
-                    y += dy
+                    val lp = layoutParams as FrameLayout.LayoutParams
+
+                    lp.leftMargin += dx.toInt()
+                    lp.topMargin += dy.toInt()
+
+                    layoutParams = lp
+
                     (parent as? OverlayControllerView)?.checkSnap(this)
                 }
 

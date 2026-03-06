@@ -25,8 +25,6 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.marginLeft
-import androidx.core.view.marginTop
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
@@ -195,10 +193,10 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, component.x)
-            val ypos = comSizeScreen(pageSize.h, containerHeight, component.y)
-            val width = comSizeScreen(pageSize.w, containerWidth, component.width)
-            val height = comSizeScreen(pageSize.h, containerHeight, component.height)
+            val xpos = pdfToScreen(pageSize.w, containerWidth, component.x)
+            val ypos = pdfToScreen(pageSize.h, containerHeight, component.y)
+            val width = pdfToScreen(pageSize.w, containerWidth, component.width)
+            val height = pdfToScreen(pageSize.h, containerHeight, component.height)
 
             val params = LayoutParams(
                 width.toInt(), // width(px)
@@ -225,10 +223,10 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*searchLineInfo.pageHeight/searchLineInfo.pageWidth
 
-            val xpos = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
-            val ypos = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
-            val width = comSizeScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
-            val height = comSizeScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
+            val xpos = pdfToScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.x.toDouble())
+            val ypos = pdfToScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.y.toDouble())
+            val width = pdfToScreen(searchLineInfo.pageWidth.toDouble(), containerWidth, searchLineInfo.width.toDouble())
+            val height = pdfToScreen(searchLineInfo.pageHeight.toDouble(), containerHeight, searchLineInfo.height.toDouble())
 
             val params = LayoutParams(
                 width.toInt(), // width(px)
@@ -251,10 +249,10 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-            val xpos = comSizeScreen(pageSize.w, containerWidth, attachment.x.toDouble())
-            val ypos = comSizeScreen(pageSize.h, containerHeight, attachment.y.toDouble())
-            val width = comSizeScreen(pageSize.w, containerWidth, attachment.width.toDouble())
-            val height = comSizeScreen(pageSize.h, containerHeight, attachment.height.toDouble())
+            val xpos = pdfToScreen(pageSize.w, containerWidth, attachment.x.toDouble())
+            val ypos = pdfToScreen(pageSize.h, containerHeight, attachment.y.toDouble())
+            val width = pdfToScreen(pageSize.w, containerWidth, attachment.width.toDouble())
+            val height = pdfToScreen(pageSize.h, containerHeight, attachment.height.toDouble())
 
             val params = LayoutParams(
                 width.toInt(), // width(px)
@@ -281,10 +279,10 @@ class OverlayControllerView @JvmOverloads constructor(
         val containerWidth = sizeContainer.width.toDouble()
         val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-        val xpos = comSizeScreen(containerWidth, pageSize.w, ctrl.x.toDouble())
-        val ypos = comSizeScreen(containerHeight, pageSize.h, ctrl.y.toDouble())
-        val width = comSizeScreen(containerWidth, pageSize.w, ctrl.width.toDouble())
-        val height = comSizeScreen(containerHeight, pageSize.h, ctrl.height.toDouble())
+        val xpos = screenToPdf(pageSize.w, containerWidth, ctrl.x.toDouble())
+        val ypos = screenToPdf(pageSize.h, containerHeight, ctrl.y.toDouble())
+        val width = screenToPdf(pageSize.w, containerWidth, ctrl.width.toDouble())
+        val height = screenToPdf(pageSize.h, containerHeight, ctrl.height.toDouble())
 
         Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${ctrlId}, x=${xpos}, y=${ypos}, w=${width}, h=${height}) containerWidth=${containerWidth}")
 
@@ -1110,8 +1108,13 @@ class OverlayControllerView @JvmOverloads constructor(
         return ppcList[id]
     }
 
-    private fun comSizeScreen(pageSize:Double, screenSize:Double, ctrlSize:Double):Float{
+    private fun pdfToScreen(pageSize:Double, screenSize:Double, ctrlSize:Double):Float{
         val result = ctrlSize*screenSize/pageSize
+        return result.toFloat()
+    }
+
+    private fun screenToPdf(pageSize:Double, screenSize:Double, ctrlSize:Double):Float{
+        val result = ctrlSize*pageSize/screenSize
         return result.toFloat()
     }
 
@@ -1450,8 +1453,9 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    fun resetControlers(){
+    fun reloadControlers(){
         saveCurrentPositions()
+
         for (child in children) {
             val type = findTypeFromView(child) ?: continue
             controlPool.release(type, child)
@@ -1470,15 +1474,29 @@ class OverlayControllerView @JvmOverloads constructor(
     }
 
     private fun saveCurrentPositions() {
+        val pageTpl = curPageTpl ?: return
+        val pageSize = SizePt(pageTpl.width, pageTpl.height)
+        val containerWidth = sizeContainer.width.toDouble()
+        val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+
         for (child in children) {
             if (child is EditableContainerView) {
                 val info = child.tag as? ControlInfo ?: continue
 
-                curPageTpl?.components?.find { it.id == info.id }?.apply {
-                    x = info.x.toDouble()
-                    y = info.y.toDouble()
-                    width = info.width.toDouble()
-                    height = info.height.toDouble()
+                // 1. Attachments 업데이트
+                pageTpl.attachments?.find { it.id == info.id }?.apply {
+                    x = pdfToScreen(containerWidth, pageSize.w, child.x.toDouble())
+                    y = pdfToScreen(containerHeight, pageSize.h, child.y.toDouble())
+                    width = pdfToScreen(containerWidth, pageSize.w, child.width.toDouble())
+                    height = pdfToScreen(containerHeight, pageSize.h, child.height.toDouble())
+                }
+
+                // 2. Components 업데이트 (만약 EditableContainerView를 사용하는 일반 컴포넌트가 있을 경우 대비)
+                pageTpl.components.find { it.id == info.id }?.apply {
+                    x = pdfToScreen(containerWidth, pageSize.w, child.x.toDouble()).toDouble()
+                    y = pdfToScreen(containerHeight, pageSize.h, child.y.toDouble()).toDouble()
+                    width = pdfToScreen(containerWidth, pageSize.w, child.width.toDouble()).toDouble()
+                    height = pdfToScreen(containerHeight, pageSize.h, child.height.toDouble()).toDouble()
                 }
             }
         }
