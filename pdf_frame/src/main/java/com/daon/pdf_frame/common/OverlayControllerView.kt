@@ -25,6 +25,8 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.marginLeft
+import androidx.core.view.marginTop
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
@@ -203,7 +205,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos.toInt()
+            params.leftMargin = xpos.toInt()
             params.topMargin = ypos.toInt()
 
             layoutParams = params
@@ -233,7 +235,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos.toInt()
+            params.leftMargin = xpos.toInt()
             params.topMargin = ypos.toInt()
 
             layoutParams = params
@@ -259,7 +261,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 height.toInt()  // height(px)
             )
 
-            params.marginStart = xpos.toInt()
+            params.leftMargin = xpos.toInt()
             params.topMargin = ypos.toInt()
 
             layoutParams = params
@@ -620,22 +622,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout = {
-            val params = ctrl.layoutParams as FrameLayout.LayoutParams
-
-            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
-            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
-            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
-            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
-
-            Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
-
-            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
-                pageNo,
-                attachment.id,
-                xpos,
-                ypos,
-                width,
-                height)
+            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
         }
 
         ctrl.setOnClickListener {
@@ -652,8 +639,21 @@ class OverlayControllerView @JvmOverloads constructor(
         addView(ctrl)
     }
 
-    private fun changePosAndSizeAttachmentCtrlInPage(){
+    private fun changePosAndSizeAttachmentCtrlInPage(pageSize: SizePt, ctrl:View, pageNo: Int, ctrlId:String){
+        val xpos = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.x.toDouble())
+        val ypos = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.y.toDouble())
+        val width = comSizeScreen(this@OverlayControllerView.width.toDouble(), pageSize.w, ctrl.width.toDouble())
+        val height = comSizeScreen(this@OverlayControllerView.height.toDouble(), pageSize.h, ctrl.height.toDouble())
 
+        Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${ctrlId}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
+
+        overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+            pageNo,
+            ctrlId,
+            xpos,
+            ypos,
+            width,
+            height)
     }
 
     private fun addCameraboxOnAttachment(context: Context,
@@ -701,22 +701,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout={
-            val params = ctrl.layoutParams as FrameLayout.LayoutParams
-
-            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
-            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
-            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
-            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
-
-            Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
-
-            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
-                pageNo,
-                attachment.id,
-                xpos,
-                ypos,
-                width,
-                height)
+            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
         }
 
         ctrl.listenerRequestCameraOpen = listenerRequestCameraOpen
@@ -761,22 +746,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         ctrl.listenerChangeLayout = {
-            val params = ctrl.layoutParams as FrameLayout.LayoutParams
-
-            val xpos = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.marginStart.toDouble())
-            val ypos = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.topMargin.toDouble())
-            val width = comSizeScreen(sizeContainer.width.toDouble(), pageSize.w, params.width.toDouble())
-            val height = comSizeScreen(sizeContainer.height.toDouble(), pageSize.h, params.height.toDouble())
-
-            Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${attachment.id}, x=${xpos}, y=${ypos}, w=${width}, h=${height})")
-
-            overlayManager?.changePosAndSizeAttachmentCtrlInPage(
-                pageNo,
-                attachment.id,
-                xpos,
-                ypos,
-                width,
-                height)
+            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
         }
 
         ctrl.setOnClickListener {
