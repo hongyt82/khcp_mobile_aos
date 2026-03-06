@@ -6,6 +6,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
 import com.daon.pdf_frame.data.nowKorea
@@ -13,7 +14,6 @@ import com.daon.pdf_frame.databinding.ViewAuditorBoxBinding
 import com.daon.pdf_frame.dialog.AUDITOR_INFO
 import com.daon.pdf_frame.dialog.AuditorBoxDialog
 import com.daon.pdf_frame.dialog.SATISFACTION_TYPE
-import com.daon.pdf_frame.dialog.SignatureDialog
 import com.daon.pdf_frame.dialog.WPHP_TYPE
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
@@ -21,7 +21,7 @@ import com.google.gson.Gson
 
 class DO_EditableAuditorBox  @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs), OverlayControl, ChangeTextSizeFromPageSize {
+) : EditableContainerView(context, attrs), OverlayControl, ChangeTextSizeFromPageSize {
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
     override val basePageHeight = 690f
@@ -30,6 +30,14 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
     private lateinit var binding:ViewAuditorBoxBinding
 
     private var valueInfo:AUDITOR_INFO = AUDITOR_INFO()
+
+    var listenerChangeValues:((AUDITOR_INFO)-> Unit)? = null
+
+    override var editMode: Boolean
+        get() = super.editMode
+        set(value) {
+            super.editMode = value
+        }
 
     init {
         binding = ViewAuditorBoxBinding.inflate(
@@ -50,9 +58,14 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
     }
 
     override fun setValue(value: String) {
-        val ai = Gson().fromJson(value, AUDITOR_INFO::class.java)
-        valueInfo.set(ai)
-        setCtrlWithValue()
+        try {
+            val ai = Gson().fromJson(value, AUDITOR_INFO::class.java)
+            valueInfo.set(ai)
+            setCtrlWithValue()
+        }catch (e: Exception){
+            Log.d("test", "[error] DO_EditableAuditorBox -> ${e.message}")
+        }
+
     }
 
     override fun reset() {
@@ -87,6 +100,7 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         val dialog = AuditorBoxDialog(context, valueInfo) { auditorInfo ->
             valueInfo.set(auditorInfo)
             setCtrlWithValue()
+            listenerChangeValues?.invoke(valueInfo)
         }
         dialog.show((context as AppCompatActivity).supportFragmentManager, "AuditorBoxDialog")
     }

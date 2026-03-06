@@ -57,10 +57,14 @@ class AuditorBoxDialog(
         tvDate?.text = audtorInfo.date
         if(!audtorInfo.name.isNullOrEmpty()) etName?.setText(audtorInfo.name)
 
-        if(audtorInfo.satisfaction == SATISFACTION_TYPE.Satisfaction.value){
-            rgSatisfaction?.check(R.id.rbSatisfaction)
-        }else {
-            rgSatisfaction?.check( R.id.rbDissatisfaction)
+        when (audtorInfo.satisfaction) {
+            SATISFACTION_TYPE.Satisfaction.value -> {
+                rgSatisfaction?.check(R.id.rbSatisfaction)
+            }
+            SATISFACTION_TYPE.Dissatisfaction.value -> {
+                rgSatisfaction?.check(R.id.rbDissatisfaction)
+            }
+            else -> {}
         }
 
         val btnOk: Button = view.findViewById(R.id.btnOk)

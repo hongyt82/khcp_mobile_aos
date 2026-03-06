@@ -320,6 +320,10 @@ class PdfViewAdapter(
         fun changeEditMode(editMode: Boolean) {
             itemBinding.overlayContainer.changeEditPageMode(editMode)
         }
+
+        fun resetOverlayContainer(){
+            itemBinding.overlayContainer.resetControlers()
+        }
     }
 
 

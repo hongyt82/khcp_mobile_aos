@@ -820,7 +820,7 @@ class PdfRendererView @JvmOverloads constructor(
         if (!overlayManager.isInitialized) return false
 
         if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.TEXT)){
-            pdfViewAdapter.notifyDataSetChanged()
+            reDrawPage(pageIndex, true)
             return true
         }
 
@@ -831,7 +831,7 @@ class PdfRendererView @JvmOverloads constructor(
         if (!overlayManager.isInitialized) return false
 
         if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.CAMERA)){
-            pdfViewAdapter.notifyDataSetChanged()
+            reDrawPage(pageIndex, true)
             return true
         }
 
@@ -842,7 +842,7 @@ class PdfRendererView @JvmOverloads constructor(
         if (!overlayManager.isInitialized) return false
 
         if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)){
-            pdfViewAdapter.notifyDataSetChanged()
+            reDrawPage(pageIndex, true)
             return true
         }
 
@@ -987,5 +987,11 @@ class PdfRendererView @JvmOverloads constructor(
             val holder = rv.getChildViewHolder(child) as? PdfPageViewHolder
             holder?.changeEditMode(editMode)
         }
+    }
+
+    fun reDrawPage(pageNum: Int, editMode: Boolean) {
+        val holder = findHolder(pageNum)
+        holder?.resetOverlayContainer()
+        holder?.changeEditMode(true)
     }
 }

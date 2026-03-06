@@ -63,10 +63,10 @@ data class Component(
     val id_key: String?=null,
     var input_time: String?=null,
     val type: String,
-    val x: Double,
-    val y: Double,
-    val width: Double,
-    val height: Double,
+    var x: Double,
+    var y: Double,
+    var width: Double,
+    var height: Double,
     var value: String,
     var option: String? = null
 )

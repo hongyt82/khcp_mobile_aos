@@ -8,9 +8,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.PointerIcon
 import android.widget.FrameLayout
-import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
-import com.daon.pdf_frame.interface_class.OverlayControl
 
 /**
  * DO_EditableContainerView
@@ -19,7 +17,7 @@ import com.daon.pdf_frame.interface_class.OverlayControl
  * - 내부에 TextView, ImageView 등 다른 View 추가 가능
  * - 이동/리사이즈 지원
  */
-open class DO_EditableContainerView @JvmOverloads constructor(
+open class EditableContainerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {

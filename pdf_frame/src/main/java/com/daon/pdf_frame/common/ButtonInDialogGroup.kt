@@ -3,14 +3,13 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import android.view.Gravity
-import android.widget.Button
 import androidx.appcompat.widget.AppCompatButton
 import androidx.core.content.ContextCompat
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
 
 
-class DO_ButtonInDialogGroup(
+class ButtonInDialogGroup(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.checkboxStyle

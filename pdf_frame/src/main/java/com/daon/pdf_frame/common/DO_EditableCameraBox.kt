@@ -4,32 +4,23 @@ import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
-import android.graphics.Paint
-import android.graphics.RectF
 import android.net.Uri
 import android.util.AttributeSet
-import android.util.Log
 import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
 import androidx.exifinterface.media.ExifInterface
-import androidx.lifecycle.MutableLiveData
-import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
 import androidx.core.view.isVisible
 
 class DO_EditableCameraBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs), OverlayControl {
+) : EditableContainerView(context, attrs), OverlayControl {
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
-
 
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
@@ -44,6 +35,10 @@ class DO_EditableCameraBox @JvmOverloads constructor(
 
     override fun reset() {
         TODO("Not yet implemented")
+    }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
     }
 
     private val imageView = ImageView(context).apply {
@@ -76,12 +71,12 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     }
 
     /** ⭐ 가장 중요: 편집 UI를 그릴 오버레이 뷰 (ImageView 위로 올라감) */
-    private val overlayView = EditorOverlayView(context)
+    //private val overlayView = EditorOverlayView(context)
 
     init {
         addView(imageView)
         addView(cameraButton)
-        addView(overlayView)   // ⭐ 항상 제일 위 레이어
+       // addView(overlayView)   // ⭐ 항상 제일 위 레이어
     }
 
     private fun onClickedCameraButton(){
@@ -128,66 +123,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
         get() = super.editMode
         set(value) {
             super.editMode = value
-            overlayView.visible = value
-            overlayView.invalidate()
         }
-
-    override fun onTouchEvent(event: MotionEvent): Boolean {
-        // 편집모드는 DO_EditableContainerView가 처리
-        return super.onTouchEvent(event)
-    }
-
-    /** ⭐ 내부 클래스: 편집 UI 전용 View (가장 위) */
-    inner class EditorOverlayView(context: Context) : View(context) {
-
-        var visible = true
-
-        private val borderPaint = Paint().apply {
-            color = Color.BLUE
-            strokeWidth = 4f.dp
-            style = Paint.Style.STROKE
-            isAntiAlias = true
-        }
-
-        private val deletePaint = Paint().apply {
-            color = Color.RED
-            isAntiAlias = true
-        }
-
-        private val xPaint = Paint().apply {
-            color = Color.WHITE
-            strokeWidth = 6f.dp
-            isAntiAlias = true
-        }
-
-        private val resizeBitmap =
-            BitmapFactory.decodeResource(resources, R.drawable.ic_expand)
-
-        override fun onDraw(canvas: Canvas) {
-            if (!visible) return
-
-            val w = width.toFloat()
-            val h = height.toFloat()
-
-            // 테두리
-            canvas.drawRect(0f, 0f, w, h, borderPaint)
-
-            // 삭제버튼
-            val size = 48.dp
-            canvas.drawCircle(size/2f, size/2f, size/2f, deletePaint)
-            canvas.drawLine(10f.dp, 10f.dp, size - 10f.dp, size - 10f.dp, xPaint)
-            canvas.drawLine(10f.dp, size - 10f.dp, size - 10f.dp, 10f.dp, xPaint)
-
-            // 리사이즈 핸들
-            val handle = 40.dp
-            canvas.drawBitmap(
-                resizeBitmap,
-                null,
-                RectF(w - handle, h - handle, w, h),
-                null
-            )
-        }
-    }
 
     fun fixBitmapOrientation(path: String, bitmap: Bitmap): Bitmap {
         val exif = ExifInterface(path)

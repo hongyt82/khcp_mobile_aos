@@ -8,7 +8,6 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
-import android.widget.TextView
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 
@@ -22,7 +21,7 @@ import com.daon.pdf_frame.interface_class.OverlayControl
 class DO_EditableTextBox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : DO_EditableContainerView(context, attrs), ChangeTextSizeFromPageSize, OverlayControl{
+) : EditableContainerView(context, attrs), ChangeTextSizeFromPageSize, OverlayControl{
 
     override val basePageHeight = 690f
     override val baseTextSize = 11f
@@ -30,15 +29,15 @@ class DO_EditableTextBox @JvmOverloads constructor(
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
     override fun getValue(): String {
-        TODO("Not yet implemented")
+        return text.toString()
     }
 
     override fun setValue(value: String) {
-        TODO("Not yet implemented")
+        text = value
     }
 
     override fun reset() {
-        TODO("Not yet implemented")
+        text = ""
     }
 
     val editText: BaseTextView = BaseTextView(context).apply {
@@ -70,6 +69,10 @@ class DO_EditableTextBox @JvmOverloads constructor(
         // 내부 EditText 추가
         addView(editText, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         applyEditMode()
+    }
+
+    fun bind(controlId: String) {
+        this.controlId = controlId
     }
 
     /**

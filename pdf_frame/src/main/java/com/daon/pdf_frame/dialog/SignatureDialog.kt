@@ -8,13 +8,13 @@ import android.view.ViewGroup
 import android.widget.Button
 import androidx.fragment.app.DialogFragment
 import com.daon.pdf_frame.R
-import com.daon.pdf_frame.common.DO_SignatureView
+import com.daon.pdf_frame.common.SignatureView
 
 class SignatureDialog(
     private val onSaved: (Bitmap?) -> Unit
 ) : DialogFragment() {
 
-    private lateinit var signatureView: DO_SignatureView
+    private lateinit var signatureView: SignatureView
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

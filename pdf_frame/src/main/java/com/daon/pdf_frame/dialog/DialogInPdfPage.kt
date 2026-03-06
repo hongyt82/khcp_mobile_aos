@@ -25,7 +25,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.fragment.app.DialogFragment
 import com.daon.pdf_frame.R
-import com.daon.pdf_frame.common.DO_ButtonInDialogGroup
+import com.daon.pdf_frame.common.ButtonInDialogGroup
 import com.daon.pdf_frame.common.DO_Checkbox
 import com.daon.pdf_frame.common.DO_CircleSlash
 import com.daon.pdf_frame.common.DO_OXUnifiedControl
@@ -382,7 +382,7 @@ class DialogInPdfPage(
         }
 
         controlInfo.options?.forEach { option ->
-            val btn = DO_ButtonInDialogGroup(context).apply {
+            val btn = ButtonInDialogGroup(context).apply {
                 bind(controlInfo.id)
                 ctrlValue = option.value
                 text = option.label
@@ -398,7 +398,7 @@ class DialogInPdfPage(
 
                 setOnClickListener {
                     layout.children.forEach { view ->
-                        if (view is DO_ButtonInDialogGroup) {
+                        if (view is ButtonInDialogGroup) {
                             if (view != this) view.isSelected = false
                         }
                     }

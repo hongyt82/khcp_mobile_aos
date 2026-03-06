@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:padding="16dp">
 
-    <com.daon.pdf_frame.common.DO_SignatureView
+    <com.daon.pdf_frame.common.SignatureView
         android:id="@+id/signature_view"
         android:layout_width="match_parent"
         android:layout_height="200dp"
