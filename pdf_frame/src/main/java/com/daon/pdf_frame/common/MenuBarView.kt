@@ -32,6 +32,8 @@ class MenuBarView  @JvmOverloads constructor(
 
     private var popupWindow: PopupWindow? = null
 
+    var listenerGotoPage:((Int)->Unit)? = null
+
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[MenuBarViewModel::class.java]
         viewModel.context = context
@@ -42,40 +44,12 @@ class MenuBarView  @JvmOverloads constructor(
 
     fun initControllers(lifecycleOwner: LifecycleOwner){
         binding.ivNetworkStatus.visibility = GONE
-        binding.etCurrentPage.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                // 현재 값이 비어있지 않으면 그 값을 저장해둠
-                if (!s.isNullOrEmpty()) {
-                }
-            }
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-
-            override fun afterTextChanged(s: Editable?) {}
-        })
-        binding.etCurrentPage.setOnEditorActionListener { v, actionId, event ->
-            if (actionId == EditorInfo.IME_ACTION_DONE ||
-                actionId == EditorInfo.IME_ACTION_GO ||
-                (event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN)
-            ) {
-                if (v.text.isEmpty()) {
-                    v.text = viewModel.lastCurPageNumber
-                } else {
-                    viewModel.sendEventPageNumChange(v.text.toString().toInt())
-                }
-
-                val imm = binding.etCurrentPage.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-                imm.hideSoftInputFromWindow(binding.etCurrentPage.windowToken, 0)
-
-                v.clearFocus()
-
-                true // 이벤트 소비
-            } else {
-                false
-            }
+        binding.pageNaigate.listenerGotoPage = { pageNo ->
+            listenerGotoPage?.invoke(pageNo)
         }
+
         viewModel.showBtnShowGroupBox.observe(lifecycleOwner){ show ->
-            binding.btnShowGroupBox.visibility = if (show) VISIBLE else GONE
+            //binding.btnShowGroupBox.visibility = if (show) VISIBLE else GONE
         }
 
         viewModel.networkSyncMode.observe(lifecycleOwner){ show ->
@@ -83,12 +57,12 @@ class MenuBarView  @JvmOverloads constructor(
         }
 
         viewModel.drawingMode.observe(lifecycleOwner) { show ->
-            binding.btnDrawingMode.visibility = if (show) GONE else VISIBLE
-            binding.btnEditingMode.visibility = if (show) VISIBLE else GONE
+            //binding.btnDrawingMode.visibility = if (show) GONE else VISIBLE
+            //binding.btnEditingMode.visibility = if (show) VISIBLE else GONE
         }
 
         viewModel.showBtnQRCode.observe(lifecycleOwner){ show ->
-            binding.btnQRCode.visibility = if (show) VISIBLE else GONE
+            //binding.btnQRCode.visibility = if (show) VISIBLE else GONE
         }
 
         viewModel.sendQueueStatusResId.observe(lifecycleOwner){ resId ->
@@ -124,20 +98,20 @@ class MenuBarView  @JvmOverloads constructor(
     }
 
     fun setPageTotalCount(totalCount:Int){
-        viewModel.setPageTotalCount(totalCount)
+        binding.pageNaigate.setPageTotalCount(totalCount)
     }
 
     fun setCurrentPageNumber(pageNumber:String, showBtnShowGroupBox: Boolean = false, showBtnQRCode: Boolean = false){
-        viewModel.setCurrentPageNumber(pageNumber)
+        binding.pageNaigate.setCurrentPageNumber(pageNumber.toInt())
         viewModel.showBtnShowGroupBox.postValue(showBtnShowGroupBox)
         viewModel.showBtnQRCode.postValue(showBtnQRCode)
     }
 
     fun showEditPageButton(visiable: Boolean) {
         if (visiable) {
-            binding.btnEditPage.visibility = VISIBLE
+            binding.pageNaigate.visibility = VISIBLE
         } else {
-            binding.btnEditPage.visibility = GONE
+            binding.pageNaigate.visibility = GONE
         }
     }
 

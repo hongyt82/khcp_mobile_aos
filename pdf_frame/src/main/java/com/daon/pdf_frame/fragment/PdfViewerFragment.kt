@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -18,6 +19,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
@@ -62,7 +64,6 @@ class PdfViewerFragment : Fragment() {
     private val TAG: String = "PdfViewerFragment"
     private var oldJumpToPageNumber = 0
     private var curPageNumber = 0
-    private var parserPageNum = 0
 
     private val pdfTextLineManager = PdfTextLineManager()
     private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -114,6 +115,9 @@ class PdfViewerFragment : Fragment() {
         binding.chattingView.bind(chatViewModel, viewLifecycleOwner)
 
         model.overlayManager = binding.pdfRenderView.overlayManager
+
+        val orientation = resources.configuration.orientation
+        setMenuConfigurationChanged(orientation)
 
         initMenuBarView()
         initSearchBarView()
@@ -209,7 +213,7 @@ class PdfViewerFragment : Fragment() {
     }
 
     private fun initMenuBarView() {
-        binding.menuBarView.viewModel.eventPageNumChange.observe(viewLifecycleOwner) { pageNumber ->
+        binding.menuBarView.listenerGotoPage = { pageNumber ->
             if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 var smoothScroll = true
                 if (abs(curPageNumber - pageNumber) > 3) smoothScroll = false
@@ -252,6 +256,16 @@ class PdfViewerFragment : Fragment() {
 
         binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
             eventBtnSyncMember.postValue(Unit)
+        }
+
+        binding.menuBarView.viewModel.eventBtnLeftMenu.observe(viewLifecycleOwner) {
+            if(binding.leftMenubarView.isVisible) binding.leftMenubarView.visibility = View.GONE
+            else binding.leftMenubarView.visibility = View.VISIBLE
+        }
+
+        binding.menuBarView.viewModel.eventBtnRightMenu.observe(viewLifecycleOwner) {
+            if(binding.rightMenuBarView.isVisible) binding.rightMenuBarView.visibility = View.GONE
+            else binding.rightMenuBarView.visibility = View.VISIBLE
         }
     }
 
@@ -298,7 +312,7 @@ class PdfViewerFragment : Fragment() {
             val message = "${curPageNumber + 1}페이지에 새로운 페이지를 추가하시겠습니까?"
             showAlertDialog("알림", message) {
                 if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
-                    binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
         }
@@ -308,7 +322,7 @@ class PdfViewerFragment : Fragment() {
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
                 if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
-                    binding.menuBarView.viewModel.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
         }
@@ -444,7 +458,6 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.loadAssetConstraints(assetName)
         }
     }
-
     fun copyPdfFromAssetsToCache(assetFileName: String): File? {
         return try {
             val inputStream = this.requireContext().assets.open(assetFileName)
@@ -796,5 +809,21 @@ class PdfViewerFragment : Fragment() {
 
     fun getPPCEvent():MutableSharedFlow<CtrlLog>{
         return binding.pdfRenderView.ppcEvent
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+
+        setMenuConfigurationChanged(newConfig.orientation)
+    }
+
+    private fun setMenuConfigurationChanged(orientation: Int) {
+        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            binding.menuBarView.showEditPageButton(true)
+            binding.pageNaigate.visibility = View.GONE
+        } else if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+            binding.menuBarView.showEditPageButton(false)
+            binding.pageNaigate.visibility = View.VISIBLE
+        }
     }
 }

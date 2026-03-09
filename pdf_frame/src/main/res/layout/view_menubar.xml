@@ -11,95 +11,27 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="50dp"
         android:background="@color/tab_background"
         android:minWidth="80dp"
-        android:padding="10dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:orientation="horizontal">
-
-            <ImageButton
-                android:id="@+id/btnPageFirst"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnPageFirst()}"
-                app:srcCompat="@drawable/baseline_first_page_24" />
-
-            <ImageButton
-                android:id="@+id/btnPagePrevious"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnPagePrev()}"
-                app:srcCompat="@drawable/baseline_arrow_back_ios_24" />
-
-            <EditText
-                android:id="@+id/etCurrentPage"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ems="3"
-                android:focusable="true"
-                android:focusableInTouchMode="true"
-                android:gravity="center"
-                android:imeOptions="actionGo"
-                android:includeFontPadding="false"
-                android:inputType="number"
-                android:text="@={viewModel.currentPageNumber}" />
-
-            <ImageButton
-                android:id="@+id/btnPageNext"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnPageNext()}"
-                app:srcCompat="@drawable/baseline_arrow_forward_ios_24" />
-
-            <ImageButton
-                android:id="@+id/btnPageLast"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnPageLast()}"
-                app:srcCompat="@drawable/baseline_last_page_24" />
-        </LinearLayout>
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
 
         <ImageButton
-            android:id="@+id/btnQRCode"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginLeft="10dp"
-            android:onClick="@{()->viewModel.onClickedBtnQRCode()}"
-            android:src="@drawable/baseline_qr_code_24" />
-
-        <ImageButton
-            android:id="@+id/btnShowGroupBox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginLeft="10dp"
-            android:onClick="@{()->viewModel.onClickedBtnShowGroupBox()}"
-            app:srcCompat="@drawable/baseline_3691o_overall" />
-
-        <ImageButton
-            android:id="@+id/btnSearch"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginLeft="10dp"
-            android:onClick="@{()->viewModel.onClickedBtnSearch()}"
-            app:srcCompat="@android:drawable/ic_menu_search" />
-
-        <ImageButton
-            android:id="@+id/btnEditPage"
+            android:id="@+id/btnLeftMenu"
+            style="@style/Widget.AppCompat.ImageButton"
             android:layout_width="50dp"
             android:layout_height="50dp"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_menu"
+            android:onClick="@{()->viewModel.onClickedBtnLeftMenu()}"/>
+
+        <com.daon.pdf_frame.common.PageNavigateView
+            android:id="@+id/pageNaigate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:layout_marginLeft="10dp"
-            android:onClick="@{()->viewModel.onClickedBtnEditPage()}"
-            android:scaleType="fitXY"
-            app:srcCompat="@drawable/ic_edit_page" />
+            android:layout_marginLeft="10dp" />
 
         <Space
             android:layout_width="wrap_content"
@@ -116,6 +48,7 @@
                 android:id="@+id/ivNetworkStatus"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
+                android:visibility="gone"
                 app:srcCompat="@drawable/ic_disconnect" />
 
             <ImageView
@@ -142,11 +75,11 @@
                 android:background="@android:color/transparent"
                 android:clickable="true"
                 android:focusable="true"
+                android:onClick="@{()->viewModel.onClickedSyncIndicator()}"
                 android:padding="4dp"
                 android:text="● 동기화"
                 android:textColor="#4CAF50"
-                android:textSize="12sp"
-                android:onClick="@{()->viewModel.onClickedSyncIndicator()}"/>
+                android:textSize="12sp" />
 
             <CheckBox
                 android:id="@+id/cbSyncScroll"
@@ -178,36 +111,23 @@
                     android:layout_gravity="right|top"
                     android:background="@drawable/bg_badge_red"
                     android:gravity="center"
+                    android:includeFontPadding="false"
                     android:text="1"
                     android:textColor="@android:color/white"
-                    android:includeFontPadding="false"
                     android:textSize="10sp"
                     android:visibility="visible" />
             </FrameLayout>
 
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginLeft="10dp"
-            android:orientation="horizontal">
+        <ImageButton
+            android:id="@+id/btnRightMenu"
+            style="@style/Widget.AppCompat.ImageButton"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_menu"
+            android:onClick="@{()->viewModel.onClickedBtnRightMenu()}"/>
 
-            <ImageButton
-                android:id="@+id/btnDrawingMode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnDrawingMode()}"
-                app:srcCompat="@drawable/baseline_color_lens_24" />
-
-            <ImageButton
-                android:id="@+id/btnEditingMode"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:onClick="@{()->viewModel.onClickedBtnEditingMode()}"
-                android:visibility="gone"
-                app:srcCompat="@drawable/baseline_keyboard_24" />
-        </LinearLayout>
     </LinearLayout>
 </layout>
