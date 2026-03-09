@@ -33,9 +33,6 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
-import oz.api.OZReportAPI
-import oz.api.OZReportCommandListener
-import oz.api.OZReportViewer
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -43,11 +40,7 @@ import java.util.Date
 class NoteViewerFragment : Fragment(), MasterButtonListener {
     private lateinit var txtPageNo: EditText
 
-    private var ozViewer: OZReportViewer? = null
-
     private var parent_layout: ViewGroup? = null
-    private var listener: OZReportCommandListener? = null
-
     private var procedureFileList: MutableList<String> = mutableListOf()
 
     private var activityStartTime: Long = 0
@@ -62,12 +55,12 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
     private var title = ""
 
     fun sendToViewer(arg1: String = "", arg2: String = "", arg3: String = "", arg4: String = "") {
-        ozViewer?.Document()?.TriggerExternalEvent(arg1, arg2, arg3, arg4)
+        //ozViewer?.Document()?.TriggerExternalEvent(arg1, arg2, arg3, arg4)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        ozViewer?.dispose()
+
     }
 
     override fun onCreateView(
@@ -103,45 +96,45 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
 
         showDocument()
 
-        val thumbnailBtn = view.findViewById<View>(R.id.thumbnailBtn) as ImageView
-        thumbnailBtn.setOnClickListener {
-            ozViewer!!.Script("showthumbnail")
-        }
-        val btnHomePage = view.findViewById<View>(R.id.btnHomePage) as ImageView
-        btnHomePage.setOnClickListener {
-            ozViewer?.Script("home")
-        }
-        val btnLastPage = view.findViewById<View>(R.id.btnLastPage) as ImageView
-        btnLastPage.setOnClickListener {
-            ozViewer?.Script("end")
-        }
-        val btnPrevPage = view.findViewById<View>(R.id.btnPrevPage) as ImageView
-        btnPrevPage.setOnClickListener {
-            ozViewer?.Script("prev")
-        }
-        val btnNextPage = view.findViewById<View>(R.id.btnNextPage) as ImageView
-        btnNextPage.setOnClickListener {
-            ozViewer?.Script("next")
-        }
-        txtPageNo.setOnEditorActionListener { v, actionId, event ->
-            ozViewer?.Script("movepage=${v.text}")
-
-            val imm =
-                requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.hideSoftInputFromWindow(v.windowToken, 0)
-
-            v.clearFocus()
-            true
-        }
-
-        val toggleMode = view.findViewById<View>(R.id.toggleMode) as ToggleButton
-        toggleMode.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked) {
-                ozViewer?.Script("mode_comment_all")
-            } else {
-                ozViewer?.Script("mode_input_all")
-            }
-        }
+//        val thumbnailBtn = view.findViewById<View>(R.id.thumbnailBtn) as ImageView
+//        thumbnailBtn.setOnClickListener {
+//            ozViewer!!.Script("showthumbnail")
+//        }
+//        val btnHomePage = view.findViewById<View>(R.id.btnHomePage) as ImageView
+//        btnHomePage.setOnClickListener {
+//            ozViewer?.Script("home")
+//        }
+//        val btnLastPage = view.findViewById<View>(R.id.btnLastPage) as ImageView
+//        btnLastPage.setOnClickListener {
+//            ozViewer?.Script("end")
+//        }
+//        val btnPrevPage = view.findViewById<View>(R.id.btnPrevPage) as ImageView
+//        btnPrevPage.setOnClickListener {
+//            ozViewer?.Script("prev")
+//        }
+//        val btnNextPage = view.findViewById<View>(R.id.btnNextPage) as ImageView
+//        btnNextPage.setOnClickListener {
+//            ozViewer?.Script("next")
+//        }
+//        txtPageNo.setOnEditorActionListener { v, actionId, event ->
+//            ozViewer?.Script("movepage=${v.text}")
+//
+//            val imm =
+//                requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+//            imm.hideSoftInputFromWindow(v.windowToken, 0)
+//
+//            v.clearFocus()
+//            true
+//        }
+//
+//        val toggleMode = view.findViewById<View>(R.id.toggleMode) as ToggleButton
+//        toggleMode.setOnCheckedChangeListener { buttonView, isChecked ->
+//            if (isChecked) {
+//                ozViewer?.Script("mode_comment_all")
+//            } else {
+//                ozViewer?.Script("mode_input_all")
+//            }
+//        }
     }
 
     override fun onSaveClickHandler(isLeft: Boolean) {
@@ -177,19 +170,19 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
 
                     val paramSep = ";OZ;" //구분자
 
-                    val toSvrMemo = updateMemoDataUrlReverse(ozViewer!!.GetInformation("MEMO_DATA"))
-                    ozViewer?.Script("memo_data=${toSvrMemo}")
+//                    val toSvrMemo = updateMemoDataUrlReverse(ozViewer!!.GetInformation("MEMO_DATA"))
+//                    ozViewer?.Script("memo_data=${toSvrMemo}")
 
 //                            ozViewer?.Script("movereport=0") //0번째 ozr로 이동
-                    ozViewer?.ScriptEx(
-                        "save",
-                        "export.format=ozd" + paramSep +
-                                "export.mode=silent" + paramSep +
-                                "export.confirmsave=false" + paramSep +
-                                "export.path=${primaryExternalStorage}" + paramSep +
-                                "export.filename=" + "${now}.ozd" + paramSep,
-                        paramSep
-                    )
+//                    ozViewer?.ScriptEx(
+//                        "save",
+//                        "export.format=ozd" + paramSep +
+//                                "export.mode=silent" + paramSep +
+//                                "export.confirmsave=false" + paramSep +
+//                                "export.path=${primaryExternalStorage}" + paramSep +
+//                                "export.filename=" + "${now}.ozd" + paramSep,
+//                        paramSep
+//                    )
 
                     // 업로드
                     val service = createRetrofitUploadService()
@@ -274,19 +267,19 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
 
                     val paramSep = ";OZ;" //구분자
 
-                    val toSvrMemo = updateMemoDataUrlReverse(ozViewer!!.GetInformation("MEMO_DATA"))
-                    ozViewer?.Script("memo_data=${toSvrMemo}")
-
-//                            ozViewer?.Script("movereport=0") //0번째 ozr로 이동
-                    ozViewer?.ScriptEx(
-                        "save",
-                        "export.format=ozd" + paramSep +
-                                "export.mode=silent" + paramSep +
-                                "export.confirmsave=false" + paramSep +
-                                "export.path=${primaryExternalStorage}" + paramSep +
-                                "export.filename=" + "${now}.ozd" + paramSep,
-                        paramSep
-                    )
+//                    val toSvrMemo = updateMemoDataUrlReverse(ozViewer!!.GetInformation("MEMO_DATA"))
+//                    ozViewer?.Script("memo_data=${toSvrMemo}")
+//
+////                            ozViewer?.Script("movereport=0") //0번째 ozr로 이동
+//                    ozViewer?.ScriptEx(
+//                        "save",
+//                        "export.format=ozd" + paramSep +
+//                                "export.mode=silent" + paramSep +
+//                                "export.confirmsave=false" + paramSep +
+//                                "export.path=${primaryExternalStorage}" + paramSep +
+//                                "export.filename=" + "${now}.ozd" + paramSep,
+//                        paramSep
+//                    )
 
 
                     // 업로드
@@ -370,92 +363,92 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
 
         parent_layout?.removeAllViews()
 
-        listener = object : OZReportCommandListener() {
-            override fun OZProgressCommand(step: String, state: String, reportname: String) {}
-
-            override fun OZExportCommand(
-                code: String,
-                path: String,
-                filename: String,
-                pagecount: String,
-                filepaths: String
-            ) {
-                println("===========OZExportCommand $code $path $filename $pagecount $filepaths")
-            }
-
-            override fun OZUserActionCommand(type: String, attr: String) {
-                try {
-                    val json = JSONObject(attr)
-                    val screentool = json.optString("screentool")
-
-                    if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp" || (type == "ScreenTool" && screentool == "comment")) {
-                        didChange = true
-                    }
-
-                    if (type == "ScreenTool" && screentool == "hand") {
-                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
-                        if (toggleMode.isChecked) {
-                            toggleMode.isChecked = false
-                        }
-                    }
-
-                    if (type == "ScreenTool" && screentool == "comment") {
-                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
-                        if (!toggleMode.isChecked) {
-                            toggleMode.isChecked = true
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e("DAON command : Exp.OZUserAction", e.toString())
-                }
-            }
-
-            override fun OZPageChangeCommand(s: String) {
-                println("===========OZPageChangeCommand $s")
-
-                Log.e("DAON command : page-change", s)
-
-                txtPageNo.setText(ozViewer?.GetInformation("CURRENT_PAGE") ?: "0")
-            }
-
-            override fun OZReportChangeCommand(s: String) {
-                println("===========OZReportChangeCommand $s")
-            }
-
-            override fun OZErrorCommand(
-                code: String,
-                message: String,
-                detailmessage: String,
-                reportname: String
-            ) {
-                Log.e(
-                    "command : OZError",
-                    "code:$code message:$message detailmessage:$detailmessage reportname:$reportname"
-                )
-            }
-
-            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
-                super.OZEFormInputEventCommand(s, s1, s2, s3);
-
-                if (s2 == "OnValueChanged" || s2 == "OnClick") {
-                    didChange = true
-                }
-
-                Log.e("DAON command : OZEForm ", "$s $s1 $s2 $s3")
-            }
-        }
-
-        val externalStorageVolumes = ContextCompat.getExternalFilesDirs(requireContext(), null)
-        val primaryExternalStorage = externalStorageVolumes[0]
-
-        var params = paramDefault
-        params += paramFont
-
-        params += "connection.reportname=$primaryExternalStorage/${procedureFileList[0]}\n";  //all_related_textbox.ozr
-        params += "connection.openfile=$primaryExternalStorage/${procedureFileList[0]}\n" //all_related_textbox.ozr
-        params += "connection.pcount=1\n" //pdf 합치기1
-        params += "connection.args1=pdf=$primaryExternalStorage/$pdf\n" //pdf 합치기2
-
-        ozViewer = OZReportAPI.createViewer(parent_layout, listener, params, "\n")
+//        listener = object : OZReportCommandListener() {
+//            override fun OZProgressCommand(step: String, state: String, reportname: String) {}
+//
+//            override fun OZExportCommand(
+//                code: String,
+//                path: String,
+//                filename: String,
+//                pagecount: String,
+//                filepaths: String
+//            ) {
+//                println("===========OZExportCommand $code $path $filename $pagecount $filepaths")
+//            }
+//
+//            override fun OZUserActionCommand(type: String, attr: String) {
+//                try {
+//                    val json = JSONObject(attr)
+//                    val screentool = json.optString("screentool")
+//
+//                    if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp" || (type == "ScreenTool" && screentool == "comment")) {
+//                        didChange = true
+//                    }
+//
+//                    if (type == "ScreenTool" && screentool == "hand") {
+//                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
+//                        if (toggleMode.isChecked) {
+//                            toggleMode.isChecked = false
+//                        }
+//                    }
+//
+//                    if (type == "ScreenTool" && screentool == "comment") {
+//                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
+//                        if (!toggleMode.isChecked) {
+//                            toggleMode.isChecked = true
+//                        }
+//                    }
+//                } catch (e: Exception) {
+//                    Log.e("DAON command : Exp.OZUserAction", e.toString())
+//                }
+//            }
+//
+//            override fun OZPageChangeCommand(s: String) {
+//                println("===========OZPageChangeCommand $s")
+//
+//                Log.e("DAON command : page-change", s)
+//
+//                txtPageNo.setText(ozViewer?.GetInformation("CURRENT_PAGE") ?: "0")
+//            }
+//
+//            override fun OZReportChangeCommand(s: String) {
+//                println("===========OZReportChangeCommand $s")
+//            }
+//
+//            override fun OZErrorCommand(
+//                code: String,
+//                message: String,
+//                detailmessage: String,
+//                reportname: String
+//            ) {
+//                Log.e(
+//                    "command : OZError",
+//                    "code:$code message:$message detailmessage:$detailmessage reportname:$reportname"
+//                )
+//            }
+//
+//            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
+//                super.OZEFormInputEventCommand(s, s1, s2, s3);
+//
+//                if (s2 == "OnValueChanged" || s2 == "OnClick") {
+//                    didChange = true
+//                }
+//
+//                Log.e("DAON command : OZEForm ", "$s $s1 $s2 $s3")
+//            }
+//        }
+//
+//        val externalStorageVolumes = ContextCompat.getExternalFilesDirs(requireContext(), null)
+//        val primaryExternalStorage = externalStorageVolumes[0]
+//
+//        var params = paramDefault
+//        params += paramFont
+//
+//        params += "connection.reportname=$primaryExternalStorage/${procedureFileList[0]}\n";  //all_related_textbox.ozr
+//        params += "connection.openfile=$primaryExternalStorage/${procedureFileList[0]}\n" //all_related_textbox.ozr
+//        params += "connection.pcount=1\n" //pdf 합치기1
+//        params += "connection.args1=pdf=$primaryExternalStorage/$pdf\n" //pdf 합치기2
+//
+//        ozViewer = OZReportAPI.createViewer(parent_layout, listener, params, "\n")
     }
 }

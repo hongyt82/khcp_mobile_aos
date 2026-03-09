@@ -11,12 +11,10 @@ import com.procedure.mobile.R
 import com.procedure.mobile.data.SignItem
 import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.data.parseSignList
-import com.procedure.mobile.getCallshimStr
 import com.procedure.mobile.interface_class.MasterButtonListener
 import com.procedure.mobile.isPhone
 import com.procedure.mobile.network.baseUrl
 import com.procedure.mobile.network.createRetrofitService
-import com.procedure.mobile.setFormCallShim
 import com.procedure.mobile.paramDefault
 import com.procedure.mobile.paramFont
 import com.procedure.mobile.saveComplete
@@ -26,17 +24,11 @@ import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONArray
-import oz.api.OZReportAPI
-import oz.api.OZReportCommandListener
-import oz.api.OZReportViewer
 
 class SignViewerFragment : Fragment(), MasterButtonListener {
     private var parentTag: String? = null
 
-    private var topViewer: OZReportViewer? = null
-
     private var parent_layout: ViewGroup? = null
-    private var listener: OZReportCommandListener? = null
 
     private var sign: SignItem? = null
     private var inputSignData: String = ""
@@ -55,7 +47,6 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
         super.onDestroyView()
 
         try {
-            topViewer?.dispose()
             parent_layout?.removeAllViews()
         } catch (e: Exception) {}
     }
@@ -155,18 +146,18 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
         if (formId == null)
             return null
 
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
-
-        val jsonArray = JSONArray(json)
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            if (inputObject.has(formId)) {
-                return inputObject.getString(formId)
-            }
-        }
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
+//
+//        val jsonArray = JSONArray(json)
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            if (inputObject.has(formId)) {
+//                return inputObject.getString(formId)
+//            }
+//        }
         return null
     }
 
@@ -176,15 +167,15 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
 
         parent_layout?.removeAllViews()
 
-        listener = object : OZReportCommandListener() {
-            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
-                super.OZEFormInputEventCommand(s, s1, s2, s3);
-
-                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
-                    inputSignData = getFormDataById(s1) ?: ""
-                }
-            }
-        } // 오즈 리포트에서 UserActionCommand와 같은 Command 발생시 처리할 내용을 overriding 하시면 됩니다.
+//        listener = object : OZReportCommandListener() {
+//            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
+//                super.OZEFormInputEventCommand(s, s1, s2, s3);
+//
+//                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
+//                    inputSignData = getFormDataById(s1) ?: ""
+//                }
+//            }
+//        } // 오즈 리포트에서 UserActionCommand와 같은 Command 발생시 처리할 내용을 overriding 하시면 됩니다.
 
         val externalStorageVolumes = ContextCompat.getExternalFilesDirs(requireContext(), null)
         val primaryExternalStorage = externalStorageVolumes[0]
@@ -198,13 +189,12 @@ class SignViewerFragment : Fragment(), MasterButtonListener {
 
         params += "connection.reportname=$primaryExternalStorage/$signOzr\n"
         params += "connection.openfile=$primaryExternalStorage/$signOzr\n" //all_related_textbox.ozr
-        params += "viewer.externaleventshim=" + getCallshimStr() + "\n"
+        //params += "viewer.externaleventshim=" + getCallshimStr() + "\n"
 
-        topViewer = OZReportAPI.createViewer(parent_layout, listener, params, "\n")
 
-        inputSignData =
-            "${sign?.SIGN_DATA1}${sign?.SIGN_DATA2}${sign?.SIGN_DATA3}${sign?.SIGN_DATA4}${sign?.SIGN_DATA5}${sign?.SIGN_DATA6}${sign?.SIGN_DATA7}${sign?.SIGN_DATA8}${sign?.SIGN_DATA9}${sign?.SIGN_DATA10}"
-        setFormCallShim(topViewer!!, "A080700001_sgn_1", inputSignData)
+//        inputSignData =
+//            "${sign?.SIGN_DATA1}${sign?.SIGN_DATA2}${sign?.SIGN_DATA3}${sign?.SIGN_DATA4}${sign?.SIGN_DATA5}${sign?.SIGN_DATA6}${sign?.SIGN_DATA7}${sign?.SIGN_DATA8}${sign?.SIGN_DATA9}${sign?.SIGN_DATA10}"
+//        setFormCallShim(topViewer!!, "A080700001_sgn_1", inputSignData)
     }
 
     fun uploadSign() {

@@ -46,8 +46,6 @@ import com.procedure.mobile.data.UserInfo
 import com.procedure.mobile.data.parseJsonOutcomeHistoryList
 import com.procedure.mobile.dialog.MessageBottomSheet
 import com.procedure.mobile.data.SocketUser
-import com.procedure.mobile.getCallshimStr
-import com.procedure.mobile.getTagCallShim
 import com.procedure.mobile.interface_class.MasterButtonListener
 import com.procedure.mobile.interface_class.MessageCommunicator
 import com.procedure.mobile.interface_class.WebSocketEventHandler
@@ -63,8 +61,6 @@ import com.procedure.mobile.paramDefaultWithNoComment
 import com.procedure.mobile.paramFont
 import com.procedure.mobile.saveComplete
 import com.procedure.mobile.saveFailed
-import com.procedure.mobile.setFocusMode
-import com.procedure.mobile.setFormCallShim
 import com.procedure.mobile.showMessageDialog
 import com.procedure.mobile.showTimePickerDialog
 import com.procedure.mobile.updateMemoDataUrl
@@ -84,9 +80,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.WebSocket
 import org.json.JSONArray
 import org.json.JSONObject
-import oz.api.OZReportAPI
-import oz.api.OZReportCommandListener
-import oz.api.OZReportViewer
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -120,10 +113,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     private lateinit var btnQrScan: ImageButton
     private lateinit var btnReturnPosition: ImageButton
 
-    private var topViewer: OZReportViewer? = null
-
     private var parent_layout: ViewGroup? = null
-    private var listener: OZReportCommandListener? = null
 
     private var procedureFileList: MutableList<String> = mutableListOf()
 
@@ -173,7 +163,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
                                 if (formId != null) {
                                     sendToViewer("setHighlight", formId)
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_1")
+                                   // setFocusMode(topViewer!!, "${formId}_rdo_DB_1")
 
                                     lifecycleScope.launch {
                                         delay(5000)
@@ -186,11 +176,11 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
                                 if (formId != null) {
                                     sendToViewer("setHighlight", formId)
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_1")
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_2")
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_3")
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_4")
-                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_5")
+//                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_1")
+//                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_2")
+//                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_3")
+//                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_4")
+//                                    setFocusMode(topViewer!!, "${formId}_rdo_DB_5")
 
                                     lifecycleScope.launch {
                                         delay(5000)
@@ -321,7 +311,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     override fun onDissatisfactionHandler(isLeft: Boolean) {
         super.onDissatisfactionHandler(isLeft)
 
-        val currentPage = topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
+        val currentPage = 1//topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
 
         val builder = AlertDialog.Builder(context)
         builder.setTitle("불만족")
@@ -401,20 +391,20 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
         val paramSep = ";OZ;" //구분자
 
-        for (i in 0 until topViewer!!.GetInformation("REPORT_COUNT").toInt()) {
-            val toSvrMemo = updateMemoDataUrlReverse(topViewer!!.GetInformation("MEMO_DATA_AT=$i"))
-            topViewer?.Script("memo_data_at=$i=${toSvrMemo}")
-        }
-
-        topViewer?.ScriptEx(
-            "save",
-            "export.format=ozd" + paramSep +
-                    "export.mode=silent" + paramSep +
-                    "export.confirmsave=false" + paramSep +
-                    "export.path=${primaryExternalStorage}" + paramSep +
-                    "export.filename=" + "${now}.ozd" + paramSep,
-            paramSep
-        )
+//        for (i in 0 until topViewer!!.GetInformation("REPORT_COUNT").toInt()) {
+//            val toSvrMemo = updateMemoDataUrlReverse(topViewer!!.GetInformation("MEMO_DATA_AT=$i"))
+//            topViewer?.Script("memo_data_at=$i=${toSvrMemo}")
+//        }
+//
+//        topViewer?.ScriptEx(
+//            "save",
+//            "export.format=ozd" + paramSep +
+//                    "export.mode=silent" + paramSep +
+//                    "export.confirmsave=false" + paramSep +
+//                    "export.path=${primaryExternalStorage}" + paramSep +
+//                    "export.filename=" + "${now}.ozd" + paramSep,
+//            paramSep
+//        )
 
         // 업로드
         val service = createRetrofitUploadService()
@@ -540,61 +530,61 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                     } else if (!readOnly && msgType == "request") {
                         if (UserInfo.USER_ID == CHKPR_ID) {
                             try {
-                                val msgData = json.getJSONObject("value")
-
-                                val ip = msgData.getString("ip")
-                                val port = msgData.getString("port")
-
-                                val jsonReport =
-                                    topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT")
-
-                                val jsonArray = JSONArray(jsonReport)
-
-                                val newObject = JSONObject()
-
-                                for (i in 0 until jsonArray.length()) {
-                                    val jsonObject = jsonArray.getJSONObject(i)
-                                    val inputObject = jsonObject.getJSONObject("Input")
-
-                                    for (key in inputObject.keys()) {
-                                        val value = inputObject.getString(key)
-                                        newObject.put(key, value)
-                                    }
-                                }
-
-                                val inputJson = newObject.toString()
-
-
-                                var memo = topViewer?.GetInformation("MEMO_DATA") ?: ""
-                                memo = updateMemoDataUrlReverse(memo)
-
-                                val page =
-                                    topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
-
-                                val data = """
-                                {
-                                    "roomId": "$roomId",
-                                    "type": "response",
-                                    "value": {
-                                        "ip": "$ip",
-                                        "port": $port,
-                                        "data": {
-                                            "document": $inputJson,
-                                            "draw": "$memo",
-                                            "page": "$page"
-                                        }
-                                    }
-                                }
-                            """.trimIndent()
-
-                                webSocket?.send(data)
-
-                                Toast.makeText(
-                                    requireContext(),
-                                    "최신 데이터 요청을 처리했습니다.",
-                                    Toast.LENGTH_SHORT
-                                )
-                                    .show()
+//                                val msgData = json.getJSONObject("value")
+//
+//                                val ip = msgData.getString("ip")
+//                                val port = msgData.getString("port")
+//
+//                                val jsonReport =
+//                                    topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT")
+//
+//                                val jsonArray = JSONArray(jsonReport)
+//
+//                                val newObject = JSONObject()
+//
+//                                for (i in 0 until jsonArray.length()) {
+//                                    val jsonObject = jsonArray.getJSONObject(i)
+//                                    val inputObject = jsonObject.getJSONObject("Input")
+//
+//                                    for (key in inputObject.keys()) {
+//                                        val value = inputObject.getString(key)
+//                                        newObject.put(key, value)
+//                                    }
+//                                }
+//
+//                                val inputJson = newObject.toString()
+//
+//
+//                                var memo = topViewer?.GetInformation("MEMO_DATA") ?: ""
+//                                memo = updateMemoDataUrlReverse(memo)
+//
+//                                val page =
+//                                    topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
+//
+//                                val data = """
+//                                {
+//                                    "roomId": "$roomId",
+//                                    "type": "response",
+//                                    "value": {
+//                                        "ip": "$ip",
+//                                        "port": $port,
+//                                        "data": {
+//                                            "document": $inputJson,
+//                                            "draw": "$memo",
+//                                            "page": "$page"
+//                                        }
+//                                    }
+//                                }
+//                            """.trimIndent()
+//
+//                                webSocket?.send(data)
+//
+//                                Toast.makeText(
+//                                    requireContext(),
+//                                    "최신 데이터 요청을 처리했습니다.",
+//                                    Toast.LENGTH_SHORT
+//                                )
+//                                    .show()
 
                             } catch (e: Exception) {
                                 Toast.makeText(
@@ -612,26 +602,26 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                             val draw = msgData.getString("draw")
                             val page = msgData.getString("page")
 
-                            for (key in document.keys()) {
-                                val value = document.getString(key)
-                                val reportCount =
-                                    (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
-
-                                val jsonData = "{ \"${key}\": \"${value}\" }"
-
-                                for (i in 0 until reportCount) {
-                                    topViewer?.Document()
-                                        ?.TriggerExternalEventByDocIndex(
-                                            i,
-                                            "call_shim_f_setvalues",
-                                            jsonData,
-                                            ""
-                                        )
-                                }
-                            }
-
-                            topViewer?.Script("memo_data=${draw}")
-                            topViewer?.Script("movepage=${page}")
+//                            for (key in document.keys()) {
+//                                val value = document.getString(key)
+//                                val reportCount =
+//                                    (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
+//
+//                                val jsonData = "{ \"${key}\": \"${value}\" }"
+//
+//                                for (i in 0 until reportCount) {
+//                                    topViewer?.Document()
+//                                        ?.TriggerExternalEventByDocIndex(
+//                                            i,
+//                                            "call_shim_f_setvalues",
+//                                            jsonData,
+//                                            ""
+//                                        )
+//                                }
+//                            }
+//
+//                            topViewer?.Script("memo_data=${draw}")
+//                            topViewer?.Script("movepage=${page}")
 
                             Toast.makeText(
                                 requireContext(),
@@ -648,48 +638,48 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                         val event = msgData.getString("event")
 
                         if (followPage?.isChecked == true && event == "movePage") {
-                            val page = msgData.getString("page")
-                            topViewer?.Script("movepage=${page}")
+//                            val page = msgData.getString("page")
+//                            topViewer?.Script("movepage=${page}")
                         } else if (event == "setForm") {
-                            val formId = msgData.getString("formId")
-                            val value = msgData.getString("value")
-
-                            val reportCount =
-                                (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
-
-                            val jsonData = "{ \"${formId}\": \"${value}\" }"
-
-                            for (i in 0 until reportCount) {
-                                topViewer?.Document()
-                                    ?.TriggerExternalEventByDocIndex(
-                                        i,
-                                        "call_shim_f_setvalues",
-                                        jsonData,
-                                        ""
-                                    )
-                            }
+//                            val formId = msgData.getString("formId")
+//                            val value = msgData.getString("value")
+//
+//                            val reportCount =
+//                                (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
+//
+//                            val jsonData = "{ \"${formId}\": \"${value}\" }"
+//
+//                            for (i in 0 until reportCount) {
+//                                topViewer?.Document()
+//                                    ?.TriggerExternalEventByDocIndex(
+//                                        i,
+//                                        "call_shim_f_setvalues",
+//                                        jsonData,
+//                                        ""
+//                                    )
+//                            }
                         } else if (event == "commentDraw") {
-                            var memo = msgData.getString("memo")
-                            memo = updateMemoDataUrl(memo)
-
-                            val page = topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
-                            topViewer?.Script("memo_data=${memo}")
-                            topViewer?.Script("movepage=${page}")
+//                            var memo = msgData.getString("memo")
+//                            memo = updateMemoDataUrl(memo)
+//
+//                            val page = topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
+//                            topViewer?.Script("memo_data=${memo}")
+//                            topViewer?.Script("movepage=${page}")
                         } else if (event == "hierarchy") {
-                            val formId = msgData.getString("formId")
-                            val value = msgData.getString("value")
-
-                            val childFormIds = getChildFormIdByParentId(formId)
-
-                            Log.e(
-                                "DAON hierarchy",
-                                "childFormIds : ${childFormIds.size}, $childFormIds"
-                            )
-                            childFormIds.forEach {
-                                Log.e("DAON hierarchy", "child form id : $it")
-                                setFormCallShim(topViewer!!, it, value)
-                                didChange = true
-                            }
+//                            val formId = msgData.getString("formId")
+//                            val value = msgData.getString("value")
+//
+//                            val childFormIds = getChildFormIdByParentId(formId)
+//
+//                            Log.e(
+//                                "DAON hierarchy",
+//                                "childFormIds : ${childFormIds.size}, $childFormIds"
+//                            )
+//                            childFormIds.forEach {
+//                                Log.e("DAON hierarchy", "child form id : $it")
+//                                setFormCallShim(topViewer!!, it, value)
+//                                didChange = true
+//                            }
                         }
                     } else if (msgType == "clientList") {
                         val users = json.getJSONArray("users")
@@ -758,7 +748,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     }
 
     fun sendToViewer(arg1: String = "", arg2: String = "", arg3: String = "", arg4: String = "") {
-        topViewer?.Document()?.TriggerExternalEvent(arg1, arg2, arg3, arg4)
+        //topViewer?.Document()?.TriggerExternalEvent(arg1, arg2, arg3, arg4)
     }
 
     private var didShowChatSheet = false
@@ -797,7 +787,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         super.onDetach()
         Log.e("DAON #.#lifecycle", "onDetach")
 
-        topViewer?.dispose()
+        //topViewer?.dispose()
     }
 
     override fun onAttach(context: Context) {
@@ -809,7 +799,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         super.onDestroyView()
 
         try {
-            topViewer?.dispose()
+            //topViewer?.dispose()
             parent_layout?.removeAllViews()
 
             if (webSocket != null) {
@@ -981,51 +971,51 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
         btnReturnPosition.setOnClickListener {
             if (strReturnFormId != "") {
-                topViewer?.Script("movepage=${strReturnFormId}")
+                //topViewer?.Script("movepage=${strReturnFormId}")
             }
 
             btnReturnPosition.visibility = View.GONE
         }
 
-        val thumbnailBtn = view.findViewById<View>(R.id.thumbnailBtn) as ImageView
-        thumbnailBtn.setOnClickListener {
-            topViewer!!.Script("showthumbnail")
-        }
-        val btnHomePage = view.findViewById<View>(R.id.btnHomePage) as ImageView
-        btnHomePage.setOnClickListener {
-            topViewer?.Script("home")
-        }
-        val btnLastPage = view.findViewById<View>(R.id.btnLastPage) as ImageView
-        btnLastPage.setOnClickListener {
-            topViewer?.Script("end")
-        }
-        val btnPrevPage = view.findViewById<View>(R.id.btnPrevPage) as ImageView
-        btnPrevPage.setOnClickListener {
-            topViewer?.Script("prev")
-        }
-        val btnNextPage = view.findViewById<View>(R.id.btnNextPage) as ImageView
-        btnNextPage.setOnClickListener {
-            topViewer?.Script("next")
-        }
-        txtPageNo.setOnEditorActionListener { v, actionId, event ->
-            topViewer?.Script("movepage=${v.text}")
-
-            val imm =
-                requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.hideSoftInputFromWindow(v.windowToken, 0)
-
-            v.clearFocus()
-            true
-        }
-
-        val toggleMode = view.findViewById<View>(R.id.toggleMode) as ToggleButton
-        toggleMode.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (isChecked) {
-                topViewer?.Script("mode_comment_all")
-            } else {
-                topViewer?.Script("mode_input_all")
-            }
-        }
+//        val thumbnailBtn = view.findViewById<View>(R.id.thumbnailBtn) as ImageView
+//        thumbnailBtn.setOnClickListener {
+//            topViewer!!.Script("showthumbnail")
+//        }
+//        val btnHomePage = view.findViewById<View>(R.id.btnHomePage) as ImageView
+//        btnHomePage.setOnClickListener {
+//            topViewer?.Script("home")
+//        }
+//        val btnLastPage = view.findViewById<View>(R.id.btnLastPage) as ImageView
+//        btnLastPage.setOnClickListener {
+//            topViewer?.Script("end")
+//        }
+//        val btnPrevPage = view.findViewById<View>(R.id.btnPrevPage) as ImageView
+//        btnPrevPage.setOnClickListener {
+//            topViewer?.Script("prev")
+//        }
+//        val btnNextPage = view.findViewById<View>(R.id.btnNextPage) as ImageView
+//        btnNextPage.setOnClickListener {
+//            topViewer?.Script("next")
+//        }
+//        txtPageNo.setOnEditorActionListener { v, actionId, event ->
+//            topViewer?.Script("movepage=${v.text}")
+//
+//            val imm =
+//                requireActivity().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+//            imm.hideSoftInputFromWindow(v.windowToken, 0)
+//
+//            v.clearFocus()
+//            true
+//        }
+//
+//        val toggleMode = view.findViewById<View>(R.id.toggleMode) as ToggleButton
+//        toggleMode.setOnCheckedChangeListener { buttonView, isChecked ->
+//            if (isChecked) {
+//                topViewer?.Script("mode_comment_all")
+//            } else {
+//                topViewer?.Script("mode_input_all")
+//            }
+//        }
 
         btnQrScan.setOnClickListener {
              val intentIntegrator = IntentIntegrator(requireActivity())
@@ -1209,38 +1199,38 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //        return items
 //    }
 
-    private fun getEformData(): String? {
-        val eFormData = StringBuffer()
-        val reportCnt: Int = topViewer!!.GetInformation("REPORT_COUNT").toInt()
-        for (i in 0 until reportCnt) {
-            eFormData.append(topViewer!!.GetInformation("EFORM_DATA_AT=$i")).append("@OZSEP@")
-        }
-
-        return eFormData.toString()
-    }
-
-    private fun getJsonData(): String? {
-        return topViewer!!.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT")
-    }
+//    private fun getEformData(): String? {
+//        val eFormData = StringBuffer()
+//        val reportCnt: Int = topViewer!!.GetInformation("REPORT_COUNT").toInt()
+//        for (i in 0 until reportCnt) {
+//            eFormData.append(topViewer!!.GetInformation("EFORM_DATA_AT=$i")).append("@OZSEP@")
+//        }
+//
+//        return eFormData.toString()
+//    }
+//
+//    private fun getJsonData(): String? {
+//        return topViewer!!.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT")
+//    }
 
     fun getFormDataById(formId: String?): String? {
         if (formId == null)
             return null
 
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
-
-        Log.d("DAON json", json ?: "null")
-
-        val jsonArray = JSONArray(json)
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            if (inputObject.has(formId)) {
-                return inputObject.getString(formId)
-            }
-        }
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
+//
+//        Log.d("DAON json", json ?: "null")
+//
+//        val jsonArray = JSONArray(json)
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            if (inputObject.has(formId)) {
+//                return inputObject.getString(formId)
+//            }
+//        }
         return null
     }
 
@@ -1248,24 +1238,24 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         if (data == null)
             return null
 
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
-
-        val jsonArray = JSONArray(json)
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            for (key in inputObject.keys()) {
-                val findData =
-                    inputObject.getString(key).replace("\n", " ").replace("\\s+".toRegex(), " ")
-                        .trim()
-
-                if (findData == data) {
-                    return key
-                }
-            }
-        }
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
+//
+//        val jsonArray = JSONArray(json)
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            for (key in inputObject.keys()) {
+//                val findData =
+//                    inputObject.getString(key).replace("\n", " ").replace("\\s+".toRegex(), " ")
+//                        .trim()
+//
+//                if (findData == data) {
+//                    return key
+//                }
+//            }
+//        }
         return null
     }
 
@@ -1273,90 +1263,90 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         if (data == null)
             return null
 
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
-
-        val jsonArray = JSONArray(json)
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            for (key in inputObject.keys()) {
-                val findData =
-                    inputObject.getString(key).replace("\n", " ").replace("\\s+".toRegex(), " ")
-                        .trim()
-
-                if (findData == data && tag == getTagCallShim(topViewer!!, key)) {
-                    return key
-                }
-            }
-        }
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return null
+//
+//        val jsonArray = JSONArray(json)
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            for (key in inputObject.keys()) {
+//                val findData =
+//                    inputObject.getString(key).replace("\n", " ").replace("\\s+".toRegex(), " ")
+//                        .trim()
+//
+//                if (findData == data && tag == getTagCallShim(topViewer!!, key)) {
+//                    return key
+//                }
+//            }
+//        }
         return null
     }
 
     private fun getChildFormIdByParentId(parentFormId: String): List<String> {
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: ""
-
-        val jsonArray = JSONArray(json)
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: ""
+//
+//        val jsonArray = JSONArray(json)
         val childFormId = mutableListOf<String>()
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            for (key in inputObject.keys()) {
-                if (key.startsWith(parentFormId) && key.endsWith("_blank")) {
-                    childFormId.add(key)
-                }
-            }
-        }
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            for (key in inputObject.keys()) {
+//                if (key.startsWith(parentFormId) && key.endsWith("_blank")) {
+//                    childFormId.add(key)
+//                }
+//            }
+//        }
 
         return childFormId
     }
 
     private fun setTodayOnce() {
-        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return
-
-        val jsonArray = JSONArray(json)
-
-        for (i in 0 until jsonArray.length()) {
-            val jsonObject = jsonArray.getJSONObject(i)
-            val inputObject = jsonObject.getJSONObject("Input")
-
-            for (key in inputObject.keys()) {
-                val findTag = getTagCallShim(topViewer!!, key)
-
-                if (findTag.startsWith("ONCE_")) {
-                    when (findTag) {
-                        "ONCE_yyyy-MM-dd" -> {
-                            //오늘 날짜
-                            val today = SimpleDateFormat("yyyy-MM-dd").format(Date())
-                            setFormCallShim(topViewer!!, key, today)
-                        }
-
-                        "ONCE_yyyy.MM.dd" -> {
-                            //오늘 날짜
-                            val today = SimpleDateFormat("yyyy.MM.dd").format(Date())
-                            setFormCallShim(topViewer!!, key, today)
-                        }
-
-                        "ONCE_yyyy년MM월dd일" -> {
-                            //오늘 날짜
-                            val today = SimpleDateFormat("yyyy년MM월dd일").format(Date())
-                            setFormCallShim(topViewer!!, key, today)
-                        }
-
-                        "ONCE_yyyy-MM" -> {
-                            //오늘 날짜
-                            val today = SimpleDateFormat("yyyy-MM").format(Date())
-                            setFormCallShim(topViewer!!, key, today)
-                        }
-                    }
-
-                    didChange = true
-                }
-            }
-        }
+//        val json = topViewer?.GetInformation("INPUT_JSON_ALL_GROUP_BY_REPORT") ?: return
+//
+//        val jsonArray = JSONArray(json)
+//
+//        for (i in 0 until jsonArray.length()) {
+//            val jsonObject = jsonArray.getJSONObject(i)
+//            val inputObject = jsonObject.getJSONObject("Input")
+//
+//            for (key in inputObject.keys()) {
+//                val findTag = getTagCallShim(topViewer!!, key)
+//
+//                if (findTag.startsWith("ONCE_")) {
+//                    when (findTag) {
+//                        "ONCE_yyyy-MM-dd" -> {
+//                            //오늘 날짜
+//                            val today = SimpleDateFormat("yyyy-MM-dd").format(Date())
+//                            setFormCallShim(topViewer!!, key, today)
+//                        }
+//
+//                        "ONCE_yyyy.MM.dd" -> {
+//                            //오늘 날짜
+//                            val today = SimpleDateFormat("yyyy.MM.dd").format(Date())
+//                            setFormCallShim(topViewer!!, key, today)
+//                        }
+//
+//                        "ONCE_yyyy년MM월dd일" -> {
+//                            //오늘 날짜
+//                            val today = SimpleDateFormat("yyyy년MM월dd일").format(Date())
+//                            setFormCallShim(topViewer!!, key, today)
+//                        }
+//
+//                        "ONCE_yyyy-MM" -> {
+//                            //오늘 날짜
+//                            val today = SimpleDateFormat("yyyy-MM").format(Date())
+//                            setFormCallShim(topViewer!!, key, today)
+//                        }
+//                    }
+//
+//                    didChange = true
+//                }
+//            }
+//        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -1366,335 +1356,335 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
         parent_layout?.removeAllViews()
 
-        listener = object : OZReportCommandListener() {
-            override fun OZProgressCommand(step: String, state: String, reportname: String) {}
-
-            override fun OZExportCommand(
-                code: String,
-                path: String,
-                filename: String,
-                pagecount: String,
-                filepaths: String
-            ) {
-                println("===========OZExportCommand $code $path $filename $pagecount $filepaths")
-            }
-
-            override fun OZUserActionCommand(type: String, attr: String) {
-                try {
-                    val json = JSONObject(attr)
-                    val screentool = json.optString("screentool")
-
-                    if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp" || (type == "ScreenTool" && screentool == "comment")) {
-                        didChange = true
-                    }
-
-                    if (type == "ScreenTool" && screentool == "hand") {
-                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
-                        if (toggleMode.isChecked) {
-                            toggleMode.isChecked = false
-                        }
-                    }
-
-                    if (type == "ScreenTool" && screentool == "comment") {
-                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
-                        if (!toggleMode.isChecked) {
-                            toggleMode.isChecked = true
-                        }
-                    }
-                } catch (e: Exception) {
-                    Log.e("DAON command : Exp.OZUserAction", e.toString())
-                }
-
-                if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp") {
-                   var memo = topViewer?.GetInformation("MEMO_DATA") ?: ""
-                    memo = updateMemoDataUrlReverse(memo)
-
-                    val message = """
-                            {
-                                "roomId": "$roomId",
-                                "type": "broadcast",
-                                "value": {
-                                    "event": "commentDraw",
-                                    "memo": "$memo"
-                                }
-                            }
-                        """.trimIndent()
-                    try {
-                        webSocket?.send(message)
-                    } catch (e: Exception) {
-                        Log.e("DAON ws", e.toString())
-                    }
-                }
-            }
-
-            override fun OZPageChangeCommand(s: String) {
-                val currentPage =
-                    topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
-
-                txtPageNo.setText(currentPage.toString())
-
-                try {
-                    if (UserInfo.USER_ID == CHKPR_ID) {
-                        val message = """
-                            {
-                                "roomId": "$roomId",
-                                "type": "broadcast",
-                                "value": {
-                                    "event": "movePage",
-                                    "page": "$currentPage"
-                                }
-                            }
-                        """.trimIndent()
-
-                        webSocket?.send(message)
-                    }
-                } catch (e: Exception) {
-                    Log.e("DAON ws", e.toString())
-                }
-            }
-
-            override fun OZReportChangeCommand(s: String) {
-               println("===========OZReportChangeCommand $s")
-            }
-
-            override fun OZErrorCommand(
-                code: String,
-                message: String,
-                detailmessage: String,
-                reportname: String
-            ) {
-                Log.e(
-                    "DAON command : OZError",
-                    "$code $message $detailmessage $reportname"
-                )
-            }
-
-            override fun OZUserEvent(s: String, s1: String, s2: String, docIndex: String): String {
-                if (s == "searchDoc") {
-                    val intent = Intent(requireContext(), WebViewActivity::class.java)
-                    intent.putExtra("TITLE", "절차서/도면")
-                    intent.putExtra(
-                        "URL",
-                        "${baseUrl}Form_Draw.do?FRM_UNQ_KY_VAL=${FRM_UNQ_KY_VAL}&FRM_ID=${s1}"
-                    )
-                    startActivity(intent)
-                } else if (s == "returnBtn") {
-                    btnReturnPosition.visibility = View.VISIBLE
-                    strReturnFormId = topViewer?.GetInformation("CURRENT_PAGE") ?: "";
-                } else if (s == "hierarchy") {
-                    val childFormIds = getChildFormIdByParentId(s1)
-
-                    childFormIds.forEach {
-                        setFormCallShim(topViewer!!, it, s2)
-                        didChange = true
-                    }
-
-                    try {
-                        webSocket?.send(
-                            """
-                            {
-                                "roomId": "$roomId",
-                                "type": "broadcast",
-                                "value": {
-                                    "event": "hierarchy",
-                                    "formId": "$s1",
-                                    "value": "$s2"
-                                }
-                            }
-                        """.trimIndent()
-                        )
-                    } catch (e: Exception) {
-                        Log.e("DAON ws", e.toString())
-                    }
-                } else if (s == "movePage") {
-                    topViewer?.Script("movepage=1")
-                    topViewer?.Script("movepage=${s1}")
-                } else if (s == "setValue") {
-                    Log.d("DAON-setValue", "s1: $s1, s2: $s2")
-                    txtToDb(s1, s2, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
-                } else if (s == "HHPicker") {
-                    val pickerMode = PickerMode.HOUR_ONLY
-                    val is24ShowView = true
-
-                    showTimePickerDialog(
-                        requireContext(),
-                        pickerMode,
-                        is24ShowView
-                    ) { hour, minute ->
-                        setTime(hour, minute, pickerMode, is24ShowView, s1)
-                    }
-                } else if (s == "hhPicker") {
-                    val pickerMode = PickerMode.HOUR_ONLY
-                    val is24ShowView = false
-
-                    showTimePickerDialog(
-                        requireContext(),
-                        pickerMode,
-                        is24ShowView
-                    ) { hour, minute ->
-                        setTime(hour, minute, pickerMode, is24ShowView, s1)
-                    }
-                } else if (s == "mmPicker") {
-                    val pickerMode = PickerMode.MINUTE_ONLY
-                    val is24ShowView = false
-
-                    showTimePickerDialog(
-                        requireContext(),
-                        pickerMode,
-                        is24ShowView
-                    ) { hour, minute ->
-                        setTime(hour, minute, pickerMode, is24ShowView, s1)
-                    }
-                } else if (s == "HHmmPicker") {
-                    val pickerMode = PickerMode.TIME_MINUTE
-                    val is24ShowView = true
-
-                    showTimePickerDialog(
-                        requireContext(),
-                        pickerMode,
-                        is24ShowView
-                    ) { hour, minute ->
-                        setTime(hour, minute, pickerMode, is24ShowView, s1)
-                    }
-                } else if (s == "hhmmPicker") {
-                    val pickerMode = PickerMode.TIME_MINUTE
-                    val is24ShowView = false
-
-                    showTimePickerDialog(
-                        requireContext(),
-                        pickerMode,
-                        is24ShowView
-                    ) { hour, minute ->
-                        setTime(hour, minute, pickerMode, is24ShowView, s1)
-                    }
-                } else if (s == "resultSave") {
-                    txtToDb(s1, s2, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
-                }
-
-
-                return super.OZUserEvent(s, s1, s2, docIndex)
-            }
-
-            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
-                super.OZEFormInputEventCommand(s, s1, s2, s3);
-
-                if (s2 == "OnValueChanged" || s2 == "OnClick") {
-                    didChange = true
-                }
-
-                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
-                    Log.e("DAON ws", "${TST_UNQ_KY_VAL}, ${s1}, ${s2}")
-
-                    val message = """
-                            {
-                                "roomId": "$roomId",
-                                "type": "broadcast",
-                                "value": {
-                                    "event": "setForm",
-                                    "formId": "$s1",
-                                    "value": "${getFormDataById(s1) ?: ""}"
-                                }
-                            }
-                        """.trimIndent()
-
-                    Log.d("DAON ws-sign", message)
-
-                    try {
-                        webSocket?.send(message)
-                        Log.d("DAON ws", message)
-                    } catch (e: Exception) {
-                        showMessageDialog(requireContext(), "동기화 오류", e.message ?: "알려지지 않은 문제")
-                        Log.e("DAON ws", "error: ${e.message}")
-                    }
-                }
-
-                if (s2 == "OnClick") {
-                    val formId = s1.replace("_num", "_blank")
-                    val value = getFormDataById(formId)
-
-                    val message = """
-                            {
-                                "roomId": "$roomId",
-                                "type": "broadcast",
-                                "value": {
-                                    "event": "setForm",
-                                    "formId": "$formId",
-                                    "value": "$value"
-                                }
-                            }
-                        """.trimIndent()
-
-                    try {
-                        webSocket?.send(message)
-                    } catch (e: Exception) {
-                        Log.e("DAON ws", e.toString())
-                    }
-                    return;
-                }
-
-                if (atctCfy == "SHOWER" && s2 == "OnValueChanged") {
-                    if (s1.contains("_rdo_")) {
-                        var value = getFormDataById(s1)
-
-                        Log.d(
-                            "DAON contains(_rdo)",
-                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
-                        )
-
-                        if (value == "0" || value == "1") {
-                            Log.d(
-                                "DAON rdoToDb",
-                                "${roomId}, ${s1}, ${value}"
-                            )
-                            rdoToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
-                        }
-
-                    }
-                }
-
-                if (atctCfy != "SHOWER" && s2 == "OnValueChanged") {
-                    if (!s1.contains("sgn_DB") && s1.contains("_DB")) {
-                        var value = getFormDataById(s1)
-
-                        Log.d(
-                            "DAON txtToDB s1 : ",
-                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}, ${s2}, ${s3}"
-                        )
-
-                        txtToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
-                    }
-                }
-
-                if (s1.contains("_rdo_") && s1.contains("_DB") && s2 == "OnValueChanged" && s3 == "true") {
-                    val value = getFormDataById(s1)
-
-                    Log.d(
-                        "DAON : 정주기 라디오",
-                        "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
-                    )
-
-                    if (value == "0" || value == "1") {
-                        Log.d(
-                            "DAON : 정주기 라디오 저장",
-                            "${roomId}, ${s1}, ${value}"
-                        )
-                        rdoToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
-                    }
-                }
-
-                if (s1.contains("_DB")) {
-                    if (s2 == "OnKillFocus") {
-                        recyclerView.visibility = View.GONE
-                    }
-
-                    if (s2 == "OnFocus") {
-                        recentFormId = s1
-
-                        showHistory(s1)
-                    }
-                }
-            }
-        } // 오즈 리포트에서 UserActionCommand와 같은 Command 발생시 처리할 내용을 overriding 하시면 됩니다.
+//        listener = object : OZReportCommandListener() {
+//            override fun OZProgressCommand(step: String, state: String, reportname: String) {}
+//
+//            override fun OZExportCommand(
+//                code: String,
+//                path: String,
+//                filename: String,
+//                pagecount: String,
+//                filepaths: String
+//            ) {
+//                println("===========OZExportCommand $code $path $filename $pagecount $filepaths")
+//            }
+//
+//            override fun OZUserActionCommand(type: String, attr: String) {
+//                try {
+//                    val json = JSONObject(attr)
+//                    val screentool = json.optString("screentool")
+//
+//                    if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp" || (type == "ScreenTool" && screentool == "comment")) {
+//                        didChange = true
+//                    }
+//
+//                    if (type == "ScreenTool" && screentool == "hand") {
+//                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
+//                        if (toggleMode.isChecked) {
+//                            toggleMode.isChecked = false
+//                        }
+//                    }
+//
+//                    if (type == "ScreenTool" && screentool == "comment") {
+//                        val toggleMode = view?.findViewById<View>(R.id.toggleMode) as ToggleButton
+//                        if (!toggleMode.isChecked) {
+//                            toggleMode.isChecked = true
+//                        }
+//                    }
+//                } catch (e: Exception) {
+//                    Log.e("DAON command : Exp.OZUserAction", e.toString())
+//                }
+//
+//                if (type == "CommentDraw" || type == "CommentErase" || type == "MoveComp") {
+//                   var memo = topViewer?.GetInformation("MEMO_DATA") ?: ""
+//                    memo = updateMemoDataUrlReverse(memo)
+//
+//                    val message = """
+//                            {
+//                                "roomId": "$roomId",
+//                                "type": "broadcast",
+//                                "value": {
+//                                    "event": "commentDraw",
+//                                    "memo": "$memo"
+//                                }
+//                            }
+//                        """.trimIndent()
+//                    try {
+//                        webSocket?.send(message)
+//                    } catch (e: Exception) {
+//                        Log.e("DAON ws", e.toString())
+//                    }
+//                }
+//            }
+//
+//            override fun OZPageChangeCommand(s: String) {
+//                val currentPage =
+//                    topViewer?.GetInformation("CURRENT_PAGE")?.toIntOrNull() ?: 1
+//
+//                txtPageNo.setText(currentPage.toString())
+//
+//                try {
+//                    if (UserInfo.USER_ID == CHKPR_ID) {
+//                        val message = """
+//                            {
+//                                "roomId": "$roomId",
+//                                "type": "broadcast",
+//                                "value": {
+//                                    "event": "movePage",
+//                                    "page": "$currentPage"
+//                                }
+//                            }
+//                        """.trimIndent()
+//
+//                        webSocket?.send(message)
+//                    }
+//                } catch (e: Exception) {
+//                    Log.e("DAON ws", e.toString())
+//                }
+//            }
+//
+//            override fun OZReportChangeCommand(s: String) {
+//               println("===========OZReportChangeCommand $s")
+//            }
+//
+//            override fun OZErrorCommand(
+//                code: String,
+//                message: String,
+//                detailmessage: String,
+//                reportname: String
+//            ) {
+//                Log.e(
+//                    "DAON command : OZError",
+//                    "$code $message $detailmessage $reportname"
+//                )
+//            }
+//
+//            override fun OZUserEvent(s: String, s1: String, s2: String, docIndex: String): String {
+//                if (s == "searchDoc") {
+//                    val intent = Intent(requireContext(), WebViewActivity::class.java)
+//                    intent.putExtra("TITLE", "절차서/도면")
+//                    intent.putExtra(
+//                        "URL",
+//                        "${baseUrl}Form_Draw.do?FRM_UNQ_KY_VAL=${FRM_UNQ_KY_VAL}&FRM_ID=${s1}"
+//                    )
+//                    startActivity(intent)
+//                } else if (s == "returnBtn") {
+//                    btnReturnPosition.visibility = View.VISIBLE
+//                    strReturnFormId = topViewer?.GetInformation("CURRENT_PAGE") ?: "";
+//                } else if (s == "hierarchy") {
+//                    val childFormIds = getChildFormIdByParentId(s1)
+//
+//                    childFormIds.forEach {
+//                        setFormCallShim(topViewer!!, it, s2)
+//                        didChange = true
+//                    }
+//
+//                    try {
+//                        webSocket?.send(
+//                            """
+//                            {
+//                                "roomId": "$roomId",
+//                                "type": "broadcast",
+//                                "value": {
+//                                    "event": "hierarchy",
+//                                    "formId": "$s1",
+//                                    "value": "$s2"
+//                                }
+//                            }
+//                        """.trimIndent()
+//                        )
+//                    } catch (e: Exception) {
+//                        Log.e("DAON ws", e.toString())
+//                    }
+//                } else if (s == "movePage") {
+//                    topViewer?.Script("movepage=1")
+//                    topViewer?.Script("movepage=${s1}")
+//                } else if (s == "setValue") {
+//                    Log.d("DAON-setValue", "s1: $s1, s2: $s2")
+//                    txtToDb(s1, s2, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
+//                } else if (s == "HHPicker") {
+//                    val pickerMode = PickerMode.HOUR_ONLY
+//                    val is24ShowView = true
+//
+//                    showTimePickerDialog(
+//                        requireContext(),
+//                        pickerMode,
+//                        is24ShowView
+//                    ) { hour, minute ->
+//                        setTime(hour, minute, pickerMode, is24ShowView, s1)
+//                    }
+//                } else if (s == "hhPicker") {
+//                    val pickerMode = PickerMode.HOUR_ONLY
+//                    val is24ShowView = false
+//
+//                    showTimePickerDialog(
+//                        requireContext(),
+//                        pickerMode,
+//                        is24ShowView
+//                    ) { hour, minute ->
+//                        setTime(hour, minute, pickerMode, is24ShowView, s1)
+//                    }
+//                } else if (s == "mmPicker") {
+//                    val pickerMode = PickerMode.MINUTE_ONLY
+//                    val is24ShowView = false
+//
+//                    showTimePickerDialog(
+//                        requireContext(),
+//                        pickerMode,
+//                        is24ShowView
+//                    ) { hour, minute ->
+//                        setTime(hour, minute, pickerMode, is24ShowView, s1)
+//                    }
+//                } else if (s == "HHmmPicker") {
+//                    val pickerMode = PickerMode.TIME_MINUTE
+//                    val is24ShowView = true
+//
+//                    showTimePickerDialog(
+//                        requireContext(),
+//                        pickerMode,
+//                        is24ShowView
+//                    ) { hour, minute ->
+//                        setTime(hour, minute, pickerMode, is24ShowView, s1)
+//                    }
+//                } else if (s == "hhmmPicker") {
+//                    val pickerMode = PickerMode.TIME_MINUTE
+//                    val is24ShowView = false
+//
+//                    showTimePickerDialog(
+//                        requireContext(),
+//                        pickerMode,
+//                        is24ShowView
+//                    ) { hour, minute ->
+//                        setTime(hour, minute, pickerMode, is24ShowView, s1)
+//                    }
+//                } else if (s == "resultSave") {
+//                    txtToDb(s1, s2, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
+//                }
+//
+//
+//                return super.OZUserEvent(s, s1, s2, docIndex)
+//            }
+//
+//            override fun OZEFormInputEventCommand(s: String, s1: String, s2: String, s3: String) {
+//                super.OZEFormInputEventCommand(s, s1, s2, s3);
+//
+//                if (s2 == "OnValueChanged" || s2 == "OnClick") {
+//                    didChange = true
+//                }
+//
+//                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
+//                    Log.e("DAON ws", "${TST_UNQ_KY_VAL}, ${s1}, ${s2}")
+//
+//                    val message = """
+//                            {
+//                                "roomId": "$roomId",
+//                                "type": "broadcast",
+//                                "value": {
+//                                    "event": "setForm",
+//                                    "formId": "$s1",
+//                                    "value": "${getFormDataById(s1) ?: ""}"
+//                                }
+//                            }
+//                        """.trimIndent()
+//
+//                    Log.d("DAON ws-sign", message)
+//
+//                    try {
+//                        webSocket?.send(message)
+//                        Log.d("DAON ws", message)
+//                    } catch (e: Exception) {
+//                        showMessageDialog(requireContext(), "동기화 오류", e.message ?: "알려지지 않은 문제")
+//                        Log.e("DAON ws", "error: ${e.message}")
+//                    }
+//                }
+//
+//                if (s2 == "OnClick") {
+//                    val formId = s1.replace("_num", "_blank")
+//                    val value = getFormDataById(formId)
+//
+//                    val message = """
+//                            {
+//                                "roomId": "$roomId",
+//                                "type": "broadcast",
+//                                "value": {
+//                                    "event": "setForm",
+//                                    "formId": "$formId",
+//                                    "value": "$value"
+//                                }
+//                            }
+//                        """.trimIndent()
+//
+//                    try {
+//                        webSocket?.send(message)
+//                    } catch (e: Exception) {
+//                        Log.e("DAON ws", e.toString())
+//                    }
+//                    return;
+//                }
+//
+//                if (atctCfy == "SHOWER" && s2 == "OnValueChanged") {
+//                    if (s1.contains("_rdo_")) {
+//                        var value = getFormDataById(s1)
+//
+//                        Log.d(
+//                            "DAON contains(_rdo)",
+//                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
+//                        )
+//
+//                        if (value == "0" || value == "1") {
+//                            Log.d(
+//                                "DAON rdoToDb",
+//                                "${roomId}, ${s1}, ${value}"
+//                            )
+//                            rdoToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
+//                        }
+//
+//                    }
+//                }
+//
+//                if (atctCfy != "SHOWER" && s2 == "OnValueChanged") {
+//                    if (!s1.contains("sgn_DB") && s1.contains("_DB")) {
+//                        var value = getFormDataById(s1)
+//
+//                        Log.d(
+//                            "DAON txtToDB s1 : ",
+//                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}, ${s2}, ${s3}"
+//                        )
+//
+//                        txtToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
+//                    }
+//                }
+//
+//                if (s1.contains("_rdo_") && s1.contains("_DB") && s2 == "OnValueChanged" && s3 == "true") {
+//                    val value = getFormDataById(s1)
+//
+//                    Log.d(
+//                        "DAON : 정주기 라디오",
+//                        "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
+//                    )
+//
+//                    if (value == "0" || value == "1") {
+//                        Log.d(
+//                            "DAON : 정주기 라디오 저장",
+//                            "${roomId}, ${s1}, ${value}"
+//                        )
+//                        rdoToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
+//                    }
+//                }
+//
+//                if (s1.contains("_DB")) {
+//                    if (s2 == "OnKillFocus") {
+//                        recyclerView.visibility = View.GONE
+//                    }
+//
+//                    if (s2 == "OnFocus") {
+//                        recentFormId = s1
+//
+//                        showHistory(s1)
+//                    }
+//                }
+//            }
+//        } // 오즈 리포트에서 UserActionCommand와 같은 Command 발생시 처리할 내용을 overriding 하시면 됩니다.
 
         val externalStorageVolumes = ContextCompat.getExternalFilesDirs(requireContext(), null)
         val primaryExternalStorage = externalStorageVolumes[0]
@@ -1717,7 +1707,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         params += "connection.reportname=$primaryExternalStorage/${procedureFileList[0]}\n";  //all_related_textbox.ozr
         params += "connection.openfile=$primaryExternalStorage/${procedureFileList[0]}\n" //all_related_textbox.ozr
         params += "viewer.external_functions_path=$primaryExternalStorage/gfn.js\n" //gfn.js
-        params += "viewer.externaleventshim=" + getCallshimStr() + "\n"
+        //params += "viewer.externaleventshim=" + getCallshimStr() + "\n"
         params += "information.debug=true\n"
 
         var openfile = ""
@@ -1736,14 +1726,14 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
             }
         }
 
-        topViewer = OZReportAPI.createViewer(parent_layout, listener, params, "\n")
-
-        for (i in 0 until topViewer!!.GetInformation("REPORT_COUNT").toInt()) {
-            var memo = topViewer?.GetInformation("MEMO_DATA_AT=$i") ?: "";
-            memo = updateMemoDataUrl(memo)
-
-            topViewer?.Script("memo_data_at=$i=${memo}")
-        }
+//        topViewer = OZReportAPI.createViewer(parent_layout, listener, params, "\n")
+//
+//        for (i in 0 until topViewer!!.GetInformation("REPORT_COUNT").toInt()) {
+//            var memo = topViewer?.GetInformation("MEMO_DATA_AT=$i") ?: "";
+//            memo = updateMemoDataUrl(memo)
+//
+//            topViewer?.Script("memo_data_at=$i=${memo}")
+//        }
 
 
         if (isFirst)
@@ -1751,7 +1741,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
         if (PRSTS_CFY == "C" || (UserInfo.USER_ID != CHKPR_ID && UserInfo.USER_ID != CNMR_ID)) {
             //(activity as? MasterActivity)?.setMenuOff(isLeft)
-            topViewer?.Script("disable_input_all")
+            //topViewer?.Script("disable_input_all")
         }
 
         if (UserInfo.USER_ID != CHKPR_ID) {
@@ -1805,20 +1795,20 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         }
 
         try {
-            val reportCount =
-                (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
-
-            val jsonData = "{ \"${recentFormId}\": \"${value}\" }"
-
-            for (i in 0 until reportCount) {
-                topViewer?.Document()
-                    ?.TriggerExternalEventByDocIndex(
-                        i,
-                        "call_shim_f_setvalues",
-                        jsonData,
-                        ""
-                    )
-            }
+//            val reportCount =
+//                (topViewer?.GetInformation("REPORT_COUNT"))?.toIntOrNull() ?: 0
+//
+//            val jsonData = "{ \"${recentFormId}\": \"${value}\" }"
+//
+//            for (i in 0 until reportCount) {
+//                topViewer?.Document()
+//                    ?.TriggerExternalEventByDocIndex(
+//                        i,
+//                        "call_shim_f_setvalues",
+//                        jsonData,
+//                        ""
+//                    )
+//            }
 
             txtToDb(recentFormId, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
         } catch (e: Exception) {
@@ -1830,51 +1820,51 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         }
     }
 
-    private fun setTime(
-        hour: Int,
-        minute: Int,
-        pickerMode: PickerMode,
-        is24ShowView: Boolean,
-        formId: String
-    ) {
-        if (pickerMode == PickerMode.HOUR_ONLY) {
-            if (is24ShowView) {
-                val formattedTime =
-                    String.format(Locale.getDefault(), "%02d", hour)
-                setFormCallShim(topViewer!!, formId, formattedTime)
-            } else {
-                val amPm = if (hour < 12) "AM" else "PM"
-                val formattedTime = String.format(
-                    Locale.getDefault(),
-                    "%s %02d",
-                    amPm,
-                    if (hour > 12) hour - 12 else hour
-                )
-                setFormCallShim(topViewer!!, formId, formattedTime)
-            }
-        } else if (pickerMode == PickerMode.MINUTE_ONLY) {
-            val formattedTime = String.format(Locale.getDefault(), "%02d", minute)
-            setFormCallShim(topViewer!!, formId, formattedTime)
-        } else if (pickerMode == PickerMode.TIME_MINUTE) {
-            if (is24ShowView) {
-                val formattedTime =
-                    String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
-                setFormCallShim(topViewer!!, formId, formattedTime)
-            } else {
-                val amPm = if (hour < 12) "AM" else "PM"
-                val formattedTime = String.format(
-                    Locale.getDefault(),
-                    "%s %02d:%02d",
-                    amPm,
-                    if (hour > 12) hour - 12 else hour,
-                    minute
-                )
-                setFormCallShim(topViewer!!, formId, formattedTime)
-            }
-        }
-
-        didChange = true
-    }
+//    private fun setTime(
+//        hour: Int,
+//        minute: Int,
+//        pickerMode: PickerMode,
+//        is24ShowView: Boolean,
+//        formId: String
+//    ) {
+//        if (pickerMode == PickerMode.HOUR_ONLY) {
+//            if (is24ShowView) {
+//                val formattedTime =
+//                    String.format(Locale.getDefault(), "%02d", hour)
+//                setFormCallShim(topViewer!!, formId, formattedTime)
+//            } else {
+//                val amPm = if (hour < 12) "AM" else "PM"
+//                val formattedTime = String.format(
+//                    Locale.getDefault(),
+//                    "%s %02d",
+//                    amPm,
+//                    if (hour > 12) hour - 12 else hour
+//                )
+//                setFormCallShim(topViewer!!, formId, formattedTime)
+//            }
+//        } else if (pickerMode == PickerMode.MINUTE_ONLY) {
+//            val formattedTime = String.format(Locale.getDefault(), "%02d", minute)
+//            setFormCallShim(topViewer!!, formId, formattedTime)
+//        } else if (pickerMode == PickerMode.TIME_MINUTE) {
+//            if (is24ShowView) {
+//                val formattedTime =
+//                    String.format(Locale.getDefault(), "%02d:%02d", hour, minute)
+//                setFormCallShim(topViewer!!, formId, formattedTime)
+//            } else {
+//                val amPm = if (hour < 12) "AM" else "PM"
+//                val formattedTime = String.format(
+//                    Locale.getDefault(),
+//                    "%s %02d:%02d",
+//                    amPm,
+//                    if (hour > 12) hour - 12 else hour,
+//                    minute
+//                )
+//                setFormCallShim(topViewer!!, formId, formattedTime)
+//            }
+//        }
+//
+//        didChange = true
+//    }
 
     fun txtToDb(s1: String, value: String?, regPrId: String, regPrNm: String) {
         val service = createRetrofitService()
