@@ -12,11 +12,20 @@ class LeftMenuBarView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs){
     private val binding = ViewMenubarLeftBinding.inflate(LayoutInflater.from(context), this, true)
 
+    var listenerClosePage: (() -> Unit)? = null
+    var listenerSave: (() -> Unit)? = null
+    var listenerCamplain: (() -> Unit)? = null
+    var listenerComplete: (() -> Unit)? = null
+
+
     init {
         initCtrl()
     }
 
     private fun initCtrl(){
-
+        binding.btnClosePage.setOnClickListener { listenerClosePage?.invoke() }
+        binding.btnSave.setOnClickListener { listenerSave?.invoke() }
+        binding.btnCamplain.setOnClickListener { listenerCamplain?.invoke() }
+        binding.btnComplete.setOnClickListener { listenerComplete?.invoke() }
     }
 }

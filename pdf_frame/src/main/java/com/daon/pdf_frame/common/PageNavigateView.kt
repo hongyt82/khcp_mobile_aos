@@ -22,6 +22,8 @@ class PageNavigateView  @JvmOverloads constructor(
         private set
 
     var listenerGotoPage:((Int)->Unit)? = null
+    var listenerFocusChange:((Boolean)->Unit)? = null
+
 
     init {
         initCtrl()
@@ -77,15 +79,22 @@ class PageNavigateView  @JvmOverloads constructor(
                 false
             }
         }
+
+        binding.etCurrentPage.setOnFocusChangeListener { _, hasFocus ->
+            listenerFocusChange?.invoke(hasFocus)
+        }
     }
 
     fun setCurrentPageNumber(pageNumber: Int) {
         if (pageTotalCount < 1) return
         lastCurPageNumber = pageNumber
         binding.etCurrentPage.setText(pageNumber.toString())
+        binding.etCurrentPage.clearFocus()
     }
 
     fun setPageTotalCount(pageTotalCount:Int){
         this.pageTotalCount = pageTotalCount
     }
+
+
 }

@@ -337,39 +337,46 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
             }
 
             //페이지 값 변경 이벤트
-            viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) { number ->
-                if (isApplyingRemoteSync) return@observe
+            viewModel.pdfViewerFragment?.listenerChangePageNum = { number ->
+                if (!isApplyingRemoteSync) {
 
-                // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
-                val now = System.currentTimeMillis()
-                if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
-                    Log.d(
-                        "DO_WS",
-                        "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
-                    )
-                    return@observe
-                }
+                    // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
+                    val now = System.currentTimeMillis()
+                    if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
+                        Log.d(
+                            "DO_WS",
+                            "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
+                        )
+                    } else {
 
-                val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
-                Log.d("control eventChangePageNum : ", "$number $doc_info")
-                currentRoomId()?.let { rid ->
-                    val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
-                    try {
-                        webSocketSender.sendRaw(data, purpose = "movePage", extraLog = "page=$number")
-                    } catch (e: Exception) {
-                        Log.e("DO_WS", "send movePage failed: ${e.message}")
+                        val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
+                        Log.d("control eventChangePageNum : ", "$number $doc_info")
+                        currentRoomId()?.let { rid ->
+                            val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
+                            try {
+                                webSocketSender.sendRaw(
+                                    data,
+                                    purpose = "movePage",
+                                    extraLog = "page=$number"
+                                )
+                            } catch (e: Exception) {
+                                Log.e("DO_WS", "send movePage failed: ${e.message}")
+                            }
+                        }
                     }
                 }
             }
 
-            viewModel.pdfViewerFragment?.eventClickSyncIndicator?.observe(viewLifecycleOwner) {
-                val roomId = currentRoomId() ?: return@observe
-                val message = webSocketMessageBuilder.buildRequest(roomId)
+            viewModel.pdfViewerFragment?.listenerClickSyncIndicator = {
+                val roomId = currentRoomId()
+                if (roomId!=null) {
+                    val message = webSocketMessageBuilder.buildRequest(roomId)
 
-                webSocketSender.sendRaw(message, purpose = "request")
+                    webSocketSender.sendRaw(message, purpose = "request")
+                }
             }
 
-            viewModel.pdfViewerFragment?.eventBtnSyncMember?.observe(viewLifecycleOwner) {
+            viewModel.pdfViewerFragment?.listenerBtnSyncMember = {
                 requestClientList()
             }
 
@@ -386,6 +393,13 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                     }
                 }
 
+            }
+
+            viewModel.pdfViewerFragment?.listenerClosePage = {
+                val isPdfVisible = viewModel.pdfViewerFragment?.isVisible == true
+                if (isPdfVisible) {
+                    showDialogSaveDoc()
+                }
             }
         }
 

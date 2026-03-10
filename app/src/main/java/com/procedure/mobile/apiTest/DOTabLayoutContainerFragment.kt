@@ -180,7 +180,7 @@ class DOTabLayoutContainerFragment : Fragment(){
         }
 
         //페이지 값 변경 이벤트
-        viewModel.pdfViewerFragment?.eventChangePageNum?.observe(viewLifecycleOwner) {
+        viewModel.pdfViewerFragment?.listenerChangePageNum = { pageNumber ->
 
         }
 

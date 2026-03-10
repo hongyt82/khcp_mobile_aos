@@ -198,8 +198,8 @@ class OverlayManager {
                 text = "",
                 100f,
                 100f,
-                if(type == DOAttachmentType.AUDITORBOX) 190f else 100f,
-                if(type == DOAttachmentType.AUDITORBOX) 78f else 50f
+                if(type == DOAttachmentType.AUDITORBOX) 200f else 100f,
+                if(type == DOAttachmentType.AUDITORBOX) 100f else 50f
             )
 
             pt.attachments!!.add(attachment)

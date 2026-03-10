@@ -12,10 +12,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:onClick="@{()->viewModel.onClickedBtnSearch()}"
         app:srcCompat="@android:drawable/ic_menu_search" />
 
     <LinearLayout
+        android:id="@+id/layoutDrawMode"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
@@ -25,14 +25,12 @@
             android:id="@+id/btnDrawingMode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:onClick="@{()->viewModel.onClickedBtnDrawingMode()}"
             app:srcCompat="@drawable/baseline_color_lens_24" />
 
         <ImageButton
             android:id="@+id/btnEditingMode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:onClick="@{()->viewModel.onClickedBtnEditingMode()}"
             android:visibility="gone"
             app:srcCompat="@drawable/baseline_keyboard_24" />
     </LinearLayout>
@@ -42,7 +40,6 @@
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:layout_gravity="center"
-        android:onClick="@{()->viewModel.onClickedBtnEditPage()}"
         android:scaleType="fitXY"
         app:srcCompat="@drawable/ic_edit_page" />
 
@@ -51,7 +48,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:onClick="@{()->viewModel.onClickedBtnQRCode()}"
         android:src="@drawable/baseline_qr_code_24" />
 
     <ImageButton
@@ -59,6 +55,5 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:onClick="@{()->viewModel.onClickedBtnShowGroupBox()}"
         app:srcCompat="@drawable/baseline_3691o_overall" />
 </LinearLayout>

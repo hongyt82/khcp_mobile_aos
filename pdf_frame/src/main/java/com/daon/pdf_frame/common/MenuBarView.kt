@@ -3,14 +3,8 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.AttributeSet
-import android.view.KeyEvent
 import android.view.LayoutInflater
-import android.view.View
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
@@ -48,21 +42,8 @@ class MenuBarView  @JvmOverloads constructor(
             listenerGotoPage?.invoke(pageNo)
         }
 
-        viewModel.showBtnShowGroupBox.observe(lifecycleOwner){ show ->
-            //binding.btnShowGroupBox.visibility = if (show) VISIBLE else GONE
-        }
-
         viewModel.networkSyncMode.observe(lifecycleOwner){ show ->
             binding.layoutNetworkSyncMode.visibility = if (show) VISIBLE else GONE
-        }
-
-        viewModel.drawingMode.observe(lifecycleOwner) { show ->
-            //binding.btnDrawingMode.visibility = if (show) GONE else VISIBLE
-            //binding.btnEditingMode.visibility = if (show) VISIBLE else GONE
-        }
-
-        viewModel.showBtnQRCode.observe(lifecycleOwner){ show ->
-            //binding.btnQRCode.visibility = if (show) VISIBLE else GONE
         }
 
         viewModel.sendQueueStatusResId.observe(lifecycleOwner){ resId ->
@@ -75,9 +56,11 @@ class MenuBarView  @JvmOverloads constructor(
             NETWORK_STATUS.connected -> {
                 //viewModel.networkStatusResId.value = 0
                 binding.ivNetworkStatus.visibility = GONE
+                binding.ivSendQueueStatus.visibility = VISIBLE
             }
             NETWORK_STATUS.disconnected -> {
                 binding.ivNetworkStatus.visibility = VISIBLE
+                binding.ivSendQueueStatus.visibility = GONE
                 //viewModel.networkStatusResId.value = R.drawable.ic_disconnect
             }
         }
@@ -101,13 +84,11 @@ class MenuBarView  @JvmOverloads constructor(
         binding.pageNaigate.setPageTotalCount(totalCount)
     }
 
-    fun setCurrentPageNumber(pageNumber:String, showBtnShowGroupBox: Boolean = false, showBtnQRCode: Boolean = false){
-        binding.pageNaigate.setCurrentPageNumber(pageNumber.toInt())
-        viewModel.showBtnShowGroupBox.postValue(showBtnShowGroupBox)
-        viewModel.showBtnQRCode.postValue(showBtnQRCode)
+    fun setCurrentPageNumber(pageNum: Int){
+        binding.pageNaigate.setCurrentPageNumber(pageNum)
     }
 
-    fun showEditPageButton(visiable: Boolean) {
+    fun showPageNaigateButton(visiable: Boolean) {
         if (visiable) {
             binding.pageNaigate.visibility = VISIBLE
         } else {

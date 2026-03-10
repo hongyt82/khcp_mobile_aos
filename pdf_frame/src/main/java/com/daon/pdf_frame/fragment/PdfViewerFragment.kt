@@ -10,6 +10,8 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -25,9 +27,9 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
 import com.daon.pdf_frame.data.ChatItem
@@ -69,9 +71,22 @@ class PdfViewerFragment : Fragment() {
     private val searchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private var imageUri: Uri? = null
-    val eventChangePageNum = MutableLiveData<Int>()
-    val eventClickSyncIndicator: MutableLiveData<Unit> = MutableLiveData()
-    val eventBtnSyncMember: MutableLiveData<Unit> = MutableLiveData()
+
+    private var oldSubbarType: SUBBAR_TYPE = SUBBAR_TYPE.none
+
+    var listenerChangePageNum: ((Int)->Unit)? = null
+    var listenerClickSyncIndicator: (()->Unit)? = null
+    var listenerBtnSyncMember: (()->Unit)? = null
+    var listenerClosePage: (()->Unit)? = null
+
+    private val hideDelay = 3000L
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val hideRunnable = Runnable {
+        binding.pageNaigate.visibility = View.GONE
+    }
+
+    private var canShowPageNavigateView = false
 
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -107,6 +122,20 @@ class PdfViewerFragment : Fragment() {
         binding.viewModel = model
         binding.lifecycleOwner = viewLifecycleOwner
 
+        model.overlayManager = binding.pdfRenderView.overlayManager
+
+        initCtrl()
+        initMenuBarView()
+        initSearchBarView()
+        initPdfRenderView()
+        initEditPageBarView()
+        initObserver()
+
+
+        return binding.root
+    }
+
+    private fun initCtrl(){
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
         binding.editPageBarView.bindViewModel(this, viewLifecycleOwner)
@@ -114,27 +143,51 @@ class PdfViewerFragment : Fragment() {
         binding.pdfRenderView.bindViewModel(this, viewLifecycleOwner)
         binding.chattingView.bind(chatViewModel, viewLifecycleOwner)
 
-        model.overlayManager = binding.pdfRenderView.overlayManager
-
         val orientation = resources.configuration.orientation
         setMenuConfigurationChanged(orientation)
 
-        initMenuBarView()
-        initSearchBarView()
-        initPdfRenderView()
-        initEditPageBarView()
-        initObserver()
+        binding.pdfRenderView.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                showPageNavigate()
+            }
 
-        return binding.root
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    handler.removeCallbacks(hideRunnable)
+                    handler.postDelayed(hideRunnable, hideDelay)
+                }
+            }
+        })
+
+        binding.pageNaigate.listenerGotoPage = { pageNumber ->
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                var smoothScroll = true
+                if (abs(curPageNumber - pageNumber) > 3) smoothScroll = false
+
+                oldJumpToPageNumber = pageNumber - 1
+                binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
+            }
+            showPageNavigate()
+        }
+
+        binding.pageNaigate.listenerFocusChange = { hasFocus ->
+            if (hasFocus) {
+                // 입력 시작 → hide 중지
+                handler.removeCallbacks(hideRunnable)
+            } else {
+                // 입력 종료 → 다시 3초 카운트
+                handler.postDelayed(hideRunnable, hideDelay)
+            }
+        }
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
     private fun initObserver(){
         model.overlayManager?.let { overlayManager ->
-            overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
-                binding.menuBarView.showEditPageButton(initialized)
-            }
-            binding.menuBarView.showEditPageButton(overlayManager.isInitialized)
+//            overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
+//                binding.menuBarView.showPageNaigateButton(initialized)
+//            }
+//            binding.menuBarView.showPageNaigateButton(overlayManager.isInitialized)
         }
 
         binding.pdfRenderView.listenerRequestCameraOpen = { cameraBox ->
@@ -197,19 +250,6 @@ class PdfViewerFragment : Fragment() {
                 }
             }
         }
-
-        eventBtnSyncMember.observe(viewLifecycleOwner) {
-            val listChatUser = model.userList.value
-            if (listChatUser.isNullOrEmpty()) return@observe
-            val listUser:MutableList<String> = mutableListOf()
-
-            listChatUser.forEach { item ->
-                listUser.add(item.USER_NAME)
-            }
-
-
-            binding.menuBarView.showMemberPopup(listUser)
-        }
     }
 
     private fun initMenuBarView() {
@@ -221,51 +261,63 @@ class PdfViewerFragment : Fragment() {
                 oldJumpToPageNumber = pageNumber.toInt() - 1
                 binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
             }
-        }
-
-        binding.menuBarView.viewModel.drawingMode.observe(viewLifecycleOwner) { drawingMode ->
-            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
-                binding.pdfRenderView.setEnableDrawing(drawingMode)
-                binding.floatingDrawingToolbox.visibility =
-                    if (drawingMode) View.VISIBLE else View.GONE
-            }
-        }
-
-        binding.menuBarView.viewModel.eventBtnSearch.observe(viewLifecycleOwner) {
-            binding.editPageBarView.viewModel.eventBtnClickedClose.postValue(Unit)
-            binding.searchBarView.visibility = View.VISIBLE
-        }
-
-        binding.menuBarView.viewModel.eventBtnEditPage.observe(viewLifecycleOwner) {
-            binding.searchBarView.viewModel.eventBtnClickedClose.postValue(Unit)
-            binding.editPageBarView.visibility = View.VISIBLE
-            binding.pdfRenderView.changeEditPageMode(true)
-        }
-
-        binding.menuBarView.viewModel.eventBtnShowGroupBox.observe(viewLifecycleOwner) {
-            binding.pdfRenderView.showDialogGroupInCurrentPage()
-        }
-
-        binding.menuBarView.viewModel.eventBtnQrCode.observe(viewLifecycleOwner) { barcode ->
-            binding.pdfRenderView.showQrCodeInCurrentPage(barcode)
+            showPageNavigate()
         }
 
         binding.menuBarView.viewModel.eventClickSyncIndicator.observe(viewLifecycleOwner) {
-            eventClickSyncIndicator.postValue(Unit)
+            listenerClickSyncIndicator?.invoke()
         }
 
         binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
-            eventBtnSyncMember.postValue(Unit)
+            val listChatUser = model.userList.value
+            if (listChatUser.isNullOrEmpty()) return@observe
+            val listUser:MutableList<String> = mutableListOf()
+
+            listChatUser.forEach { item ->
+                listUser.add(item.USER_NAME)
+            }
+
+
+            binding.menuBarView.showMemberPopup(listUser)
+            listenerBtnSyncMember?.invoke()
         }
 
         binding.menuBarView.viewModel.eventBtnLeftMenu.observe(viewLifecycleOwner) {
-            if(binding.leftMenubarView.isVisible) binding.leftMenubarView.visibility = View.GONE
-            else binding.leftMenubarView.visibility = View.VISIBLE
+            showSubBarView(SUBBAR_TYPE.left_menu)
         }
 
         binding.menuBarView.viewModel.eventBtnRightMenu.observe(viewLifecycleOwner) {
-            if(binding.rightMenuBarView.isVisible) binding.rightMenuBarView.visibility = View.GONE
-            else binding.rightMenuBarView.visibility = View.VISIBLE
+            showSubBarView(SUBBAR_TYPE.right_menu)
+        }
+
+        binding.rightMenuBarView.listenerDrawingMode = { drawingMode ->
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                binding.pdfRenderView.setEnableDrawing(drawingMode)
+                showSubBarView(SUBBAR_TYPE.drawing_toolbox)
+            }
+        }
+
+        binding.rightMenuBarView.listenerSearch =  {
+            showSubBarView(SUBBAR_TYPE.serach_view)
+        }
+
+        binding.rightMenuBarView.listenerEditPage = {
+            binding.pdfRenderView.changeEditPageMode(true)
+            showSubBarView(SUBBAR_TYPE.edit_page_bar_view)
+        }
+
+        binding.rightMenuBarView.listenerShowGroupBox =  {
+            binding.pdfRenderView.showDialogGroupInCurrentPage()
+            showSubBarView(SUBBAR_TYPE.none)
+        }
+
+        binding.rightMenuBarView.listenerQRCode = { barcode ->
+            binding.pdfRenderView.showQrCodeInCurrentPage(barcode)
+            showSubBarView(SUBBAR_TYPE.none)
+        }
+
+        binding.leftMenubarView.listenerClosePage = {
+            listenerClosePage?.invoke()
         }
     }
 
@@ -313,6 +365,7 @@ class PdfViewerFragment : Fragment() {
             showAlertDialog("알림", message) {
                 if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
         }
@@ -323,6 +376,7 @@ class PdfViewerFragment : Fragment() {
             showAlertDialog("알림", message) {
                 if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                 }
             }
         }
@@ -348,6 +402,7 @@ class PdfViewerFragment : Fragment() {
     private fun initPdfRenderView() {
         binding.pdfRenderView.eventInitedRenderCore.observe(viewLifecycleOwner) {
             binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+            binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
             initFloatingDrawingToolbox()
         }
 
@@ -407,17 +462,17 @@ class PdfViewerFragment : Fragment() {
             override fun onPdfRenderStart() {}
             override fun onPageChanged(currentPage: Int, totalPage: Int) {
                 curPageNumber = currentPage
-                eventChangePageNum.postValue(curPageNumber)
+                listenerChangePageNum?.invoke(curPageNumber)
 
                 val showBtnShowGroupBox = haveDialogGrupInPage(currentPage)
                 val showBtnQrCode = haveQRDialogGrupInPage(currentPage)
 
-                binding.menuBarView.setCurrentPageNumber(
-                    "$currentPage",
-                    showBtnShowGroupBox,
-                    showBtnQrCode
-                )
+                binding.rightMenuBarView.showBtnQRCode(showBtnQrCode)
+                binding.rightMenuBarView.showBtnGroupBox(showBtnShowGroupBox)
+                binding.pageNaigate.setCurrentPageNumber(currentPage)
+                binding.menuBarView.setCurrentPageNumber(currentPage)
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
+                showPageNavigate()
             }
         }
     }
@@ -813,17 +868,72 @@ class PdfViewerFragment : Fragment() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-
-        setMenuConfigurationChanged(newConfig.orientation)
+        showSubBarView(SUBBAR_TYPE.page_navigate)
     }
 
     private fun setMenuConfigurationChanged(orientation: Int) {
         if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            binding.menuBarView.showEditPageButton(true)
+            canShowPageNavigateView = false
+            binding.menuBarView.showPageNaigateButton(true)
             binding.pageNaigate.visibility = View.GONE
         } else if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            binding.menuBarView.showEditPageButton(false)
-            binding.pageNaigate.visibility = View.VISIBLE
+            canShowPageNavigateView = true
+            binding.menuBarView.showPageNaigateButton(false)
+            showPageNavigate()
         }
+    }
+
+    fun showPageNavigate(){
+        if (canShowPageNavigateView) {
+            binding.pageNaigate.visibility = View.VISIBLE
+            handler.removeCallbacks(hideRunnable)
+            handler.postDelayed(hideRunnable, hideDelay)
+        }
+    }
+
+    fun showSubBarView(intype:SUBBAR_TYPE) {
+        var type = intype
+        if (type == SUBBAR_TYPE.page_navigate) {
+            val orientation = resources.configuration.orientation
+            setMenuConfigurationChanged(orientation)
+        }else {
+            binding.pageNaigate.visibility = View.GONE
+        }
+
+        if (oldSubbarType == SUBBAR_TYPE.right_menu && type == SUBBAR_TYPE.right_menu) {
+            type = SUBBAR_TYPE.none
+        }
+
+        if (oldSubbarType == SUBBAR_TYPE.left_menu && type == SUBBAR_TYPE.left_menu) {
+            type = SUBBAR_TYPE.none
+        }
+
+        if (oldSubbarType == SUBBAR_TYPE.serach_view && type != SUBBAR_TYPE.serach_view) {
+            binding.searchBarView.viewModel.eventBtnClickedClose.postValue(Unit)
+        }
+        if (oldSubbarType == SUBBAR_TYPE.edit_page_bar_view && type != SUBBAR_TYPE.edit_page_bar_view) {
+            binding.editPageBarView.viewModel.eventBtnClickedClose.postValue(Unit)
+        }
+        if (oldSubbarType == SUBBAR_TYPE.drawing_toolbox && type != SUBBAR_TYPE.drawing_toolbox) {
+            binding.pdfRenderView.setEnableDrawing(false)
+        }
+
+        binding.rightMenuBarView.visibility = if(type==SUBBAR_TYPE.right_menu) View.VISIBLE else View.GONE
+        binding.leftMenubarView.visibility = if(type==SUBBAR_TYPE.left_menu) View.VISIBLE else View.GONE
+        binding.searchBarView.visibility = if(type==SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
+        binding.editPageBarView.visibility = if(type==SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
+        binding.floatingDrawingToolbox.visibility = if(type==SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
+
+        oldSubbarType = type
+    }
+
+    enum class SUBBAR_TYPE {
+        none,
+        page_navigate,
+        left_menu,
+        right_menu,
+        serach_view,
+        edit_page_bar_view,
+        drawing_toolbox
     }
 }
