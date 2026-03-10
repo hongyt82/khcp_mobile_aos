@@ -18,7 +18,7 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <include
+            <!--<include
                 layout="@layout/item_ps_pdflist"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
@@ -27,7 +27,17 @@
                 android:id="@+id/listview"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="1" />-->
+            <GridView
+                android:id="@+id/gridView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="#e0e0e0"
+                android:columnWidth="100dp"
+                android:horizontalSpacing="8dp"
+                android:padding="12dp"
+                android:stretchMode="columnWidth"
+                android:verticalSpacing="8dp" />
         </LinearLayout>
 
         <FrameLayout

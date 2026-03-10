@@ -20,30 +20,46 @@
             android:padding="5dp">
 
             <TextView
-                android:id="@+id/textView2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="사번 : " />
 
             <TextView
-                android:id="@+id/textView3"
+                android:id="@+id/tvUserNumber"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginRight="10dp"
                 android:text="000000" />
 
             <TextView
-                android:id="@+id/textView4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="이름 : " />
 
             <TextView
-                android:id="@+id/textView5"
+                android:id="@+id/tvUserName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="임회자" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/btnEcap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="E-CAP" />
+
+        <Button
+            android:id="@+id/btnAddIssue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="개선추가" />
+
+        <Button
+            android:id="@+id/btnAddBest"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="우수추가" />
 
         <Button
             android:id="@+id/btnCamplain"

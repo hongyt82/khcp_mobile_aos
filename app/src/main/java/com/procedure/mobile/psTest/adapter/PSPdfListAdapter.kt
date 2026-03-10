@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
@@ -26,18 +27,31 @@ class PSPdfListAdapter (
         val holder: ViewHolder
 
         if (convertView == null) {
-            view = LayoutInflater.from(context)
-                .inflate(R.layout.item_ps_pdflist, parent, false)
-
+//            view = LayoutInflater.from(context)
+//                .inflate(R.layout.item_ps_pdflist, parent, false)
+//
+//            holder = ViewHolder(
+//                tvType = view.findViewById(R.id.tvType) as TextView,
+//                tvDocName = view.findViewById(R.id.tvDocName) as TextView,
+//                tvName = view.findViewById(R.id.tvName) as TextView,
+//                tvCHKPR_FNM = view.findViewById(R.id.tvCHKPR_FNM) as TextView,
+//                tvPRSTS_CFY_NM = view.findViewById(R.id.tvPRSTS_CFY_NM) as TextView,
+//                tvCheckDT = view.findViewById(R.id.tvCheckDT) as TextView,
+//                tvRegTime = view.findViewById(R.id.tvRegTime) as TextView,
+//                tvTestName = view.findViewById(R.id.tvTestName) as TextView
+//            )
+//            view.tag = holder
+            view = LayoutInflater.from(context).inflate(R.layout.item_ps_pdflist_box, parent, false)
             holder = ViewHolder(
-                tvType = view.findViewById(R.id.tvType) as TextView,
+                tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
+                tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
                 tvDocName = view.findViewById(R.id.tvDocName) as TextView,
-                tvName = view.findViewById(R.id.tvName) as TextView,
-                tvCHKPR_FNM = view.findViewById(R.id.tvCHKPR_FNM) as TextView,
-                tvPRSTS_CFY_NM = view.findViewById(R.id.tvPRSTS_CFY_NM) as TextView,
-                tvCheckDT = view.findViewById(R.id.tvCheckDT) as TextView,
-                tvRegTime = view.findViewById(R.id.tvRegTime) as TextView,
-                tvTestName = view.findViewById(R.id.tvTestName) as TextView
+                tvPeriod = view.findViewById(R.id.tvPeriod) as TextView,
+                tvUserName = view.findViewById(R.id.tvUserName) as TextView,
+                tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
+                tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
+                layoutChangeNum = view.findViewById(R.id.layoutChangeNum) as LinearLayout,
+                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView
             )
             view.tag = holder
         } else {
@@ -47,14 +61,14 @@ class PSPdfListAdapter (
 
         val item = getItem(position)
 
-        holder.tvType.text = item.PRCDOC_CFY_NM ?: "-"
-        holder.tvDocName.text = item.PRCDOC_NO ?: "-"
-        holder.tvName.text = item.PRCDOC_NM ?: "-"
-        holder.tvCHKPR_FNM.text = item.CHKPR_FNM ?: "-"
-        holder.tvPRSTS_CFY_NM.text = item.PRSTS_CFY_NM ?: "-"
-        holder.tvCheckDT.text = item.CHCK_DT ?: "-"
-        holder.tvRegTime.text = item.FM_RG_DT ?: "-"
-        holder.tvTestName.text = item.TITL_NM ?: "-"
+        holder.tvProjectName.text = item.TITL_NM ?: "-"
+        holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
+        holder.tvDocName.text = item.PRCDOC_NM ?: "-"
+        holder.tvPeriod.text = item.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
+        holder.tvUserName.text = item.CHKPR_FNM ?: "-"
+        holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
+        holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
+        //holder.tvTestName.text = item.TITL_NM ?: "-"
 
 
         return view
@@ -74,13 +88,25 @@ class PSPdfListAdapter (
     }
 
     private data class ViewHolder(
-        val tvType: TextView,
+        val tvProjectName: TextView,
+        val tvDocNumber: TextView,
         val tvDocName: TextView,
-        val tvName: TextView,
-        val tvCHKPR_FNM: TextView,
-        val tvPRSTS_CFY_NM: TextView,
-        val tvCheckDT: TextView,
-        val tvRegTime: TextView,
-        val tvTestName: TextView
+        val tvPeriod: TextView,
+        val tvUserName: TextView,
+        val tvProjectState: TextView,
+        val tvCreateDate: TextView,
+        val layoutChangeNum: View,
+        val tvChangeNum: TextView
     )
+
+//    private data class ViewHolder(
+//        val tvType: TextView,
+//        val tvDocName: TextView,
+//        val tvName: TextView,
+//        val tvCHKPR_FNM: TextView,
+//        val tvPRSTS_CFY_NM: TextView,
+//        val tvCheckDT: TextView,
+//        val tvRegTime: TextView,
+//        val tvTestName: TextView
+//    )
 }

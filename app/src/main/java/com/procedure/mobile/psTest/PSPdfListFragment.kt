@@ -1,5 +1,6 @@
 package com.procedure.mobile.psTest
 
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -63,7 +64,18 @@ class PSPdfListFragment : Fragment(){
 
         viewModel.application = requireActivity().application
 
+        binding.gridView.post {
+            updateGridColumns(binding.gridView.width)
+        }
+
         return binding.root
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+
+        val screenWidth = resources.displayMetrics.widthPixels
+        updateGridColumns(screenWidth)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -79,7 +91,8 @@ class PSPdfListFragment : Fragment(){
 
     private fun setupObservers(){
         viewModel.items.observe(viewLifecycleOwner){ items ->
-            binding.listview.adapter =
+            //binding.listview.adapter =
+            binding.gridView.adapter =
                 PSPdfListAdapter(requireContext(), items)
         }
 
@@ -95,13 +108,22 @@ class PSPdfListFragment : Fragment(){
             }
         }
 
-        binding.listview.setOnItemClickListener { parent, view, position, id ->
+//        binding.listview.setOnItemClickListener { parent, view, position, id ->
+//            selPdfInfo = viewModel.items.value?.get(position)
+//            selPdfInfo?.let { pdfInfo ->
+//                viewModel.showLoading.value = true
+//                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+//            }
+//        }
+
+        binding.gridView.setOnItemClickListener { parent, view, position, id ->
             selPdfInfo = viewModel.items.value?.get(position)
             selPdfInfo?.let { pdfInfo ->
                 viewModel.showLoading.value = true
                 viewModel.getItemInfo(requireActivity().application, pdfInfo)
             }
         }
+
 
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { file ->
             selPdfInfo?.let { pdfInfo ->
@@ -144,6 +166,16 @@ class PSPdfListFragment : Fragment(){
         downloadDialog = null
     }
 
+    fun updateGridColumns(screenWidth: Int) {
+        val columns = when {
+            com.procedure.mobile.isPhone -> 1
+            screenWidth >= 1500 -> 3
+            screenWidth >= 1000 -> 2
+            else -> 1
+        }
+
+        binding.gridView.numColumns = columns
+    }
 
     //backPressed 작업을 했나?
 //    fun handleBackPressed(): Boolean{
