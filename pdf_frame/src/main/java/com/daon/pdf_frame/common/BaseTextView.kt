@@ -6,6 +6,7 @@ import android.util.Size
 import android.util.TypedValue
 import androidx.appcompat.widget.AppCompatTextView
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
+import kotlin.math.max
 
 open class BaseTextView  @JvmOverloads constructor(
     context: Context,
@@ -14,6 +15,8 @@ open class BaseTextView  @JvmOverloads constructor(
 ) : AppCompatTextView(context, attrs, defStyleAttr), ChangeTextSizeFromPageSize {
     override val basePageHeight: Float = 690f
     override var baseTextSize: Float = 11f
+
+    var minTexSize: Float = 8f
 
     init {
         includeFontPadding = false
@@ -25,7 +28,7 @@ open class BaseTextView  @JvmOverloads constructor(
 
     override fun chageTextSize(pageHeightPx: Double) {
         val scale = pageHeightPx / basePageHeight
-        val textSize = (baseTextSize * scale).toFloat()
+        val textSize = max(minTexSize, (baseTextSize * scale).toFloat())
         setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
     }
 }

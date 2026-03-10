@@ -83,9 +83,11 @@
             android:id="@+id/chattingView"
             android:layout_width="0dp"
             android:layout_height="400dp"
+            android:minHeight="400dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_max="400dp"
             app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout

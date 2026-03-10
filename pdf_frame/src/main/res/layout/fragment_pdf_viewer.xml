@@ -83,16 +83,18 @@
             android:id="@+id/chattingView"
             android:layout_width="0dp"
             android:layout_height="400dp"
+            android:minHeight="400dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHeight_max="400dp"
             app:layout_constraintStart_toStartOf="parent" />
 
         <FrameLayout
             android:id="@+id/layoutShowChat"
             android:layout_width="60dp"
             android:layout_height="60dp"
-            android:layout_marginEnd="20dp"
+            android:layout_marginEnd="60dp"
             android:layout_marginBottom="20dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -112,9 +114,9 @@
                 android:layout_gravity="right|top"
                 android:background="@drawable/bg_badge_red"
                 android:gravity="center"
+                android:includeFontPadding="false"
                 android:text="0"
                 android:textColor="@android:color/white"
-                android:includeFontPadding="false"
                 android:textSize="10sp"
                 android:visibility="gone" />
         </FrameLayout>

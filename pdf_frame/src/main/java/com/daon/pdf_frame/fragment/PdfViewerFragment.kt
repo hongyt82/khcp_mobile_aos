@@ -183,12 +183,12 @@ class PdfViewerFragment : Fragment() {
 
     @OptIn(ExperimentalBadgeUtils::class)
     private fun initObserver(){
-        model.overlayManager?.let { overlayManager ->
+//        model.overlayManager?.let { overlayManager ->
 //            overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
 //                binding.menuBarView.showPageNaigateButton(initialized)
 //            }
 //            binding.menuBarView.showPageNaigateButton(overlayManager.isInitialized)
-        }
+//        }
 
         binding.pdfRenderView.listenerRequestCameraOpen = { cameraBox ->
             model.tempCameraBox = cameraBox
@@ -258,7 +258,7 @@ class PdfViewerFragment : Fragment() {
                 var smoothScroll = true
                 if (abs(curPageNumber - pageNumber) > 3) smoothScroll = false
 
-                oldJumpToPageNumber = pageNumber.toInt() - 1
+                oldJumpToPageNumber = pageNumber - 1
                 binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
             }
             showPageNavigate()
@@ -269,17 +269,19 @@ class PdfViewerFragment : Fragment() {
         }
 
         binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
-            val listChatUser = model.userList.value
-            if (listChatUser.isNullOrEmpty()) return@observe
-            val listUser:MutableList<String> = mutableListOf()
+            val listChatUser = model.userList
+            if (listChatUser.isEmpty()) {
+                listenerBtnSyncMember?.invoke()
+                return@observe
+            }
+            val listUserName:MutableList<String> = mutableListOf()
 
             listChatUser.forEach { item ->
-                listUser.add(item.USER_NAME)
+                listUserName.add(item.USER_NAME)
             }
 
 
-            binding.menuBarView.showMemberPopup(listUser)
-            listenerBtnSyncMember?.invoke()
+            binding.menuBarView.showMemberPopup(listUserName)
         }
 
         binding.menuBarView.viewModel.eventBtnLeftMenu.observe(viewLifecycleOwner) {
@@ -849,9 +851,10 @@ class PdfViewerFragment : Fragment() {
         }
     }
 
-    fun setChatUserList(culist:List<ChatUser>){
-        model.userList.postValue(culist)
-        setBadgeSyncMamber(culist.size)
+    fun setChatUserList(chatUserlist:List<ChatUser>){
+        model.userList.clear()
+        model.userList.addAll(chatUserlist)
+        setBadgeSyncMamber(chatUserlist.size)
     }
 
     fun setBadgeSyncMamber(count:Int) {

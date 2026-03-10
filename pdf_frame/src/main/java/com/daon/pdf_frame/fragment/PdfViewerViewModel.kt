@@ -22,7 +22,7 @@ class PdfViewerViewModel : ViewModel() {
 
     val eventChangeChattingView: MutableLiveData<Boolean> = MutableLiveData(false)
 
-    val userList: MutableLiveData<List<ChatUser>> = MutableLiveData()
+    val userList:MutableList<ChatUser> = mutableListOf()
     val notReadChatCount: MutableLiveData<Int> = MutableLiveData(0)
     var readChatCount = 0
 
