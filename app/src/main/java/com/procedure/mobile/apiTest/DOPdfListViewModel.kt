@@ -32,7 +32,6 @@ class DOPdfListViewModel(
     val downloadedPdfFile: LiveData<File> = _downloadedPdfFile
 
     val showLoading = MutableLiveData(false)
-    val eventSelectedItem = MutableLiveData<DOPdfInfo>()
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
     val isDownloading = MutableLiveData(false)

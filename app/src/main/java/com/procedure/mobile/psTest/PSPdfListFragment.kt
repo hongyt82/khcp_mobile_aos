@@ -80,7 +80,7 @@ class PSPdfListFragment : Fragment(){
     private fun setupObservers(){
         viewModel.items.observe(viewLifecycleOwner){ items ->
             binding.listview.adapter =
-                PSPdfListAdapter(requireContext(), items, viewModel.eventSelectedItem)
+                PSPdfListAdapter(requireContext(), items)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->

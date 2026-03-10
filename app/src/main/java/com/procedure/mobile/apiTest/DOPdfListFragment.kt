@@ -80,7 +80,7 @@ class DOPdfListFragment : Fragment(){
 
     private fun setupObservers(){
         viewModel.items.observe(viewLifecycleOwner){ items ->
-            binding.listview.adapter = DOPdfListAdapter(requireContext(), items, viewModel.eventSelectedItem)
+            binding.listview.adapter = DOPdfListAdapter(requireContext(), items)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->

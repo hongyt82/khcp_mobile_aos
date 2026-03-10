@@ -6,14 +6,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.TextView
-import androidx.lifecycle.MutableLiveData
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
 
 class DOPdfListAdapter(
     private val context: Context,
-    private var items: List<DOPdfInfo>,
-    private val eventSelectedItem: MutableLiveData<DOPdfInfo>
+    private var items: List<DOPdfInfo>
 ) : BaseAdapter() {
 
     override fun getCount(): Int = items.size

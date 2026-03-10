@@ -12,8 +12,7 @@ import com.procedure.mobile.psTest.api.ExamItem
 
 class PSPdfListAdapter (
     private val context: Context,
-    private var items: List<ExamItem>,
-    private val eventSelectedItem: MutableLiveData<ExamItem>
+    private var items: List<ExamItem>
 ) : BaseAdapter() {
 
     override fun getCount(): Int = items.size

@@ -33,7 +33,6 @@ class PSPdfListViewModel : ViewModel() {
     val downloadedPdfFile: LiveData<File> = _downloadedPdfFile
 
     val showLoading = MutableLiveData(false)
-    val eventSelectedItem = MutableLiveData<ExamItem>()
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
     val isDownloading = MutableLiveData(false)
