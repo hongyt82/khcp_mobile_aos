@@ -17,7 +17,10 @@ enum class DOControlType(val value: String) {
     BUTTON_OXN("button_oxn"),
     BUTTON_OXT("button_oxt"),
     BUTTON_OXTN("button_oxtn"),
-    AUDITORBOX("auditorbox"),
+    ATTACHMENT_AUDITOR("attachment_auditor"),
+    ATTACHMENT_TEXT("attachment_text"),
+    ATTACHMENT_CAMERA("attachment_camera"),
+    SEARCH_RESULTBOX("search_resultbox"),
     RADIO("radio");
 
     companion object {

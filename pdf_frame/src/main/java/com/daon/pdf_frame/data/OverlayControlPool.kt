@@ -5,10 +5,10 @@ import android.view.View
 
 class OverlayControlPool {
 
-    private val pool = mutableMapOf<ControllerType, ArrayDeque<View>>()
+    private val pool = mutableMapOf<DOControlType, ArrayDeque<View>>()
 
     fun acquire(
-        type: ControllerType,
+        type: DOControlType,
         context: Context,
         factory: () -> View
     ): View {
@@ -20,7 +20,7 @@ class OverlayControlPool {
         }
     }
 
-    fun release(type: ControllerType, view: View) {
+    fun release(type: DOControlType, view: View) {
         resetView(view)
         pool.getOrPut(type) { ArrayDeque() }.addLast(view)
     }

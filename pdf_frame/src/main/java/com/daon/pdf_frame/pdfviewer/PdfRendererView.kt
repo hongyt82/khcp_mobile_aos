@@ -932,49 +932,13 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun setCtrlValue(ctrlId: String, pageNum: Int, value: String) : Boolean{
-        val ctrl = overlayManager.findCtrl(ctrlId, pageNum)
-        if (ctrl == null) return false
-        if(ctrl.type == DOControlType.CHECKBOX.value && value.toIntOrNull() != null){
-            return setValueRadio(ctrlId, pageNum, value)
-        }else if(overlayManager.setValue(ctrlId, pageNum, value)) {
+        overlayManager.findCtrl(ctrlId, pageNum) ?: return false
+
+        if(overlayManager.setValue(ctrlId, pageNum, value)) {
             updateOverlayView(pageNum)
             return true
         }
         return false
-    }
-
-    private fun setValueRadio(ctrlId: String, pageNum: Int, value: String) : Boolean{
-        val listRadio = findRadioCtrls(ctrlId, pageNum)
-        if (listRadio.isNullOrEmpty()) return false
-
-        for((index, component) in listRadio.withIndex()){
-            component.value = if(index+1 == value.toInt()) "y" else "n"
-        }
-        updateOverlayView(pageNum)
-        return true
-    }
-
-    private fun findRadioCtrls(ctrlId: String, constraintPageNo: Int): List<Component> {
-        val listRadio: MutableList<Component> = mutableListOf()
-        val pagePtl = constraintsManager.getPageInfo(constraintPageNo)
-        if (pagePtl == null) return listRadio
-
-        var listCtrlInfo: List<ControllInfo>? = null
-        for(component in pagePtl.components){
-            if (component.id == ctrlId) {
-                listCtrlInfo = component.groupby
-                break
-            }
-        }
-
-        listCtrlInfo?.forEach { ctrlInfo ->
-            val ctrl = overlayManager.findCtrl(ctrlInfo.id, constraintPageNo)
-            ctrl?.let {
-                listRadio.add(it)
-            }
-        }
-
-        return listRadio
     }
 
     fun changeEditPageMode(editMode: Boolean) {

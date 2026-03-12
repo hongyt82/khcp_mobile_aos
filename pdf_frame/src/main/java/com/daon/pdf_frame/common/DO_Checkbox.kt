@@ -28,6 +28,13 @@ class DO_Checkbox @JvmOverloads constructor(
     private var imageSize = 200
     private var imagePadding = 0
 
+    var isRadioButton: Boolean = false
+        private set
+        get() {
+            return radioButtonId.isNotEmpty()
+        }
+    var radioButtonId:String = ""
+
     var listenerChecked : ((Boolean)->Unit)? = null
 
     init {

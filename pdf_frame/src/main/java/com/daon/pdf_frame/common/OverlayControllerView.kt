@@ -35,7 +35,6 @@ import com.daon.pdf_frame.data.ConstraintsInComponent
 import com.daon.pdf_frame.data.ConstraintsInPage
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.ControlInfo
-import com.daon.pdf_frame.data.ControllerType
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOAttachmentType
@@ -79,6 +78,8 @@ class OverlayControllerView @JvmOverloads constructor(
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
     private val SNAP_RANGE = 20.dp
 
+    private val listRadioGroup: MutableList<RadioGroup> = mutableListOf()
+
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
@@ -88,7 +89,7 @@ class OverlayControllerView @JvmOverloads constructor(
         this.lifecycleOwner = lifecycleOwner
     }
 
-    private fun findTypeFromView(view: View): ControllerType? {
+    private fun findTypeFromView(view: View): DOControlType? {
         return when (val tag = view.tag) {
             is ControlInfo -> tag.type
             else -> null
@@ -351,6 +352,26 @@ class OverlayControllerView @JvmOverloads constructor(
             addSearchResultBoxOnOverlay(context, searchResult, curPageNum)
         }
         if (listSearchResult.isNotEmpty()) postInvalidateOnAnimation()
+
+        loadRadioGroupList()
+    }
+
+    private fun loadRadioGroupList() {
+        constraintsCtrlInPage?.components?.forEach { component ->
+            if(component.groupby?.isNotEmpty() == true)
+            {
+                val radioGroup = RadioGroup(component.id!!, false, curPageNum, overlayManager!!)
+
+                for (rb in component.groupby) {
+                    val ppc = findController(rb.id)
+                    if (ppc?.controller is DO_Checkbox) {
+                        radioGroup.addCheckbox(ppc.controller)
+                    }
+                }
+
+                listRadioGroup.add(radioGroup)
+            }
+        }
     }
 
     private fun addCheckboxOnOverlay(context: Context,
@@ -359,7 +380,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = controlPool.acquire(
-            ControllerType.checkbox,
+            DOControlType.CHECKBOX,
             context
         ) {
             DO_Checkbox(context)
@@ -375,99 +396,46 @@ class OverlayControllerView @JvmOverloads constructor(
                 isChecked = newChecked
             }
         }
-        addCmponent(component, pageNo, pageSize, ControllerType.checkbox, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.CHECKBOX, ctrl)
         ctrl.setOnClickListener {
             val ctrlInfo = ctrl.tag as ControlInfo
-            if (checkRadioButtons(ctrlInfo, ctrl.isChecked)) return@setOnClickListener
-            val value = if(ctrl.isChecked) "y" else "n"
-            val ctrlLog = CtrlLog(
-                DocInfo(
-                    overlayManager?.getOrNull()?.doc?.id ?: "",
-                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                    ctrlInfo.pageNo
-                ),
-                CtrlInfo(
-                    ctrlInfo.id,
-                    "checkbox"
-                ),
-                userId,
-                value
-            )
-            ppcEvent?.tryEmit(ctrlLog)
-            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
-        }
-    }
-
-    private fun checkRadioButtons(ctrlInfo: ControlInfo, isChecked: Boolean):Boolean{
-        constraintsCtrlInPage?.components?.let { components ->
-            var isRadio = false
-            var targetId:String? = null
-            val groups:MutableList<String> = mutableListOf()
-            //라디오버튼 그룹인지 확인
-            for (component in components) {
-                targetId=component.id
-                groups.clear()
-                if(component.groupby == null) continue
-                groups.add(targetId!!)
-                if (component.id == ctrlInfo.id) isRadio = true
-                for (item in component.groupby) {
-                    groups.add(item.id)
-                    if (item.id == ctrlInfo.id) isRadio = true
-                }
-                if (isRadio) break
-            }
-            //라디오버튼이면 값을 각각 컨트롤러에 배분하고 이벤트를 보냄
-            if (isRadio && targetId!=null) {
-                if (isChecked){
-                    var resultValue = ""
-                    for ((index, ctrlId) in groups.withIndex()) {
-                        if (ctrlId != ctrlInfo.id) {
-                            setCheckButton(ctrlId, "n")
-                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "n")
-                        }
-                        else {
-                            resultValue = (index).toString()
-                            overlayManager?.setValue(ctrlId, ctrlInfo.pageNo, "y")
-                        }
-                    }
-                    val ctrlLog = CtrlLog(
-                        DocInfo(
-                            overlayManager?.getOrNull()?.doc?.id ?: "",
-                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                            ctrlInfo.pageNo
-                        ),
-                        CtrlInfo(
-                            targetId,
-                            "checkbox"
-                        ),
-                        userId,
-                        resultValue
-                    )
-                    ppcEvent?.tryEmit(ctrlLog)
-                }else{
-                    val ctrlLog = CtrlLog(
-                        DocInfo(
-                            overlayManager?.getOrNull()?.doc?.id ?: "",
-                            overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                            ctrlInfo.pageNo
-                        ),
-                        CtrlInfo(
-                            targetId,
-                            "checkbox"
-                        ),
-                        userId,
-                        ""
-                    )
-                    ppcEvent?.tryEmit(ctrlLog)
-                    overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, "")
-                }
-                return true
+            if (ctrl.isRadioButton){
+                val radioGroup = listRadioGroup.find { it.controlId == ctrl.radioButtonId }
+                radioGroup?.setValue(ctrl)
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                        ctrlInfo.pageNo
+                    ),
+                    CtrlInfo(
+                        ctrlInfo.id,
+                        DOControlType.RADIO.value
+                    ),
+                    userId,
+                    radioGroup?.getValue() ?: ""
+                )
+                ppcEvent?.tryEmit(ctrlLog)
+            }else {
+                val value = if (ctrl.isChecked) "y" else "n"
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                        ctrlInfo.pageNo
+                    ),
+                    CtrlInfo(
+                        ctrlInfo.id,
+                        DOControlType.CHECKBOX.value
+                    ),
+                    userId,
+                    value
+                )
+                ppcEvent?.tryEmit(ctrlLog)
+                overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
             }
         }
-
-        return false
     }
-
     private fun setCheckButton(ctrlId:String, value:String){
         for (ctrl in children) {
             val info = ctrl.tag as ControlInfo
@@ -491,7 +459,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                     ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
     ){
         val ctrl = controlPool.acquire(
-            ControllerType.textbox,
+            DOControlType.TEXTBOX,
             context
         ) {
             DO_Textbox(context)
@@ -516,7 +484,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)
             chageTextSize(containerHeight)
         }
-        addCmponent(component, pageNo, pageSize, ControllerType.textbox, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.TEXTBOX, ctrl)
 
         ctrl.setOnClickListener {
             if(ctrlType == DO_TEXTBOX_TYPE.number) {
@@ -535,7 +503,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
-                        "textbox"
+                        DOControlType.TEXTBOX.value
                     ),
                     userId,
                     enteredText
@@ -611,7 +579,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                        pageSize: SizePt
     ){
         val ctrl = controlPool.acquire(
-            ControllerType.editableTextBox,
+            DOControlType.ATTACHMENT_TEXT,
             context
         ) {
             DO_EditableTextBox(context)
@@ -623,7 +591,7 @@ class OverlayControllerView @JvmOverloads constructor(
             text = attachment.text?:""
 
             val rc = setSizeChangedControl(attachment, pageSize, ctrl)
-            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableTextBox,true)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, DOControlType.ATTACHMENT_TEXT,true)
 
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
             Log.d("test", "addTextboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
@@ -649,7 +617,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                        pageSize: SizePt
     ){
         val ctrl = controlPool.acquire(
-            ControllerType.editableCameraBox,
+            DOControlType.ATTACHMENT_CAMERA,
             context
         ) {
             DO_EditableCameraBox(context)
@@ -668,7 +636,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
 
             val rc = setSizeChangedControl(attachment, pageSize, ctrl)
-            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableCameraBox,true)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, DOControlType.ATTACHMENT_CAMERA,true)
 
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
             Log.d("test", "addCameraboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
@@ -689,7 +657,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                           pageSize: SizePt
     ){
         val ctrl = controlPool.acquire(
-            ControllerType.editableAuditorBox,
+            DOControlType.ATTACHMENT_AUDITOR,
             context
         ) {
             DO_EditableAuditorBox(context)
@@ -698,7 +666,7 @@ class OverlayControllerView @JvmOverloads constructor(
             bind(attachment.id)
 
             val rc = setSizeChangedControl(attachment, pageSize, ctrl)
-            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, ControllerType.editableAuditorBox,true)
+            tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, DOControlType.ATTACHMENT_AUDITOR,true)
 
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
             Log.d("test", "addAuditorBoxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
@@ -790,7 +758,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                         treeItem: TreeItem?=null,
                                         constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = controlPool.acquire(
-            ControllerType.circleSlash,
+            DOControlType.CIRCLESLASH,
             context
         ) {
             DO_CircleSlash(context)
@@ -804,7 +772,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 else -> state = DO_CircleSlash.State.None
             }
         }
-        addCmponent(component, pageNo, pageSize, ControllerType.circleSlash, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.CIRCLESLASH, ctrl)
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
             var value = "none"
@@ -826,7 +794,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "circleslash"
+                    DOControlType.CIRCLESLASH.value
                 ),
                 userId,
                 value
@@ -868,7 +836,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                      pageSize: SizePt,
                                      constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = controlPool.acquire(
-            ControllerType.calendar,
+            DOControlType.CALENDAR,
             context
         ) {
             DO_Calendar(context)
@@ -882,7 +850,7 @@ class OverlayControllerView @JvmOverloads constructor(
             chageTextSize(containerHeight)
         }
 
-        addCmponent(component, pageNo, pageSize, ControllerType.calendar, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.CALENDAR, ctrl)
         ctrl.listenerChangeCalendarValue = { value ->
             val ctrlInfo = ctrl.tag as ControlInfo
 
@@ -894,7 +862,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "calendar"
+                    DOControlType.CALENDAR.value
                 ),
                 userId,
                 value
@@ -911,7 +879,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                          pageSize: SizePt,
                                          constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = controlPool.acquire(
-            ControllerType.signaturebox,
+            DOControlType.SIGNATURE,
             context
         ) {
             DO_SignatureBox(context)
@@ -925,7 +893,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
         }
-        addCmponent(component, pageNo, pageSize, ControllerType.signaturebox, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.SIGNATURE, ctrl)
         ctrl.onSignatureSaved = { bitmap ->
             lifecycleOwner.lifecycleScope.launch {
             val value = encodeBitmapToBase64(bitmap)
@@ -938,7 +906,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "signature"
+                    DOControlType.SIGNATURE.value
                 ),
                 userId,
                 value
@@ -955,7 +923,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                             pageSize: SizePt,
                                             constraintsInfo : ConstraintsInComponent?=null){
         val ctrl = controlPool.acquire(
-            ControllerType.satisfactionbox,
+            DOControlType.SATISFACTIONBOX,
             context
         ) {
             DO_SatisfactionBox(context)
@@ -973,7 +941,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        addCmponent(component, pageNo, pageSize, ControllerType.satisfactionbox, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.SATISFACTIONBOX, ctrl)
 
         ctrl.stateChangeListener = { state ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -993,7 +961,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
-                    "satisfactionbox"
+                    DOControlType.SATISFACTIONBOX.value
                 ),
                 userId,
                 value
@@ -1010,7 +978,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                constraintsInfo : ConstraintsInComponent?=null,
                                oxtnType: OXButtonType){
         val ctrl = controlPool.acquire(
-            ControllerType.buttonOXTN,
+            DOControlType.BUTTON_OXTN,
             context
         ) {
             DO_OXUnifiedControl(context)
@@ -1026,7 +994,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
 
-        addCmponent(component, pageNo, pageSize, ControllerType.buttonOXTN, ctrl)
+        addCmponent(component, pageNo, pageSize, DOControlType.BUTTON_OXTN, ctrl)
 
         ctrl.setOnValueChangeListener { ctrlId, state ->
             val ctrlInfo = ctrl.tag as ControlInfo
@@ -1070,7 +1038,7 @@ class OverlayControllerView @JvmOverloads constructor(
                                             searchLineInfo: SearchLineInfo,
                                             pageNo: Int){
         val ctrl = controlPool.acquire(
-            ControllerType.searchResultBox,
+            DOControlType.SEARCH_RESULTBOX,
             context
         ) {
             DO_SearchResultBox(context)
@@ -1079,7 +1047,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val rc = setSizeChangedControl(searchLineInfo, ctrl)
 
             tag = ControlInfo("00000000000000", rc.left, rc.top, rc.width(), rc.height(),
-                pageNo, ControllerType.searchResultBox)
+                pageNo, DOControlType.SEARCH_RESULTBOX)
         }
         addView(ctrl)
         listSearchResultCtrl.add(ctrl)
@@ -1090,7 +1058,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private fun addCmponent(component: Component,
                             pageNo: Int,
                             pageSize: SizePt,
-                            type: ControllerType,
+                            type: DOControlType,
                             controller: View
     ):PdfOverlayControl {
         controller.apply {
@@ -1263,16 +1231,16 @@ class OverlayControllerView @JvmOverloads constructor(
 //        for(ppc in ppcList){
 //            Log.d("TAG", "pageNo:${ppc.pageNo} id:${ppc.id} type:${ppc.type}")
 //            when(ppc.type) {
-//                ControllerType.checkbox -> {
+//                DOControlType.checkbox -> {
 //                    val ctrl: DO_Checkbox = ppc.controller as DO_Checkbox
 //                    Log.d("TAG", "CheckBox -> checked:${ctrl.isChecked}")
 //                }
-//                ControllerType.textbox -> {
+//                DOControlType.textbox -> {
 //                    val ctrl: TextView = ppc.controller as TextView
 //                    Log.d("TAG", "TextBox -> text:${ctrl.text}")
 //                }
 //
-//                ControllerType.circleSlash -> {
+//                DOControlType.circleSlash -> {
 //                    val ctrl: DO_CircleSlash = ppc.controller as DO_CircleSlash
 //                    var result = "none"
 //                    when(ctrl.state) {
@@ -1284,14 +1252,14 @@ class OverlayControllerView @JvmOverloads constructor(
 //
 //                    Log.d("TAG", "CircleSlash -> state:${result}")
 //                }
-//                ControllerType.calendar -> {
+//                DOControlType.calendar -> {
 //                    val ctrl: TextView = ppc.controller as TextView
 //                    Log.d("TAG", "Calendar -> text:${ctrl.text}")
 //                }
-//                ControllerType.signaturebox -> {
+//                DOControlType.signaturebox -> {
 //
 //                }
-//                ControllerType.satisfactionbox -> {
+//                DOControlType.satisfactionbox -> {
 //                    val ctrl: SatisfactionBox = ppc.controller as SatisfactionBox
 //                    var result = "none"
 //                    when(ctrl.state) {
@@ -1301,7 +1269,7 @@ class OverlayControllerView @JvmOverloads constructor(
 //                    }
 //                    Log.d("TAG", "SatisfactionBox -> state:${result}")
 //                }
-//                ControllerType.searchResultBox -> {}
+//                DOControlType.searchResultBox -> {}
 //            }
 //        }
 //        Log.d("TAG","======================================================================================================")
@@ -1403,7 +1371,11 @@ class OverlayControllerView @JvmOverloads constructor(
         curPageTpl?.components?.forEach { component ->
             for (ctrl in children) {
                 val ctrlInfo = ctrl.tag as ControlInfo
-                if (component.id == ctrlInfo.id) {
+
+                val radioGroup = listRadioGroup.find { it.controlId == component.id }
+                if (radioGroup != null){
+                    radioGroup.setValue(component.value)
+                }else if (component.id == ctrlInfo.id) {
                     when(DOControlType.from(component.type)) {
                         DOControlType.TEXTBOX -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
                         DOControlType.TEXTBOX_NUM -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
@@ -1455,6 +1427,8 @@ class OverlayControllerView @JvmOverloads constructor(
 
     fun reloadControlers(){
         saveCurrentPositions()
+
+        listRadioGroup.clear()
 
         for (child in children) {
             val type = findTypeFromView(child) ?: continue
