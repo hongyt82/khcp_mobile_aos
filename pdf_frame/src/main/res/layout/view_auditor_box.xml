@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="@android:color/transparent"
-    android:padding="3dp">
+    android:background="@android:color/transparent">
 
     <TableLayout
+        android:id="@+id/tableLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@android:color/transparent"
@@ -19,10 +19,11 @@
 
         <!-- 첫 번째 Row -->
         <TableRow
+            android:id="@+id/tableRow1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:divider="@drawable/divider_red"
-            android:showDividers="middle|beginning|end">
+            android:showDividers="middle|beginning|end|none">
 
             <com.daon.pdf_frame.common.BaseTextView
                 android:id="@+id/tvWPHP"
@@ -56,10 +57,11 @@
 
         <!-- 두 번째 Row -->
         <TableRow
+            android:id="@+id/tableRow2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:divider="@drawable/divider_red"
-            android:showDividers="middle|beginning|end">
+            android:showDividers="middle|beginning|end|none">
 
             <com.daon.pdf_frame.common.BaseTextView
                 android:id="@+id/titleName"
@@ -83,10 +85,11 @@
 
         <!-- 세 번째 Row -->
         <TableRow
+            android:id="@+id/tableRow3"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:divider="@drawable/divider_red"
-            android:showDividers="middle|beginning|end">
+            android:showDividers="middle|beginning|end|none">
 
             <com.daon.pdf_frame.common.BaseTextView
                 android:id="@+id/titleConformance"

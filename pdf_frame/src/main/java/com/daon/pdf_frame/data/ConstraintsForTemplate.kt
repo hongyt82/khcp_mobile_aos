@@ -8,8 +8,17 @@ data class ConstraintsForTemplate (
 data class ConstraintsInPage (
     val constraintPageNo: Int,
     val components: List<ConstraintsInComponent>,
-    val dialoges: List<DialogInComponent>?,
-    val qr_dialoges: List<QRDialogInComponent>?
+    val dialoges: List<DialogInComponent>?=null,
+    val qr_dialoges: List<QRDialogInComponent>?=null,
+    val movetopage: List<MoveToPage>?=null
+)
+
+data class MoveToPage(
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+    val targetPdfPageNo: Int
 )
 
 data class ConstraintsInComponent (

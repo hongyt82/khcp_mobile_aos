@@ -25,6 +25,7 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.forEach
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
@@ -40,6 +41,7 @@ import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOAttachmentType
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
+import com.daon.pdf_frame.data.MoveToPage
 import com.daon.pdf_frame.data.OverlayControlPool
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.OverlayManager
@@ -83,6 +85,7 @@ class OverlayControllerView @JvmOverloads constructor(
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
+    var listenerMovetoPage: ((Int)-> Unit)? = null
 
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
@@ -243,6 +246,30 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
+    private fun setSizeChangedControl(mtf: MoveToPage, pageSize: SizePt, controller: View):RectF{
+        controller.apply {
+            val containerWidth = sizeContainer.width.toDouble()
+            val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
+
+            val xpos = pdfToScreen(pageSize.w, containerWidth, mtf.x.toDouble())
+            val ypos = pdfToScreen(pageSize.h, containerHeight, mtf.y.toDouble())
+            val width = pdfToScreen(pageSize.w, containerWidth, mtf.width.toDouble())
+            val height = pdfToScreen(pageSize.h, containerHeight, mtf.height.toDouble())
+
+            val params = LayoutParams(
+                width.toInt(), // width(px)
+                height.toInt()  // height(px)
+            )
+
+            params.leftMargin = xpos.toInt()
+            params.topMargin = ypos.toInt()
+
+            layoutParams = params
+
+            return RectF(xpos, ypos, xpos+width, ypos+height)
+        }
+    }
+
     private fun setSizeChangedControl(attachment: Attachment,
                                       pageSize: SizePt,
                                       controller: View):RectF{
@@ -345,6 +372,12 @@ class OverlayControllerView @JvmOverloads constructor(
                     }
                 }
             }
+
+            constraintsCtrlInPage?.let { constraintsCtrl ->
+                constraintsCtrl.movetopage?.let { moveToPages ->
+                    addMovetoPageBoxOnOverlay(context, moveToPages, curPageNum, pagesize)
+                }
+            }
         }
 
         listSearchResultCtrl.clear()
@@ -370,6 +403,25 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
 
                 listRadioGroup.add(radioGroup)
+            }
+        }
+    }
+
+    private fun addMovetoPageBoxOnOverlay(context: Context,
+                                          moveToPages: List<MoveToPage>,
+                                          pageNo: Int,
+                                          pageSize: SizePt){
+        moveToPages.forEach { mtp->
+            val ctrl = controlPool.acquire(
+                DOControlType.MOVE_TO_PAGEBOX,
+                context
+            ) {
+                DO_MoveToPageBox(context, mtp.targetPdfPageNo)
+            } as DO_MoveToPageBox
+            setSizeChangedControl(mtp, pageSize, ctrl)
+            addView(ctrl)
+            ctrl.setOnClickListener {
+                listenerMovetoPage?.invoke(mtp.targetPdfPageNo)
             }
         }
     }
@@ -1052,8 +1104,6 @@ class OverlayControllerView @JvmOverloads constructor(
         addView(ctrl)
         listSearchResultCtrl.add(ctrl)
     }
-
-
 
     private fun addCmponent(component: Component,
                             pageNo: Int,

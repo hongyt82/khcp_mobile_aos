@@ -351,7 +351,7 @@ var isPhone = false
 var disconnectMode = false
 
 // 점검지 전용 모드
-var onlyCheckMode = true
+var onlyCheckMode = false
 
 var syncActivate = true
 

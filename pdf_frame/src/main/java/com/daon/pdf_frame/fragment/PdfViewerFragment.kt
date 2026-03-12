@@ -37,7 +37,10 @@ import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
+import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
@@ -160,14 +163,7 @@ class PdfViewerFragment : Fragment() {
         })
 
         binding.pageNaigate.listenerGotoPage = { pageNumber ->
-            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
-                var smoothScroll = true
-                if (abs(curPageNumber - pageNumber) > 3) smoothScroll = false
-
-                oldJumpToPageNumber = pageNumber - 1
-                binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
-            }
-            showPageNavigate()
+            gotoPage(pageNumber)
         }
 
         binding.pageNaigate.listenerFocusChange = { hasFocus ->
@@ -198,6 +194,10 @@ class PdfViewerFragment : Fragment() {
         binding.pdfRenderView.listenerRequestGalleryOpen = { cameraBox ->
             model.tempCameraBox = cameraBox
             openGallery()
+        }
+
+        binding.pdfRenderView.listenerMovetoPage = { pageNum ->
+            gotoPage(pageNum)
         }
 
         model.isLoadingListPdfLineInfo.observe(viewLifecycleOwner) { isLoading ->
@@ -368,6 +368,7 @@ class PdfViewerFragment : Fragment() {
                 if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.pdfRenderView.sendPPCEventAddPdfPage(curPageNumber + 1)
                 }
             }
         }
@@ -379,6 +380,7 @@ class PdfViewerFragment : Fragment() {
                 if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
+                    binding.pdfRenderView.sendPPCEventRemovePdfPage(curPageNumber)
                 }
             }
         }
@@ -842,10 +844,14 @@ class PdfViewerFragment : Fragment() {
     /**
      * Room 동기화용: 컨트롤 값 설정 (setForm 수신 시 호출).
      */
-    fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String) {
+    fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String, type: String?) {
         if (ctrlId == "drawing") {
             model.overlayManager?.setStrokeValue(pageNum, value)
             binding.pdfRenderView.updateDrawingView(pageNum)
+        }else if(ctrlId == "addPage") {
+            binding.pdfRenderView.addPdfPage(value.toInt())
+        }else if(ctrlId == "removePage") {
+            binding.pdfRenderView.removePdfPage(value.toInt())
         }else {
             binding.pdfRenderView.setCtrlValue(ctrlId, pageNum, value)
         }
@@ -892,6 +898,17 @@ class PdfViewerFragment : Fragment() {
             handler.removeCallbacks(hideRunnable)
             handler.postDelayed(hideRunnable, hideDelay)
         }
+    }
+
+    fun gotoPage(pageNum: Int){
+        if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+            var smoothScroll = true
+            if (abs(curPageNumber - pageNum) > 3) smoothScroll = false
+
+            oldJumpToPageNumber = pageNum - 1
+            binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
+        }
+        showPageNavigate()
     }
 
     fun showSubBarView(intype:SUBBAR_TYPE) {

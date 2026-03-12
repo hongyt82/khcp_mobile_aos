@@ -46,7 +46,8 @@ class PdfViewAdapter(
     private val drawingInfo: DrawingSettings,
     private val listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null,
     private val listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null,
-    private var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
+    private var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null,
+    private var listenerMovetoPage: ((Int)-> Unit)? = null
 ) : RecyclerView.Adapter<PdfViewAdapter.PdfPageViewHolder>() {
 
     val listSearchResult: MutableList<SearchLineInfo> = mutableListOf()
@@ -126,6 +127,7 @@ class PdfViewAdapter(
             itemBinding.overlayContainer.listenerRequestCameraOpen = listenerRequestCameraOpen
             itemBinding.overlayContainer.listenerRequestGalleryOpen = listenerRequestGalleryOpen
             itemBinding.overlayContainer.listenerSetNACircleSlash = listenerSetNACircleSlash
+            itemBinding.overlayContainer.listenerMovetoPage = listenerMovetoPage
 
             if(overlayManager.isInitialized){
                 itemBinding.overlayContainer.curPdfPageNum = 0

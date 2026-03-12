@@ -21,6 +21,7 @@ enum class DOControlType(val value: String) {
     ATTACHMENT_TEXT("attachment_text"),
     ATTACHMENT_CAMERA("attachment_camera"),
     SEARCH_RESULTBOX("search_resultbox"),
+    MOVE_TO_PAGEBOX("move_to_pagebox"),
     RADIO("radio");
 
     companion object {

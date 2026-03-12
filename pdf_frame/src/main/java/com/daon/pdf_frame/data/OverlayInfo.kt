@@ -29,7 +29,8 @@ data class OverlayInfo(
     val doc: Document,
     val department: String,
     val pdfInfo:PdfInfo?,
-    val pages: MutableList<PageTpl>          // 최소 3장 이상
+    var pages: MutableList<PageTpl>, // 최소 3장 이상
+    var removePages: MutableList<PageTpl>?=null // pages에서 삭제된 페이지 정보
 )
 
 data class Document(
@@ -50,7 +51,8 @@ data class PageTpl(
     val components: List<Component>,
     var pageDataSeq: Long = 0, //path.id 를 만들기 위한 시퀀스 넘버
     var pathData: MutableList<PathDeltaData>? = null,
-    var attachments: MutableList<Attachment>? = null
+    var attachments: MutableList<Attachment>? = null,
+    var removeDate: String? = null //페이지 삭제된 날짜
 )
 
 /**

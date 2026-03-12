@@ -522,11 +522,12 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                         val formId = action.formId
                         val value = action.value
                         val pageNum = action.pageNum
+                        val ctrlType = action.ctrlType
                         Log.i(
                             "DO_WS",
                             "← recv setForm formId=$formId page=$pageNum value=$value type=${action.ctrlType} (applying...)"
                         )
-                        if (formId.isNotEmpty()) pdf?.syncSetControlValue(formId, pageNum, value)
+                        if (formId.isNotEmpty()) pdf?.syncSetControlValue(formId, pageNum, value, ctrlType)
                     }
                     is DOBroadcastMessageParser.Unknown -> {
                         // no-op: Unknown event는 로깅만 하고 sync 플래그/딜레이 해제는 기존대로 수행
@@ -618,7 +619,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
         ctrlType: String?,
         raw: JSONObject?,
     ) {
-        viewModel.pdfViewerFragment?.syncSetControlValue(formId, pageNum, value)
+        viewModel.pdfViewerFragment?.syncSetControlValue(formId, pageNum, value, ctrlType)
     }
 
     fun handleClientListMessage(json: JSONObject) {

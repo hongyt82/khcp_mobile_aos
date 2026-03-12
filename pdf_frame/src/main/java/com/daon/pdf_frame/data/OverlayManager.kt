@@ -161,10 +161,14 @@ class OverlayManager {
         if (cached != null) {
             if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
 
-            cached!!.pages.removeAt(pageNum-1)
+            val pageTpl = getPageTpl(pageNum) ?: return false
+            pageTpl.removeDate = nowKorea()
+            if (cached!!.removePages==null) cached!!.removePages = mutableListOf()
+            cached?.removePages?.add(pageTpl)
+            cached!!.pages.remove(pageTpl)
 
-            for ((index, pt) in cached!!.pages.withIndex()) {
-                if (pageNum-1 <= index) pt.page = index+1
+            for (pt in cached!!.pages) {
+                if (pageNum <= pt.page) pt.page--
             }
             return true
         }

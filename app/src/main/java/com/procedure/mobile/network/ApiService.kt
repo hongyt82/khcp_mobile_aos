@@ -249,8 +249,13 @@ interface ApiService {
 }
 
 //val baseUrl = "http://10.53.0.21:7200/"
-var baseUrl = "http://10.53.0.21:8200/"
-val baseUrlLogIn = "http://10.53.0.21/"
+//var baseUrl = "http://10.53.0.21:8200/"
+//val baseUrlLogIn = "http://10.53.0.21/"
+
+var baseUrl = "http://218.157.239.4:18080/"
+val baseUrlLogIn = "http://218.157.239.4/"
+
+
 
 fun createRetrofitService(): ApiService {
     val retrofit = Retrofit.Builder()

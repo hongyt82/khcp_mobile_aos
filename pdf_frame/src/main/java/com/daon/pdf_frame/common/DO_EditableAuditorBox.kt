@@ -2,6 +2,7 @@ package com.daon.pdf_frame.common
 
 import android.content.Context
 import android.graphics.Color
+import android.graphics.drawable.ShapeDrawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -9,6 +10,8 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.LayoutInflater
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.daon.pdf_frame.R
 import com.daon.pdf_frame.data.AUDITOR_INFO
 import com.daon.pdf_frame.data.SATISFACTION_TYPE
 import com.daon.pdf_frame.data.WPHP_TYPE
@@ -94,6 +97,27 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         binding.titleName.chageTextSize(pageHeightPx)
         binding.titleConformance.chageTextSize(pageHeightPx)
         binding.titleDateTime.chageTextSize(pageHeightPx)
+
+        setTableLayoutDividerSize(pageHeightPx)
+
+        requestLayout()
+    }
+
+    private fun setTableLayoutDividerSize(pageHeightPx: Double){
+        val basePageHeight = 690f
+        val baseDividerSize = 1f
+
+        val dividerSize = baseDividerSize * pageHeightPx / basePageHeight
+
+        val shape = ShapeDrawable()
+        shape.paint.color = ContextCompat.getColor(context, R.color.daon_red)
+        shape.intrinsicWidth = dividerSize.toInt()
+        shape.intrinsicHeight = dividerSize.toInt()
+
+        binding.tableLayout.dividerDrawable = shape
+        binding.tableRow1.dividerDrawable = shape
+        binding.tableRow2.dividerDrawable = shape
+        binding.tableRow3.dividerDrawable = shape
     }
 
     fun showInpuDialog(){

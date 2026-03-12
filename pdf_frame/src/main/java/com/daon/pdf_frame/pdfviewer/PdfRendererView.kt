@@ -160,7 +160,7 @@ class PdfRendererView @JvmOverloads constructor(
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
-
+    var listenerMovetoPage:((Int)->Unit)? = null
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
 //    private var overlayProvider: ((Int) -> OverlayPageData<Any?>?)? = null
@@ -343,7 +343,8 @@ class PdfRendererView @JvmOverloads constructor(
             drawingSettings,
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
-            listenerSetNACircleSlash
+            listenerSetNACircleSlash,
+            listenerMovetoPage
         )
 
         recyclerView.apply {
@@ -800,6 +801,23 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
+    fun sendPPCEventAddPdfPage(pageNum:Int) {
+        val ctrlLog = CtrlLog(
+            DocInfo(
+                overlayManager.getOrNull()?.doc?.id ?: "",
+                overlayManager.getOrNull()?.doc?.publishId ?: "",
+                pageNum
+            ),
+            CtrlInfo(
+                "addPage",
+                "addPage"
+            ),
+            "dide",
+            "${pageNum}"
+        )
+        ppcEvent.tryEmit(ctrlLog)
+    }
+
     fun removePdfPage(pageNum:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
@@ -809,6 +827,23 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
         return false
+    }
+
+    fun sendPPCEventRemovePdfPage(pageNum: Int){
+        val ctrlLog = CtrlLog(
+            DocInfo(
+                overlayManager.getOrNull()?.doc?.id ?: "",
+                overlayManager.getOrNull()?.doc?.publishId ?: "",
+                pageNum
+            ),
+            CtrlInfo(
+                "removePage",
+                "removePage"
+            ),
+            "dide",
+            "${pageNum}"
+        )
+        ppcEvent.tryEmit(ctrlLog)
     }
 
     fun reloadPdfPage(pageIndex:Int): Boolean {
