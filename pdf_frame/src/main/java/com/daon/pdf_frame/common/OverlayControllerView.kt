@@ -122,7 +122,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         curPageTpl?.let { pageTpl ->
-            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.pdfPageNo)
+            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.constraintPageNo)
         }
 
         setListSearchResult(listSearchResult)
@@ -1465,7 +1465,7 @@ class OverlayControllerView @JvmOverloads constructor(
         remove(curPageNum-1)
 
         curPageTpl?.let { pageTpl ->
-            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.pdfPageNo)
+            constraintsCtrlInPage = constraintsManager?.getPageInfo(pageTpl.constraintPageNo)
         }
 
         setListSearchResult(listSearchResult)

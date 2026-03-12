@@ -18,7 +18,7 @@ class ConstraintsManager {
             cached = parsed
 
             for (page in parsed.pages) {
-                Log.d("ConstraintsForTemplate","=== page=${page.page} ===")
+                Log.d("ConstraintsForTemplate","=== constraintPageNo=${page.constraintPageNo} ===")
                 for (constraint in page.components) {
                     Log.d("ConstraintsForTemplate","    constraint=${constraint.constraints}")
                 }
@@ -52,11 +52,11 @@ class ConstraintsManager {
         cached = null
     }
 
-    fun getPageInfo(no:Int): ConstraintsInPage? {
+    fun getPageInfo(constraintPageNo:Int): ConstraintsInPage? {
         if(cached == null) return null
 
         for(pi in cached!!.pages) {
-            if(no == pi.page) return pi
+            if(constraintPageNo == pi.constraintPageNo) return pi
         }
         return null
     }

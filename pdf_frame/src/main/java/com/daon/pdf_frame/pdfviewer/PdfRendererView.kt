@@ -851,7 +851,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     fun showDialogGroupInCurrentPage(){
         val pageTemplate = overlayManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
-        val pageConstraints = constraintsManager.getPageInfo(pageTemplate.pdfPageNo) ?: return
+        val pageConstraints = constraintsManager.getPageInfo(pageTemplate.constraintPageNo) ?: return
 
         val provider = GroupDialogProvider(pageConstraints)
 
@@ -904,7 +904,7 @@ class PdfRendererView @JvmOverloads constructor(
             constraints.pages.forEach { page ->
                 page.qr_dialoges?.forEach { qrDialog ->
                     if(qrDialog.qr == barcode) {
-                        return Pair(page.page, qrDialog)
+                        return Pair(page.constraintPageNo, qrDialog)
                     }
                 }
             }
@@ -954,9 +954,9 @@ class PdfRendererView @JvmOverloads constructor(
         return true
     }
 
-    private fun findRadioCtrls(ctrlId: String, pageNum: Int): List<Component> {
+    private fun findRadioCtrls(ctrlId: String, constraintPageNo: Int): List<Component> {
         val listRadio: MutableList<Component> = mutableListOf()
-        val pagePtl = constraintsManager.getPageInfo(pageNum)
+        val pagePtl = constraintsManager.getPageInfo(constraintPageNo)
         if (pagePtl == null) return listRadio
 
         var listCtrlInfo: List<ControllInfo>? = null
@@ -968,7 +968,7 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
         listCtrlInfo?.forEach { ctrlInfo ->
-            val ctrl = overlayManager.findCtrl(ctrlInfo.id, pageNum)
+            val ctrl = overlayManager.findCtrl(ctrlInfo.id, constraintPageNo)
             ctrl?.let {
                 listRadio.add(it)
             }

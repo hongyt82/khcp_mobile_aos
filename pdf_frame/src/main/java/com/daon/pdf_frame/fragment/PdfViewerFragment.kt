@@ -678,8 +678,8 @@ class PdfViewerFragment : Fragment() {
     }
 
     private fun haveDialogGrupInPage(currentPage: Int): Boolean {
-        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
-            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
+        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.constraintPageNo?.let { constraintPageNo ->
+            binding.pdfRenderView.constraintsManager.getPageInfo(constraintPageNo)
                 ?.let { constraintsInPage ->
                     return !constraintsInPage.dialoges.isNullOrEmpty()
                 }
@@ -688,8 +688,8 @@ class PdfViewerFragment : Fragment() {
     }
 
     private fun haveQRDialogGrupInPage(currentPage: Int): Boolean {
-        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.pdfPageNo?.let { pdfPageNo ->
-            binding.pdfRenderView.constraintsManager.getPageInfo(pdfPageNo)
+        binding.pdfRenderView.overlayManager.getPageTpl(currentPage)?.constraintPageNo?.let { constraintPageNo ->
+            binding.pdfRenderView.constraintsManager.getPageInfo(constraintPageNo)
                 ?.let { constraintsInPage ->
                     return !constraintsInPage.qr_dialoges.isNullOrEmpty()
                 }

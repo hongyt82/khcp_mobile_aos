@@ -42,7 +42,8 @@ data class Document(
 
 data class PageTpl(
     var page:Int,
-    var pdfPageNo:Int,
+    var pdfPageNo:Int=-1,
+    var constraintPageNo:Int=-1,
     val width: Double,
     val height: Double,
     val isChange: String,

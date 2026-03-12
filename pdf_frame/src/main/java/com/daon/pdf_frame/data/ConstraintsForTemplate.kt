@@ -6,7 +6,7 @@ data class ConstraintsForTemplate (
 )
 
 data class ConstraintsInPage (
-    val page: Int,
+    val constraintPageNo: Int,
     val components: List<ConstraintsInComponent>,
     val dialoges: List<DialogInComponent>?,
     val qr_dialoges: List<QRDialogInComponent>?
